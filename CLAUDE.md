@@ -35,7 +35,8 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress` (no serve
   `student_code/` (`StudentCode` on the server or scripted for tests),
   `ReplaySystem`.
 - `client/ui/`: `BattleScreen` (wires a battle together), `CodePanel` (editor,
-  buttons), `BattleDisplay` (sprite stage).
+  buttons), `BattleDisplay` (sprite stage), `UnitSprite` (one unit + its hit
+  effects), `LookCatalog` (text sprites → textures).
 - `client/data/`: `moves/`, `units/`, `levels/`, `problems/` .tres,
   `campaign.tres`, `server_config.tres`.
 - `client/art/`: 1-bit sprites as text (`#` ink, `.` empty): `units/<name>.txt`

@@ -21,6 +21,8 @@ const _COMPILER_LINE := "Submission\\.java:(\\d+):"
 var envelope: Dictionary = {}
 var cursor: int = 0
 var turn: int = 0
+## True while skip_to_end applies events, so views can leave out effects.
+var skipping: bool = false
 
 var _events: Array = []
 var _units: Dictionary = {}  # unit id -> {name, team, hp, max_hp, alive}
@@ -80,8 +82,10 @@ func step() -> bool:
 
 ## Applies every remaining event.
 func skip_to_end() -> void:
+	skipping = true
 	while step():
 		pass
+	skipping = false
 
 
 ## Goes back to before the first event.

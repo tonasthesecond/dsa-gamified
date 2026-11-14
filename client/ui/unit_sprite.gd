@@ -1,0 +1,169 @@
+class_name UnitSprite
+extends Control
+## One unit on the stage: its LookCatalog sprite (a plain box when it has none),
+## tinted, and the effects a move plays on it.
+
+const SIZE := Vector2(64, 64)  # a 16×16 sprite at 4×
+const STAMP_SIZE := Vector2(32, 32)  # an 8×8 icon at 4×
+const EFFECT_SECONDS := 0.4  # under BattleScreen.step_seconds
+const SHAKE_PIXELS := 4.0
+const STAMP_SECONDS := EFFECT_SECONDS / 3  # the icon lands before the blink
+const FLOAT_PIXELS := 28.0
+const FLOAT_FONT_SIZE := 20
+const DAMAGE_COLOR := Color(1.0, 0.95, 0.85)
+const HEAL_COLOR := Color(0.45, 1.0, 0.55)
+const GUARD_COLOR := Color(0.7, 0.85, 1.0)
+const BLOCKED_COLOR := Color(0.7, 0.7, 0.7)
+
+var _body: Control  # the tinted sprite; shaken on a hit
+var _flash: Control  # a copy over the body that blinks white or pulses a colour
+var _shake: Tween
+var _flash_tween: Tween
+
+
+## A sprite for a UnitDef name, mirrored for the right side, in its resting colour.
+static func create(unit_name: String, mirrored: bool, color: Color) -> UnitSprite:
+	var sprite := UnitSprite.new()
+	sprite.custom_minimum_size = SIZE
+	sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var texture := LookCatalog.unit(unit_name)
+	sprite._body = _layer(texture, mirrored)
+	sprite.add_child(sprite._body)
+	sprite._flash = _layer(texture, mirrored)
+	sprite._flash.modulate.a = 0.0
+	sprite._body.add_child(sprite._flash)
+	sprite.tint(color)
+	return sprite
+
+
+## Sets the resting colour: the side's, acting or dead.
+func tint(color: Color) -> void:
+	_body.self_modulate = color
+
+
+# --- Effects ---
+
+## A hit: the move's icon stamps on (the shield when the guard took it all),
+## then the sprite blinks and shakes, and the damage floats up.
+func hit(amount: int, absorbed: int, move_id: String) -> void:
+	_stamp(LookCatalog.icon(move_id if amount > 0 else "block"))
+	var text := "-%d" % amount
+	if absorbed > 0:
+		text += " (%d guarded)" % absorbed
+	_float(text, DAMAGE_COLOR if amount > 0 else GUARD_COLOR)
+	if amount > 0:
+		_blink(STAMP_SECONDS)
+		_shake_once(STAMP_SECONDS)
+
+
+## Healing: a green pulse and the amount floats up; nothing when it healed 0.
+func heal(amount: int) -> void:
+	if amount <= 0:
+		return
+	_pulse(HEAL_COLOR)
+	_float("+%d" % amount, HEAL_COLOR)
+
+
+## A guard raised: the shield stamps on and the amount floats up.
+func guard(amount: int) -> void:
+	_stamp(LookCatalog.icon("block"))
+	_float("guard %d" % amount, GUARD_COLOR)
+
+
+## A move a level rule bounced off this unit.
+func blocked() -> void:
+	_float("blocked", BLOCKED_COLOR)
+
+
+## Knocked out: one last blink before the dead tint.
+func die() -> void:
+	_blink()
+
+
+# --- Pieces ---
+
+static func _layer(texture: Texture2D, mirrored: bool) -> Control:
+	var layer: Control
+	if texture:
+		var rect := TextureRect.new()
+		rect.texture = texture
+		rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		rect.flip_h = mirrored
+		layer = rect
+	else:
+		layer = ColorRect.new()
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return layer
+
+
+func _blink(delay: float = 0.0) -> void:
+	_flash_to(Color.WHITE, [1.0, 0.0, 1.0, 0.0], delay)
+
+
+func _pulse(color: Color) -> void:
+	_flash_to(color, [0.8, 0.0])
+
+
+## Steps the flash layer's alpha through `alphas` within EFFECT_SECONDS, after `delay`.
+func _flash_to(color: Color, alphas: Array, delay: float = 0.0) -> void:
+	if _flash_tween:
+		_flash_tween.kill()
+	_flash.modulate = Color(color, 0.0)
+	_flash_tween = create_tween()
+	_flash_tween.tween_interval(delay)
+	for alpha: float in alphas:
+		_flash_tween.tween_property(_flash, "modulate:a", alpha, EFFECT_SECONDS / alphas.size())
+
+
+func _shake_once(delay: float) -> void:
+	if _shake:
+		_shake.kill()
+	_body.position = Vector2.ZERO
+	_shake = create_tween()
+	_shake.tween_interval(delay)
+	for x: float in [SHAKE_PIXELS, -SHAKE_PIXELS, SHAKE_PIXELS / 2, 0.0]:
+		_shake.tween_property(_body, "position:x", x, EFFECT_SECONDS / 4)
+
+
+## An icon over the sprite that pops from large and fades.
+func _stamp(texture: Texture2D) -> void:
+	if texture == null:
+		return
+	var stamp := TextureRect.new()
+	stamp.texture = texture
+	stamp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	stamp.size = STAMP_SIZE
+	stamp.position = (SIZE - STAMP_SIZE) / 2
+	stamp.pivot_offset = STAMP_SIZE / 2
+	stamp.scale = Vector2(1.75, 1.75)
+	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamp.z_index = 1
+	add_child(stamp)
+	var tween := stamp.create_tween()
+	tween.tween_property(stamp, "scale", Vector2.ONE, STAMP_SECONDS)
+	tween.tween_property(stamp, "modulate:a", 0.0, EFFECT_SECONDS * 2 / 3)
+	tween.tween_callback(stamp.queue_free)
+
+
+## Text that rises from the sprite's middle and fades.
+func _float(text: String, color: Color) -> void:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 6)
+	label.add_theme_font_size_override("font_size", FLOAT_FONT_SIZE)
+	label.size = Vector2(SIZE.x * 3, FLOAT_FONT_SIZE + 8)
+	label.position = Vector2(-SIZE.x, (SIZE.y - label.size.y) / 2)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.z_index = 2
+	add_child(label)
+	var tween := label.create_tween().set_parallel()
+	tween.tween_property(label, "position:y", label.position.y - FLOAT_PIXELS, EFFECT_SECONDS * 1.5)
+	tween.tween_property(label, "modulate:a", 0.0, EFFECT_SECONDS * 1.5).set_delay(EFFECT_SECONDS / 2)
+	tween.chain().tween_callback(label.queue_free)

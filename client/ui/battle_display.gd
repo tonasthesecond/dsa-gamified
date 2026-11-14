@@ -1,25 +1,27 @@
 class_name BattleDisplay
 extends Node
-## Draws a replay on `stage` as LookCatalog sprites (a plain box when a unit has none);
+## Draws a replay on `stage` as UnitSprites, playing each effect on its target
+## (none while the replay skips to the end);
 ## prints every event without one.
 
 const LEFT_COLOR := Color(0.25, 0.45, 0.9)
 const RIGHT_COLOR := Color(0.85, 0.3, 0.3)
 const ACTING_COLOR := Color(1.0, 0.85, 0.2)
 const DEAD_COLOR := Color(0.35, 0.35, 0.35)
-const BOX_SIZE := Vector2(64, 64)  # a 16×16 sprite at 4×
 const ICON_SIZE := Vector2(32, 32)  # an 8×8 move icon at 4×
 
 ## Needs %HeroColumn, %EnemyColumn and %Banner.
 @export var stage: Control
 
-var _boxes: Dictionary = {}  # unit id -> {view, icon, label, base, name, hp, max_hp, guard, alive}
+var _boxes: Dictionary = {}  # unit id -> {sprite, icon, label, base, name, hp, max_hp, guard, alive}
 var _left_team: String = ""
 var _last_actor: String = ""
+var _replay: ReplaySystem
 
 
 ## Connects to every ReplaySystem signal.
 func listen_to(replay: ReplaySystem) -> void:
+	_replay = replay
 	replay.battle_reset.connect(_on_reset)
 	replay.spawned.connect(_on_spawned)
 	replay.intent.connect(func(event: Dictionary) -> void: print("intent: %s" % event))
@@ -32,7 +34,7 @@ func listen_to(replay: ReplaySystem) -> void:
 
 func _on_reset() -> void:
 	for box: Dictionary in _boxes.values():
-		box.view.get_parent().queue_free()
+		box.sprite.get_parent().queue_free()
 	_boxes.clear()
 	_left_team = ""
 	_last_actor = ""
@@ -50,18 +52,18 @@ func _on_spawned(event: Dictionary) -> void:
 	var holder := VBoxContainer.new()
 	var label := Label.new()
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var view := _unit_view(event.name, left)
+	var sprite := UnitSprite.create(event.name, not left, LEFT_COLOR if left else RIGHT_COLOR)
 	var icon := TextureRect.new()
 	icon.custom_minimum_size = ICON_SIZE
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	holder.add_child(label)
-	holder.add_child(view)
+	holder.add_child(sprite)
 	holder.add_child(icon)
 	stage.get_node("%HeroColumn" if left else "%EnemyColumn").add_child(holder)
 	_boxes[event.unit] = {
-		"view": view, "icon": icon, "label": label, "base": view.self_modulate,
+		"sprite": sprite, "icon": icon, "label": label, "base": LEFT_COLOR if left else RIGHT_COLOR,
 		"name": event.name, "hp": event.hp, "max_hp": event.maxHp, "guard": 0, "alive": true,
 	}
 	_refresh(event.unit)
@@ -72,11 +74,11 @@ func _on_action(event: Dictionary) -> void:
 	if not stage:
 		return
 	if _boxes.has(_last_actor) and _boxes[_last_actor].alive:
-		_boxes[_last_actor].view.self_modulate = _boxes[_last_actor].base
+		_boxes[_last_actor].sprite.tint(_boxes[_last_actor].base)
 	if _boxes.has(_last_actor):
 		_boxes[_last_actor].icon.texture = null
 	_last_actor = event.unit
-	_boxes[event.unit].view.self_modulate = ACTING_COLOR
+	_boxes[event.unit].sprite.tint(ACTING_COLOR)
 	_boxes[event.unit].icon.texture = LookCatalog.icon(event.get("move", ""))
 	_boxes[event.unit].guard = 0
 	_refresh(event.unit)
@@ -93,6 +95,17 @@ func _on_effect_applied(event: Dictionary) -> void:
 		box.guard = event.amount
 	box.guard -= event.get("absorbed", 0)
 	_refresh(event.unit)
+	if _replay.skipping:
+		return
+	match event.type:
+		"damage":
+			box.sprite.hit(event.amount, event.get("absorbed", 0), event.get("move", ""))
+		"heal":
+			box.sprite.heal(event.amount)
+		"guard":
+			box.sprite.guard(event.amount)
+		"blocked":
+			box.sprite.blocked()
 
 
 func _on_died(event: Dictionary) -> void:
@@ -101,7 +114,9 @@ func _on_died(event: Dictionary) -> void:
 		return
 	var box: Dictionary = _boxes[event.unit]
 	box.alive = false
-	box.view.self_modulate = DEAD_COLOR
+	box.sprite.tint(DEAD_COLOR)
+	if not _replay.skipping:
+		box.sprite.die()
 	box.label.text = "%s  KO" % box.name
 
 
@@ -109,26 +124,6 @@ func _on_ended(won: bool, reason: String) -> void:
 	print("end: won=%s %s" % [won, reason])
 	if stage:
 		stage.get_node("%Banner").text = "%s: %s" % ["Victory" if won else "Defeat", reason]
-
-
-## The unit's sprite tinted by side, or a plain box when LookCatalog has none.
-func _unit_view(unit_name: String, left: bool) -> Control:
-	var texture := LookCatalog.unit(unit_name)
-	var view: Control
-	if texture:
-		var sprite := TextureRect.new()
-		sprite.texture = texture
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		sprite.flip_h = not left
-		view = sprite
-	else:
-		view = ColorRect.new()
-	view.custom_minimum_size = BOX_SIZE
-	view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	view.self_modulate = LEFT_COLOR if left else RIGHT_COLOR
-	return view
 
 
 func _refresh(id: String) -> void:
