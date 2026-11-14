@@ -110,7 +110,7 @@ the rules.
 | `WorldMap` (`main.tscn`, `main.gd`) | partial | Overworld with one zone per level. Built: zones open a battle; each zone is painted cleared (green, with its best turns), open, or locked, from `Progress` and `data/campaign.tres`; a locked zone can't be entered. Needed: a layout by chapter. |
 | `BattleScreen` | built | The switchboard. It wires `CodePanel`, `BattleRunner`, `ReplaySystem` and `BattleDisplay` together, autoplays the replay, and shows the briefing. |
 | `CodePanel` | partial | Editor, Submit, replay controls, errors. Built: the player's draft per level, saved on Submit and Leave and restored on open, the level's starter code when there is no draft, and the progress line (2.1). Needed: Java syntax highlighting, jumping to a compile error's line, and the decision console (3.6). |
-| `BattleDisplay` | partial | Built: ColorRect units with labels. Needed: sprites and tweens chosen by `LookCatalog`, health bars, damage numbers, intent icons, and a `BodyView` per body (3.5). |
+| `BattleDisplay` | partial | Built: units as `LookCatalog` sprites (a ColorRect when missing) tinted by side, with labels and the acting unit's move icon. Needed: tweens and hit effects on the target, health bars, damage numbers, intent icons, and a `BodyView` per body (3.5). |
 | `Codex` | planned | A reference that can be opened from any screen. It covers the `Strategy` API, the state shape, every move, what Java works under TeaVM, and a page per monster met (its body, its crit, a worked example). Meeting a monster for the first time opens its page. |
 | `HoverUI` + `HoverComponent` | built | Hover popups on any Control or Area2D. |
 
@@ -145,7 +145,7 @@ Everything a designer changes is a `.tres`. Code is written only for a new
 | `Body`s | partial | Built: `ArrayBody`, `LinkedListBody`. Planned for the campaign: `CyclicListBody`, `SortedArrayBody`, `BracketStringBody`, `TreeBody` (node table), `GraphBody` (adjacency), `GridBody`. |
 | `Problem`s | partial | Built: `MiddleValueProblem`, `MinIndexProblem`, `MedianOfAllProblem`, `LowestHpTargetProblem`. Planned: one per campaign idea (`IDEAS.md`). |
 | `Campaign`, `CampaignStage` | partial | `data/campaign.tres`: the stages in order, each a `level` and the levels it `requires`. `Campaign.is_unlocked(level, is_cleared)`; a level outside the campaign is always open. Planned: `chapter`, and `introduces` (the UnitDefs whose Codex page opens on first meeting). |
-| `UnitLook`, `MoveLook`, `LookCatalog` | planned | Art keyed by `UnitDef.name` and `Move.id`, the same keys the events carry. A missing look falls back to the plain box and never stops a replay. |
+| `UnitLook`, `MoveLook`, `LookCatalog` | partial | Art keyed by `UnitDef.name` and `Move.id`, the same keys the events carry. A missing look falls back to the plain box and never stops a replay. Built: `LookCatalog` (`ui/`) reads 1-bit text sprites from `art/` (16×16 units, 8×8 move icons) into white textures. Planned: `UnitLook`/`MoveLook` for per-move hit effects. |
 
 ### 3.5 Showing data structures
 

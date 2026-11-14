@@ -35,9 +35,12 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress` (no serve
   `student_code/` (`StudentCode` on the server or scripted for tests),
   `ReplaySystem`.
 - `client/ui/`: `BattleScreen` (wires a battle together), `CodePanel` (editor,
-  buttons), `BattleDisplay` (ColorRect stage).
+  buttons), `BattleDisplay` (sprite stage).
 - `client/data/`: `moves/`, `units/`, `levels/`, `problems/` .tres,
   `campaign.tres`, `server_config.tres`.
+- `client/art/`: 1-bit sprites as text (`#` ink, `.` empty): `units/<name>.txt`
+  16×16 by lowercase `UnitDef.name`, `icons/<move_id>.txt` 8×8.
+  `python3 art/render.py art out.png` previews them; `LookCatalog` loads them.
 - `server/`: `src/` the service, `runner/` runs inside TeaVM, `api/` the
   `Strategy` interface, `examples/` one case each for `e2e.sh`.
 - References: `ARCHITECTURE.md` (full product: built vs planned, deployment,
