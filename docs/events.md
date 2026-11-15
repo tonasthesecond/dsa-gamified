@@ -16,13 +16,14 @@ unit ids from `spawn`. `move` names the move an event came from.
 
 | type | fields | ReplaySystem signal |
 |---|---|---|
-| `spawn` | `unit`, `name`, `team`, `hp`, `maxHp` | `spawned` |
+| `spawn` | `unit`, `name`, `team`, `hp`, `maxHp`, `body?` | `spawned` |
 | `intent` | `unit`, `action`, `target?`, `targets?`, `move` | `intent` |
 | `action` | `unit`, `action`, `target?`, `targets?`, `move` | `action` |
 | `damage` | `unit`, `amount`, `hp`, `absorbed?`, `move` | `effect_applied` |
 | `heal` | `unit`, `amount`, `hp`, `move` | `effect_applied` |
 | `guard` | `unit`, `amount`, `move` | `effect_applied` |
 | `blocked` | `unit`, `reason`, `move` | `effect_applied` |
+| `body` | `unit`, `body`, `move` | `effect_applied` |
 | `death` | `unit` | `died` |
 | `end` | `won`, `reason` | `ended` |
 | new type with `move` | | `effect_applied` |
@@ -32,6 +33,9 @@ unit ids from `spawn`. `move` names the move an event came from.
   multi-target move has `target` = the first and `targets` = all, in order.
 - `hp` is after the change. `amount` on `damage` is what got past the guard,
   `absorbed` what the guard took (only when > 0).
+- `body` is the unit's data structure, the same JSON the student sees in the
+  state: on `spawn` only for a unit with one, and as a `body` event each time
+  a crit re-rolls it (after the crit's own events, from the same `move`).
 - A crit or a level rule's bonus is one more `damage` (or other) event with the
   same `move`; a rule that bounces a move is a `blocked` with its reason.
 - Fields are only ever added, never renamed or removed.

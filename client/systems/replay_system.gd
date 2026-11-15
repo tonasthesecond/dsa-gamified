@@ -25,7 +25,7 @@ var turn: int = 0
 var skipping: bool = false
 
 var _events: Array = []
-var _units: Dictionary = {}  # unit id -> {name, team, hp, max_hp, alive}
+var _units: Dictionary = {}  # unit id -> {name, team, hp, max_hp, alive, body}
 var _unit_order: Array[String] = []
 
 
@@ -59,6 +59,7 @@ func step() -> bool:
 			_units[event.unit] = {
 				"name": event.name, "team": event.team,
 				"hp": event.hp, "max_hp": event.maxHp, "alive": true,
+				"body": event.get("body"),
 			}
 			_unit_order.append(event.unit)
 			spawned.emit(event)
@@ -74,6 +75,8 @@ func step() -> bool:
 		_ when event.has("move"):
 			if event.has("hp"):
 				_units[event.unit].hp = event.hp
+			if event.type == "body":
+				_units[event.unit].body = event.body
 			effect_applied.emit(event)
 		_:
 			unknown_event.emit(event)
@@ -104,7 +107,7 @@ func unit_ids() -> Array[String]:
 	return _unit_order.duplicate()
 
 
-## Returns {name, team, hp, max_hp, alive} for a unit.
+## Returns {name, team, hp, max_hp, alive, body} for a unit; `body` is null without one.
 func unit_state(id: String) -> Dictionary:
 	return _units.get(id, {}).duplicate()
 

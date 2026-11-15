@@ -110,7 +110,7 @@ the rules.
 | `WorldMap` (`main.tscn`, `main.gd`) | partial | Overworld with one zone per level. Built: zones open a battle; each zone is painted cleared (green, with its best turns), open, or locked, from `Progress` and `data/campaign.tres`; a locked zone can't be entered. Needed: a layout by chapter. |
 | `BattleScreen` | built | The switchboard. It wires `CodePanel`, `BattleRunner`, `ReplaySystem` and `BattleDisplay` together, autoplays the replay, and shows the briefing. |
 | `CodePanel` | partial | Editor, Submit, replay controls, errors. Built: the player's draft per level, saved on Submit and Leave and restored on open, the level's starter code when there is no draft, and the progress line (2.1). Needed: Java syntax highlighting, jumping to a compile error's line, and the decision console (3.6). |
-| `BattleDisplay` | partial | Built: units as `UnitSprite`s (a `LookCatalog` sprite, or a ColorRect when missing) tinted by side, with labels and the acting unit's move icon; effects play on the target (a hit stamps the move's icon then blinks and shakes, heal pulses green, guard stamps the shield, numbers float up). Needed: health bars, intent icons, and a `BodyView` per body (3.5). |
+| `BattleDisplay` | partial | Built: one `UnitCard` per unit (`UnitSprite`, name, `HealthBar` with hp, a drain ghost and guard, and a move slot showing the telegraphed intent faint and the move in use solid) and a turn counter; units as `UnitSprite`s (a `LookCatalog` sprite, or a ColorRect when missing) tinted by side, with labels and the acting unit's move icon; effects play on the target (a hit stamps the move's icon then blinks and shakes, heal pulses green, guard stamps the shield, numbers float up). Needed: a `BodyView` per body (3.5). |
 | `Codex` | planned | A reference that can be opened from any screen. It covers the `Strategy` API, the state shape, every move, what Java works under TeaVM, and a page per monster met (its body, its crit, a worked example). Meeting a monster for the first time opens its page. |
 | `HoverUI` + `HoverComponent` | built | Hover popups on any Control or Area2D. |
 
@@ -150,7 +150,8 @@ Everything a designer changes is a `.tres`. Code is written only for a new
 ### 3.5 Showing data structures
 
 The point of the game is the data structures, so the replay draws them. This
-needs two **additive** log changes (`docs/events.md` only ever gains fields):
+needs two **additive** log changes (`docs/events.md` only ever gains fields),
+both built:
 
 - `spawn` gains `body` (the unit's body, the same JSON the student saw).
 - A new `body` event, `{unit, body, move}`, is logged when a crit re-rolls a
@@ -267,7 +268,7 @@ acceptable while there is no grading (section 1).
 | Battle log + envelope | `docs/events.md` | Fields and event types are only added. Any new event caused by a move carries `move`. |
 | Save file | `globals/progress.gd` | Has a `version` and migrates forward. A broken file is renamed to `.bak` and a fresh one is started. |
 
-Planned additions, all additive: `spawn.body`, the `body` event,
+Built: `spawn.body`, the `body` event. Planned additions, all additive:
 `envelope.decisions`, the `busy` status, `GET /health`.
 
 ---

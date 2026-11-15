@@ -6,8 +6,11 @@ var events: Array[Dictionary] = []
 
 
 func spawn(unit: Combatant, team: String) -> void:
-	events.append({"turn": 0, "type": "spawn", "unit": unit.id, "name": unit.display_name(),
-		"team": team, "hp": unit.hp, "maxHp": unit.max_hp})
+	var event := {"turn": 0, "type": "spawn", "unit": unit.id, "name": unit.display_name(),
+		"team": team, "hp": unit.hp, "maxHp": unit.max_hp}
+	if not unit.body_value.is_empty():
+		event.body = unit.body_value.duplicate(true)
+	events.append(event)
 
 
 func intent(turn: int, unit: Combatant, move: Move, targets: Array) -> void:
@@ -36,6 +39,12 @@ func guard(turn: int, unit: Combatant, amount: int, source: Move) -> void:
 func heal(turn: int, unit: Combatant, amount: int, source: Move) -> void:
 	events.append(_with_source({"turn": turn, "type": "heal", "unit": unit.id,
 		"amount": amount, "hp": unit.hp}, source))
+
+
+## A unit's body after a crit re-rolled it.
+func body(turn: int, unit: Combatant, source: Move) -> void:
+	events.append(_with_source({"turn": turn, "type": "body", "unit": unit.id,
+		"body": unit.body_value.duplicate(true)}, source))
 
 
 func death(turn: int, unit: Combatant) -> void:

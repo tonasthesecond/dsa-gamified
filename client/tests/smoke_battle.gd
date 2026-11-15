@@ -210,11 +210,15 @@ func _crits() -> void:
 			"garbled": func(_s: Dictionary) -> String: return "attack e1 | crit [oops",
 		}
 		var damage := {}
+		var bodies_logged := {}
 		for kind: String in commands:
 			var command: Callable = commands[kind]
 			var result := _battle(level_id, func(s: Dictionary) -> Dictionary: return {"action": command.call(s)}).run()
 			_check("%s, %s answer: no error" % [level_id, kind], result.error, "")
 			damage[kind] = _damage_on(result, "e1", 1)
+			bodies_logged[kind] = _events_of(result, "body").size()
+		_check("%s: only a right crit logs a new body" % level_id,
+			[bodies_logged.right > 0, bodies_logged.wrong, bodies_logged.none, bodies_logged.garbled], [true, 0, 0, 0])
 		_check("%s: right 6 + 3 crit, wrong 6, none 6, garbled 6" % level_id,
 			[damage.right, damage.wrong, damage.none, damage.garbled], [9, 6, 6, 6])
 
@@ -225,6 +229,12 @@ func _crits() -> void:
 			return {"action": "attack e1 | crit %s" % JSON.stringify(answer.call(s.enemies[0].body))}).run()
 		_check("%s: a crit every turn" % level_id, [1, 2, 3].map(func(t: int) -> int: return _damage_on(every, "e1", t)), [9, 9, 9])
 		_check("%s: the body re-rolls after a crit" % level_id, bodies[0] != bodies[1] and bodies[1] != bodies[2], true)
+		var spawn: Dictionary = every.events.filter(func(e: Dictionary) -> bool: return e.type == "spawn" and e.unit == "e1")[0]
+		_check("%s: spawn logs the body the student first sees" % level_id, spawn.get("body"), bodies[0])
+		var logged := _events_of(every, "body")
+		_check("%s: each re-roll logs the body the student sees next" % level_id,
+			logged.slice(0, 2).map(func(e: Dictionary) -> Variant: return [e.unit, e.move, e.body]),
+			[["e1", "attack", bodies[1]], ["e1", "attack", bodies[2]]])
 		var again := _battle(level_id, func(s: Dictionary) -> Dictionary:
 			return {"action": "attack e1 | crit %s" % JSON.stringify(answer.call(s.enemies[0].body))}).run()
 		_check("%s: the same code gives the same battle" % level_id,
@@ -243,6 +253,8 @@ func _crits() -> void:
 		demo_state.append(s)
 		return {"action": "pass"}).run()
 	_check("existing units have no body", demo_state[0].enemies.map(func(e: Dictionary) -> Variant: return e.body), [null, null, null])
+	var demo_spawns := _events_of(_battle("demo", _pass).run(), "spawn")
+	_check("a spawn without a body logs none", demo_spawns.any(func(e: Dictionary) -> bool: return e.has("body")), false)
 
 
 ## A gate bounces a move whose answer is wrong; a bonus adds to a right one. Only the player's side is judged.
@@ -316,6 +328,11 @@ func _turns(result: BattleResult) -> int:
 
 
 ## Returns the hp a unit lost on one turn, summed over every damage event.
+## Returns a battle's events of one type, in order.
+func _events_of(result: BattleResult, type: String) -> Array:
+	return result.events.filter(func(e: Dictionary) -> bool: return e.type == type)
+
+
 func _damage_on(result: BattleResult, unit_id: String, at_turn: int) -> int:
 	var total := 0
 	for event in result.events:

@@ -221,8 +221,9 @@ func use(move: Move, user: Combatant, targets: Array[Combatant], answers: Dictio
 		_apply(move.effects, user, target, move_context)
 		if crit and not move_context.halted:
 			_apply(move.crit_effects, user, target, move_context)
-			if target.is_alive():
+			if target.is_alive() and target.unit.body != null:
 				target.reroll_body(rng)
+				battle_log.body(turn, target, move)
 		for rule in right:
 			_apply(rule.when_right, user, target, move_context)
 	_resolving = null
