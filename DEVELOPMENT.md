@@ -425,8 +425,10 @@ the move alone), and a `.tres` in `data/problems/` with its `id` and
 match.
 
 **A new structure** is a `Body` subclass in `resources/bodies/` with
-`generate` (drawing only from the rng it is given) and `values`, and a row in
-`docs/runner.md`.
+`generate` (drawing only from the rng it is given) and `values`, a row in
+`docs/runner.md`, and a `BodyView` subclass in `ui/body_views/` (`_measure`
+and `_draw`) added to `BodyView.create` and to `tests/smoke_battle_display`.
+Until it has one, the replay shows the kind as a plain tag.
 
 **A gate** is a LevelRule whose `when_wrong` has a `BounceEffect`; **a bonus**
 one whose `when_right` has a `DamageEffect`. `data/levels/median_gate_test.tres`

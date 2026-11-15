@@ -7,7 +7,8 @@ func _ready() -> void:
 	var display: BattleDisplay = $BattleDisplay
 	display.listen_to(replay)
 	display.max_turns = 50
-	for fixture in ["smoke", "camp", "burrow"]:
+	failed = _check_unknown_body() or failed
+	for fixture in ["smoke", "camp", "burrow", "nest", "gatehouse"]:
 		failed = _check_replay(replay, display, fixture) or failed
 	print("DISPLAY FAIL" if failed else "DISPLAY OK")
 	get_tree().quit(1 if failed else 0)
@@ -52,6 +53,34 @@ func _check_cards(replay: ReplaySystem, display: BattleDisplay, fixture: String)
 			"%s: %s hp %d, bar %d, replay %d" % [fixture, id, unit_card.hp, unit_card.bar.hp, state.hp]) or failed
 		failed = _fail(unit_card.alive != state.alive, "%s: %s alive %s, replay %s" % [fixture, id, unit_card.alive, state.alive]) or failed
 		failed = _fail(not unit_card.alive and unit_card.shows_move(), "%s: dead %s shows a move" % [fixture, id]) or failed
+		failed = _check_body(unit_card, state.body, "%s: %s" % [fixture, id]) or failed
+	return failed
+
+
+## A card's BodyView is the view for its body's kind and shows the body ReplaySystem has; none without one.
+func _check_body(unit_card: UnitCard, body: Variant, label: String) -> bool:
+	if body == null:
+		return _fail(unit_card.body_view != null, "%s: a BodyView without a body" % label)
+	var views := {"array": ArrayBodyView, "linked_list": LinkedListBodyView}
+	var failed := _fail(unit_card.body_view == null, "%s: no BodyView for its %s" % [label, body.kind])
+	if failed:
+		return true
+	failed = _fail(not is_instance_of(unit_card.body_view, views.get(body.kind, BodyView)),
+		"%s: wrong BodyView for %s" % [label, body.kind]) or failed
+	failed = _fail(unit_card.body_view.body != body, "%s: BodyView shows %s, replay has %s" % [label, unit_card.body_view.body, body]) or failed
+	if unit_card.body_view is LinkedListBodyView:
+		var drawn: Array = (unit_card.body_view as LinkedListBodyView).order()
+		failed = _fail(drawn.size() != body.nodes.size(), "%s: drew %d of %d nodes" % [label, drawn.size(), body.nodes.size()]) or failed
+	return failed
+
+
+## A body kind with no view still gets a card and a tag, never an error.
+func _check_unknown_body() -> bool:
+	var spawn := {"unit": "x1", "name": "Mystery", "team": "enemy", "hp": 5, "maxHp": 5, "body": {"kind": "tree"}}
+	var unit_card := UnitCard.create(spawn, false, Color.RED)
+	var failed := _fail(unit_card.body_view == null or unit_card.body_view.get_script() != BodyView,
+		"an unknown body kind gets the plain BodyView tag")
+	unit_card.free()
 	return failed
 
 

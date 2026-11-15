@@ -110,7 +110,7 @@ the rules.
 | `WorldMap` (`main.tscn`, `main.gd`) | partial | Overworld with one zone per level. Built: zones open a battle; each zone is painted cleared (green, with its best turns), open, or locked, from `Progress` and `data/campaign.tres`; a locked zone can't be entered. Needed: a layout by chapter. |
 | `BattleScreen` | built | The switchboard. It wires `CodePanel`, `BattleRunner`, `ReplaySystem` and `BattleDisplay` together, autoplays the replay, and shows the briefing. |
 | `CodePanel` | partial | Editor, Submit, replay controls, errors. Built: the player's draft per level, saved on Submit and Leave and restored on open, the level's starter code when there is no draft, and the progress line (2.1). Needed: Java syntax highlighting, jumping to a compile error's line, and the decision console (3.6). |
-| `BattleDisplay` | partial | Built: one `UnitCard` per unit (`UnitSprite`, name, `HealthBar` with hp, a drain ghost and guard, and a move slot showing the telegraphed intent faint and the move in use solid) and a turn counter; units as `UnitSprite`s (a `LookCatalog` sprite, or a ColorRect when missing) tinted by side, with labels and the acting unit's move icon; effects play on the target (a hit stamps the move's icon then blinks and shakes, heal pulses green, guard stamps the shield, numbers float up). Needed: a `BodyView` per body (3.5). |
+| `BattleDisplay` | partial | Built: one `UnitCard` per unit (`UnitSprite`, name, `HealthBar` with hp, a drain ghost and guard, and a move slot showing the telegraphed intent faint and the move in use solid) the unit's `BodyView` when it has a body, and a turn counter; the sprite is a `LookCatalog` sprite (or a ColorRect when missing) tinted by side; effects play on the target (a hit stamps the move's icon then blinks and shakes, heal pulses green, guard stamps the shield, numbers float up). Needed: crit and rule answers shown on the target and its body (3.5). |
 | `Codex` | planned | A reference that can be opened from any screen. It covers the `Strategy` API, the state shape, every move, what Java works under TeaVM, and a page per monster met (its body, its crit, a worked example). Meeting a monster for the first time opens its page. |
 | `HoverUI` + `HoverComponent` | built | Hover popups on any Control or Area2D. |
 
@@ -158,10 +158,12 @@ both built:
   body. It has a `move`, so it arrives through `effect_applied` with no change
   to `ReplaySystem`.
 
-`BodyView` (planned, `ui/body_views/`) is one small scene per `Body.kind`:
-`array` → a row of cells, `linked_list` → nodes and arrows in list order,
-`tree` → a laid-out tree, `graph` → a force layout. On a crit it highlights
-the answer (for example, the middle node).
+`BodyView` (partial, `ui/body_views/`) is one drawn Control per `Body.kind`,
+on the unit's `UnitCard`. Built: `array` → a row of cells with indices,
+`linked_list` → nodes in list order from `head`, with arrows and node ids; a
+re-roll flashes, a dead unit's body fades, and a kind without a view shows a
+plain tag. Planned: `tree` → a laid-out tree, `graph` → a force layout, and on
+a crit, highlighting the answer (for example, the middle node).
 
 ### 3.6 Debugging student code
 

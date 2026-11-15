@@ -35,8 +35,10 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress` (no serve
   `student_code/` (`StudentCode` on the server or scripted for tests),
   `ReplaySystem`.
 - `client/ui/`: `BattleScreen` (wires a battle together), `CodePanel` (editor,
-  buttons), `BattleDisplay` (sprite stage), `UnitSprite` (one unit + its hit
-  effects), `LookCatalog` (text sprites → textures).
+  buttons), `BattleDisplay` (the stage: one `UnitCard` per unit), `UnitCard`
+  (sprite, `HealthBar`, intent, body), `UnitSprite` (its hit effects),
+  `body_views/` (a `BodyView` per body kind), `LookCatalog` (text sprites →
+  textures).
 - `client/data/`: `moves/`, `units/`, `levels/`, `problems/` .tres,
   `campaign.tres`, `server_config.tres`.
 - `client/art/`: 1-bit sprites as text (`#` ink, `.` empty): `units/<name>.txt`
@@ -47,8 +49,7 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress` (no serve
 - References: `ARCHITECTURE.md` (full product: built vs planned, deployment,
   security), `docs/runner.md` (HTTP + student state), `docs/events.md` (log),
   `DEVELOPMENT.md` (recipes).
-- Planned (see `ARCHITECTURE.md`; don't build unasked): `Codex`,
-  `BodyView`s, `LookCatalog`; on the server
+- Planned (see `ARCHITECTURE.md`; don't build unasked): `Codex`; on the server
   `Sandbox` (bwrap + cgroup), compile slots, `busy`, `/health`; deploy as
   Caddy + a systemd unit (no Docker: it blocks bwrap).
 

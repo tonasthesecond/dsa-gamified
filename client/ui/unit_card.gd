@@ -1,6 +1,7 @@
 class_name UnitCard
 extends HBoxContainer
-## One unit on the stage: its UnitSprite, name, HealthBar, and the move it is about to use or is using.
+## One unit on the stage: its UnitSprite, name, HealthBar, the move it is about to use or is using,
+## and its BodyView when it has a body.
 
 const ICON_SIZE := Vector2(24, 24)  # an 8×8 move icon at 3×
 const ACTING_COLOR := Color(1.0, 0.85, 0.2)
@@ -16,6 +17,8 @@ var guard: int = 0
 var alive: bool = true
 var sprite: UnitSprite
 var bar: HealthBar
+## Null for a unit without a body.
+var body_view: BodyView
 
 var _base_color: Color
 var _hp_label: Label
@@ -33,15 +36,20 @@ static func create(spawn: Dictionary, left: bool, color: Color) -> UnitCard:
 	card.max_hp = spawn.maxHp
 	card._base_color = color
 	card.add_theme_constant_override("separation", 8)
+	card.alignment = BoxContainer.ALIGNMENT_BEGIN if left else BoxContainer.ALIGNMENT_END  # sprites line up on the outer edge
 	card.sprite = UnitSprite.create(spawn.name, not left, color)
 	card.sprite.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var info := card._build_info(left)
-	if left:
-		card.add_child(card.sprite)
-		card.add_child(info)
-	else:
-		card.add_child(info)
-		card.add_child(card.sprite)
+	if spawn.get("body") is Dictionary:
+		card.body_view = BodyView.create(spawn.body)
+	# Outside in: sprite, info, body; mirrored on the right.
+	var parts: Array[Control] = [card.sprite, info]
+	if card.body_view:
+		parts.append(card.body_view)
+	if not left:
+		parts.reverse()
+	for part in parts:
+		card.add_child(part)
 	card._refresh(false)
 	return card
 
@@ -74,8 +82,10 @@ func clear_move() -> void:
 	_move_label.text = ""
 
 
-## Applies a move's event to hp and guard; `animate` is false while the replay skips.
+## Applies a move's event to hp, guard and body; `animate` is false while the replay skips.
 func apply(event: Dictionary, animate: bool) -> void:
+	if event.type == "body" and body_view:
+		body_view.show_body(event.body, animate)
 	if event.has("hp"):
 		hp = event.hp
 	if event.type == "guard":
@@ -93,6 +103,8 @@ func die(animate: bool) -> void:
 	if animate:
 		sprite.die()
 	clear_move()
+	if body_view:
+		body_view.set_dead()
 	_refresh(animate)
 	_name_label.add_theme_color_override("font_color", MUTED_TEXT)
 
@@ -126,7 +138,7 @@ func _build_info(left: bool) -> VBoxContainer:
 	bar = HealthBar.new()
 	_hp_label = Label.new()
 	_hp_label.add_theme_font_size_override("font_size", 13)
-	_hp_label.custom_minimum_size.x = 64
+	_hp_label.custom_minimum_size.x = 52
 	_hp_label.horizontal_alignment = align
 	hp_row.add_child(bar)
 	hp_row.add_child(_hp_label)
