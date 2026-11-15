@@ -211,12 +211,34 @@ func _crits() -> void:
 		}
 		var damage := {}
 		var bodies_logged := {}
+		var answers_logged := {}
+		var first_body: Variant = null
 		for kind: String in commands:
 			var command: Callable = commands[kind]
 			var result := _battle(level_id, func(s: Dictionary) -> Dictionary: return {"action": command.call(s)}).run()
 			_check("%s, %s answer: no error" % [level_id, kind], result.error, "")
 			damage[kind] = _damage_on(result, "e1", 1)
 			bodies_logged[kind] = _events_of(result, "body").size()
+			var turn_one := _events_of(result, "answer").filter(func(e: Dictionary) -> bool: return e.turn == 1)
+			answers_logged[kind] = turn_one[0] if not turn_one.is_empty() else null
+			if kind == "right":
+				_check("%s: a crit logs the hit, its answer, the crit's hit, then the new body" % level_id,
+					result.events.filter(func(e: Dictionary) -> bool: return e.turn == 1 and e.get("unit") == "e1" and e.has("move") and not e.type in ["intent", "action"])
+						.map(func(e: Dictionary) -> String: return e.type), ["damage", "answer", "damage", "body"])
+				first_body = _events_of(result, "spawn").filter(func(e: Dictionary) -> bool: return e.unit == "e1")[0].body
+		var right_answer: Dictionary = answers_logged.right
+		_check("%s: a right crit answer is logged with what was sent and expected" % level_id,
+			[right_answer.question, right_answer.problem, right_answer.right, right_answer.sent == right_answer.expected, right_answer.move],
+			["crit", "middle" if level_id == "worm_test" else "min_index", true, true, "attack"])
+		var at_value: Variant = (_follow(first_body) if level_id == "worm_test" else first_body.values)[right_answer.at]
+		var expected_value: Variant = right_answer.expected if level_id == "worm_test" else (first_body.values as Array).min()
+		_check("%s: `at` points at the answer in the body" % level_id, at_value, expected_value)
+		var wrong_answer: Dictionary = answers_logged.wrong
+		_check("%s: a wrong crit answer is logged as wrong, with the right one" % level_id,
+			[wrong_answer.right, wrong_answer.sent, wrong_answer.expected], [false, right_answer.expected + 1000, right_answer.expected])
+		_check("%s: a garbled answer is logged as the text it was" % level_id,
+			[answers_logged.garbled.right, answers_logged.garbled.sent], [false, "[oops"])
+		_check("%s: no answer sent, none logged" % level_id, answers_logged.none, null)
 		_check("%s: only a right crit logs a new body" % level_id,
 			[bodies_logged.right > 0, bodies_logged.wrong, bodies_logged.none, bodies_logged.garbled], [true, 0, 0, 0])
 		_check("%s: right 6 + 3 crit, wrong 6, none 6, garbled 6" % level_id,
@@ -281,6 +303,16 @@ func _level_rules() -> void:
 	_check("median gate: the bounce names the move and says why", [blocked.unit, blocked.move, blocked.reason],
 		["e1", "attack", "The median was wrong, so the attack bounced off."])
 	_check("median gate: the enemies still hit back", _damage_on(bounce, "hero", 1), 4)
+	_check("median gate: a missing answer is logged as wrong, then the bounce",
+		bounce.events.filter(func(e: Dictionary) -> bool: return e.turn == 1 and e.get("unit") == "e1" and not e.type in ["intent", "action"] and e.has("move"))
+			.map(func(e: Dictionary) -> Array: return [e.type, e.get("question"), e.get("right"), e.get("sent")]),
+		[["answer", "median", false, null], ["blocked", null, null, null]])
+	var gated := _battle("median_gate_test", func(s: Dictionary) -> Dictionary: return {"action": gate.right.call(s)}).run()
+	var median_answer: Dictionary = _events_of(gated, "answer")[0]
+	_check("median gate: a right median is logged after the hit, as right, with no place in a body",
+		[median_answer.question, median_answer.problem, median_answer.right, median_answer.sent == median_answer.expected, median_answer.has("at"),
+			gated.events.find(median_answer) > gated.events.find(_events_of(gated, "damage")[0])],
+		["median", "median_of_all", true, true, false, true])
 	var rule_state: Array = []
 	_battle("median_gate_test", func(s: Dictionary) -> Dictionary:
 		rule_state.append(s)
@@ -293,6 +325,12 @@ func _level_rules() -> void:
 	_check("lowest first: the goblin (least hp) takes 6 + 3, the worm 6", [_damage_on(lowest, "e1", 1), _damage_on(other, "e2", 1)], [9, 6])
 	_check("lowest first: no answer needed, no error", [lowest.error, other.error], ["", ""])
 	_check("lowest first: the enemies get no bonus", _damage_on(lowest, "hero", 1), 3 + 2)
+	var judged := [_events_of(lowest, "answer")[0], _events_of(other, "answer")[0]]
+	_check("lowest first: the judgment is logged with the right target, though nothing was sent",
+		judged.map(func(e: Dictionary) -> Array: return [e.unit, e.question, e.right, e.sent, e.expected]),
+		[["e1", "lowest", true, null, "e1"], ["e2", "lowest", false, null, "e1"]])
+	_check("lowest first: the enemies' moves are never judged",
+		lowest.events.any(func(e: Dictionary) -> bool: return e.type == "answer" and e.unit == "hero"), false)
 
 
 ## Each campaign level is won faster with its new idea; the gatehouse is not won without it at all.

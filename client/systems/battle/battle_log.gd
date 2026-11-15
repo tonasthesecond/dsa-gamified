@@ -41,6 +41,14 @@ func heal(turn: int, unit: Combatant, amount: int, source: Move) -> void:
 		"amount": amount, "hp": unit.hp}, source))
 
 
+## How an answer to one question about a move on `target` was judged: a judgment from Battle,
+## {question, problem, right, sent, expected, at?}.
+func answer(turn: int, target: Combatant, judgment: Dictionary, source: Move) -> void:
+	var event := {"turn": turn, "type": "answer", "unit": target.id}
+	event.merge(judgment)
+	events.append(_with_source(event, source))
+
+
 ## A unit's body after a crit re-rolled it.
 func body(turn: int, unit: Combatant, source: Move) -> void:
 	events.append(_with_source({"turn": turn, "type": "body", "unit": unit.id,

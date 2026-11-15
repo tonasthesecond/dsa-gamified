@@ -209,22 +209,26 @@ func use(move: Move, user: Combatant, targets: Array[Combatant], answers: Dictio
 		# Judged before anything lands, so a crit is about the body the student saw.
 		var right: Array[LevelRule] = []
 		var wrong: Array[LevelRule] = []
+		var judgments: Dictionary = {}  # LevelRule -> its judgment
 		for rule in _rules_for(move, user):
-			if rule.problem.is_correct(self, user, target, answers.get(rule.id)):
-				right.append(rule)
-			else:
-				wrong.append(rule)
-		var crit := _is_crit(move, user, target, answers)
+			judgments[rule] = _judge(rule.id, rule.problem, user, target, answers.get(rule.id))
+			(right if judgments[rule].right else wrong).append(rule)
+		var crit := _crit_judgment(move, user, target, answers)
 
+		# Each answer is logged just before what it causes.
 		for rule in wrong:
+			battle_log.answer(turn, target, judgments[rule], move)
 			_apply(rule.when_wrong, user, target, move_context)
 		_apply(move.effects, user, target, move_context)
-		if crit and not move_context.halted:
+		if not crit.is_empty():
+			battle_log.answer(turn, target, crit, move)
+		if crit.get("right", false) and not move_context.halted:
 			_apply(move.crit_effects, user, target, move_context)
 			if target.is_alive() and target.unit.body != null:
 				target.reroll_body(rng)
 				battle_log.body(turn, target, move)
 		for rule in right:
+			battle_log.answer(turn, target, judgments[rule], move)
 			_apply(rule.when_right, user, target, move_context)
 	_resolving = null
 
@@ -272,11 +276,25 @@ func _rules_for(move: Move, user: Combatant) -> Array[LevelRule]:
 	return rules
 
 
-func _is_crit(move: Move, user: Combatant, target: Combatant, answers: Dictionary) -> bool:
+## The crit answer's judgment, or empty when the move can't crit this target or the student sent none.
+func _crit_judgment(move: Move, user: Combatant, target: Combatant, answers: Dictionary) -> Dictionary:
 	var problem: Problem = target.unit.crit
 	if move.target != Move.Target.ENEMY or move.crit_effects.is_empty() or problem == null:
-		return false
-	return answers.has("crit") and problem.is_correct(self, user, target, answers.crit)
+		return {}
+	if not answers.has("crit"):
+		return {}
+	return _judge("crit", problem, user, target, answers.crit)
+
+
+## How one answer was judged, as the `answer` event logs it; `at` only when the answer is one place in the target's body.
+func _judge(question: String, problem: Problem, user: Combatant, target: Combatant, sent: Variant) -> Dictionary:
+	var judgment := {"question": question, "problem": problem.id,
+		"right": problem.is_correct(self, user, target, sent),
+		"sent": Problem.normalized(sent), "expected": Problem.normalized(problem.expected(self, user, target))}
+	var at := problem.position(self, user, target)
+	if at >= 0:
+		judgment.at = at
+	return judgment
 
 
 func _apply(effects: Array[Effect], user: Combatant, target: Combatant, move_context: MoveContext) -> void:

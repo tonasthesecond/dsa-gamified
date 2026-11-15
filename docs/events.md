@@ -24,6 +24,7 @@ unit ids from `spawn`. `move` names the move an event came from.
 | `guard` | `unit`, `amount`, `move` | `effect_applied` |
 | `blocked` | `unit`, `reason`, `move` | `effect_applied` |
 | `body` | `unit`, `body`, `move` | `effect_applied` |
+| `answer` | `unit`, `question`, `problem`, `right`, `sent`, `expected`, `at?`, `move` | `effect_applied` |
 | `death` | `unit` | `died` |
 | `end` | `won`, `reason` | `ended` |
 | new type with `move` | | `effect_applied` |
@@ -36,6 +37,17 @@ unit ids from `spawn`. `move` names the move an event came from.
 - `body` is the unit's data structure, the same JSON the student sees in the
   state: on `spawn` only for a unit with one, and as a `body` event each time
   a crit re-rolls it (after the crit's own events, from the same `move`).
+- `answer` is how one answer about a move on `unit` (the target) was judged:
+  `question` is `crit` or the rule's id, `problem` the Problem's id, `sent`
+  what the student sent (null when nothing was), `expected` a right answer
+  (null when there is none to give), and `at` the right answer's position in
+  the target's body, in the body's own order (list order for a linked list),
+  only when the answer is one place in it. `right` is about the answer, not
+  the reward: a bounced move still logs its right crit. A crit's answer is
+  logged only when one was sent to a move that can crit that target; every
+  rule judging the player's move is logged. Each comes just before what it
+  causes: a wrong rule before its `blocked`, the crit after the move's own
+  events and before the crit's, a right rule before its bonus.
 - A crit or a level rule's bonus is one more `damage` (or other) event with the
   same `move`; a rule that bounces a move is a `blocked` with its reason.
 - Fields are only ever added, never renamed or removed.

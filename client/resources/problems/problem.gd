@@ -12,6 +12,12 @@ func expected(_battle: Battle, _user: Combatant, _target: Combatant) -> Variant:
 	return null
 
 
+## Returns where the right answer sits in the target's body, as a position in its `values()` order,
+## so the replay can point at it; -1 when the answer is not one place in that body.
+func position(_battle: Battle, _user: Combatant, _target: Combatant) -> int:
+	return -1
+
+
 ## Returns false for a problem judged from the move alone, so the student sends no answer for it.
 func takes_answer() -> bool:
 	return true

@@ -165,6 +165,11 @@ re-roll flashes, a dead unit's body fades, and a kind without a view shows a
 plain tag. Planned: `tree` → a laid-out tree, `graph` → a force layout, and on
 a crit, highlighting the answer (for example, the middle node).
 
+A third built log addition, `answer`, says how each crit or rule answer was
+judged (`right`, what was `sent`, what was `expected`, and `at`, where the
+answer sits in the target's body, from `Problem.position`), so the replay can
+show a right or wrong answer on the target and its body.
+
 ### 3.6 Debugging student code
 
 Students need to see why their code did what it did. The envelope gains
@@ -270,7 +275,7 @@ acceptable while there is no grading (section 1).
 | Battle log + envelope | `docs/events.md` | Fields and event types are only added. Any new event caused by a move carries `move`. |
 | Save file | `globals/progress.gd` | Has a `version` and migrates forward. A broken file is renamed to `.bak` and a fresh one is started. |
 
-Built: `spawn.body`, the `body` event. Planned additions, all additive:
+Built: `spawn.body`, the `body` event, the `answer` event. Planned additions, all additive:
 `envelope.decisions`, the `busy` status, `GET /health`.
 
 ---
