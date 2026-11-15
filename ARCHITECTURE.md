@@ -142,8 +142,8 @@ Everything a designer changes is a `.tres`. Code is written only for a new
 | `UnitDef` + `Stats` | built | A kind of unit: name, stats, moves, and optionally a `body` (`Body`) and a `crit` (`Problem`). |
 | `Level`, `LevelSide`, `LevelUnit`, `LevelRule` | built | A battle as data: sides, controllers, seed, turn limit, rules, `title`, `briefing`, and `starter_code`: a `.java` in `data/starters/` that compiles and plays as given, with the level's idea left as one TODO function (the export preset includes these files). |
 | `Controller`s | built | `TelegraphController` (AI) and `StudentController`. New AIs are subclasses. |
-| `Body`s | partial | Built: `ArrayBody`, `LinkedListBody`. Planned for the campaign: `CyclicListBody`, `SortedArrayBody`, `BracketStringBody`, `TreeBody` (node table), `GraphBody` (adjacency), `GridBody`. |
-| `Problem`s | partial | Built: `MiddleValueProblem`, `MinIndexProblem`, `MedianOfAllProblem`, `LowestHpTargetProblem`. Planned: one per campaign idea (`IDEAS.md`). |
+| `Body`s | partial | Built: `ArrayBody`, `LinkedListBody`, `CyclicListBody` (a `linked_list` whose tail may loop back). Planned for the campaign: `SortedArrayBody`, `BracketStringBody`, `TreeBody` (node table), `GraphBody` (adjacency), `GridBody`. |
+| `Problem`s | partial | Built: `MiddleValueProblem`, `MinIndexProblem`, `MedianOfAllProblem`, `LowestHpTargetProblem`, `CycleStartProblem`. Planned: one per campaign idea (`IDEAS.md`). |
 | `Campaign`, `CampaignStage` | partial | `data/campaign.tres`: the stages in order, each a `level` and the levels it `requires`. `Campaign.is_unlocked(level, is_cleared)`; a level outside the campaign is always open. Planned: `chapter`, and `introduces` (the UnitDefs whose Codex page opens on first meeting). |
 | `UnitLook`, `MoveLook`, `LookCatalog` | partial | Art keyed by `UnitDef.name` and `Move.id`, the same keys the events carry. A missing look falls back to the plain box and never stops a replay. Built: `LookCatalog` (`ui/`) reads 1-bit text sprites from `art/` (16×16 units, 8×8 move icons) into white textures. Planned: `UnitLook`/`MoveLook` for per-move hit effects. |
 
@@ -160,7 +160,8 @@ both built:
 
 `BodyView` (partial, `ui/body_views/`) is one drawn Control per `Body.kind`,
 on the unit's `UnitCard`. Built: `array` → a row of cells with indices,
-`linked_list` → nodes in list order from `head`, with arrows and node ids; a
+`linked_list` → nodes in list order from `head`, with arrows and node ids,
+ending in `null` or an arrow back to the node it loops to; a
 re-roll flashes, a dead unit's body fades, and a kind without a view shows a
 plain tag. An `answer` with `at` outlines that cell or node, green when the
 answer was right and red when it was wrong, until the next answer or body.
@@ -287,7 +288,8 @@ Each chapter introduces one idea, and its levels are built so that the idea
 wins, or wins clearly faster. **Built** campaign levels: 1 Goblin Camp
 (commands), 2 Worm Burrow (linked-list middle, fast/slow pointers), 3 Swarm
 Nest (array min index), 4 Pecking Order (lowest hp first), 5 Gatehouse
-(median of all values). `demo`, `smoke`, `swapped` and the `*_test` levels
+(median of all values), 6 Ouroboros Pit (where a list loops back, Floyd's
+cycle detection). `demo`, `smoke`, `swapped` and the `*_test` levels
 are for tests only and are not on the map.
 
 | chapter | idea | monsters / rules (from `IDEAS.md`) |

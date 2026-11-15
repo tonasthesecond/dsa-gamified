@@ -10,6 +10,7 @@ const CASES := [
 	["nest", "res://tests/fixtures/campaign.java", "res://tests/fixtures/nest.json"],
 	["pecking_order", "res://tests/fixtures/campaign.java", "res://tests/fixtures/pecking_order.json"],
 	["gatehouse", "res://tests/fixtures/campaign.java", "res://tests/fixtures/gatehouse.json"],
+	["ouroboros", "res://tests/fixtures/campaign.java", "res://tests/fixtures/ouroboros.json"],
 ]
 
 

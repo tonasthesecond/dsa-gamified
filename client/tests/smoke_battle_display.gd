@@ -9,7 +9,7 @@ func _ready() -> void:
 	display.max_turns = 50
 	failed = _check_unknown_body() or failed
 	failed = _check_wrong_answer() or failed
-	for fixture in ["smoke", "camp", "burrow", "nest", "gatehouse"]:
+	for fixture in ["smoke", "camp", "burrow", "nest", "gatehouse", "ouroboros"]:
 		failed = _check_replay(replay, display, fixture) or failed
 	print("DISPLAY FAIL" if failed else "DISPLAY OK")
 	get_tree().quit(1 if failed else 0)

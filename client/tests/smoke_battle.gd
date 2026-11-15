@@ -13,6 +13,7 @@ func _ready() -> void:
 	_seeded()
 	_swapped()
 	_crits()
+	_cycles()
 	_level_rules()
 	_campaign()
 	_progress()
@@ -23,7 +24,7 @@ func _ready() -> void:
 ## The recorded fixtures must match the same strategies written in GDScript.
 func _pipeline_recordings() -> void:
 	var students := {"smoke": _first_enemy, "demo": _demo_win, "worm_test": _worm_crit}
-	for level_id: String in ["camp", "burrow", "nest", "pecking_order", "gatehouse"]:
+	for level_id: String in ["camp", "burrow", "nest", "pecking_order", "gatehouse", "ouroboros"]:
 		students[level_id] = _campaign_student.bind("lowest")
 	for level_id: String in students:
 		var path := "res://tests/fixtures/%s.json" % level_id
@@ -279,6 +280,54 @@ func _crits() -> void:
 	_check("a spawn without a body logs none", demo_spawns.any(func(e: Dictionary) -> bool: return e.has("body")), false)
 
 
+## Ouroboros bodies loop back 3 times in 4, every node stays reachable, and cycle_start judges an id, or null for a list that ends.
+func _cycles() -> void:
+	var generator: CyclicListBody = (load("res://data/units/ouroboros.tres") as UnitDef).body
+	var looped := 0
+	var whole := true
+	var agrees := true
+	for seed in 200:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed
+		var body := generator.generate(rng)
+		var walked := CyclicListBody.walk(body)
+		looped += 1 if walked.start != null else 0
+		whole = whole and walked.order.size() == body.nodes.size() and generator.values(body).size() == body.nodes.size()
+		agrees = agrees and walked.start == _cycle_answer(body)
+	_check("ouroboros: most bodies loop, some end (%d of 200 loop)" % looped, looped > 120 and looped < 190, true)
+	_check("ouroboros: every node is on the path from head, once", whole, true)
+	_check("ouroboros: the walk agrees with a set of seen ids", agrees, true)
+
+	var problem: CycleStartProblem = load("res://data/problems/cycle_start.tres")
+	var unit := Combatant.new("e1", load("res://data/units/ouroboros.tres"), 1, 30, [] as Array[Move])
+	unit.body_value = {"kind": "linked_list", "head": "n2", "nodes": {
+		"n1": {"value": 5, "next": "n3"}, "n2": {"value": 8, "next": "n1"}, "n3": {"value": 5, "next": "n1"}}}
+	_check("cycle_start: a looped list's start and its place in list order",
+		[problem.expected(null, null, unit), problem.position(null, null, unit)], ["n1", 1])
+	_check("cycle_start: the right id, a wrong id, null, a number",
+		["n1", "n3", null, 1].map(func(a: Variant) -> bool: return problem.is_correct(null, null, unit, a)), [true, false, false, false])
+	unit.body_value.nodes.n3.next = null
+	_check("cycle_start: a list that ends wants null, with no place to mark",
+		[problem.expected(null, null, unit), problem.position(null, null, unit),
+			problem.is_correct(null, null, unit, null), problem.is_correct(null, null, unit, "n1")], [null, -1, true, false])
+
+	var sent := {}
+	for kind: String in ["id", "null", "none"]:
+		var result := _battle("ouroboros", func(s: Dictionary) -> Dictionary:
+			var target: Dictionary = s.enemies.filter(func(e: Dictionary) -> bool: return e.hp > 0)[0]
+			var start: Variant = _cycle_answer(target.body)
+			match kind:
+				"id": return {"action": "attack %s | crit %s" % [target.id, "null" if start == null else start]}
+				"null": return {"action": "attack %s | crit null" % target.id}
+			return {"action": "attack " + target.id}).run()
+		_check("ouroboros, %s answer: no error" % kind, result.error, "")
+		sent[kind] = _events_of(result, "answer").filter(func(e: Dictionary) -> bool: return e.turn == 1)
+	_check("ouroboros: the right answer crits on turn 1, for both heroes", sent.id.map(func(e: Dictionary) -> bool: return e.right), [true, true])
+	_check("ouroboros: \"crit null\" is judged, and is wrong for a looped body",
+		sent["null"].map(func(e: Dictionary) -> Array: return [e.sent, e.right, e.expected != null]), [[null, false, true], [null, false, true]])
+	_check("ouroboros: no crit sent, none judged", sent.none, [])
+
+
 ## A gate bounces a move whose answer is wrong; a bonus adds to a right one. Only the player's side is judged.
 func _level_rules() -> void:
 	var median := func(s: Dictionary) -> String: return JSON.stringify(_median_of_bodies(s))
@@ -337,7 +386,7 @@ func _level_rules() -> void:
 func _campaign() -> void:
 	var starter := func(s: Dictionary) -> Dictionary: return {"action": "attack " + s.enemies[0].id}
 	_check("camp: the starter code wins", _battle("camp", starter).run().won, true)
-	for level_id: String in ["burrow", "nest", "pecking_order"]:
+	for level_id: String in ["burrow", "nest", "pecking_order", "ouroboros"]:
 		var slow := _battle(level_id, _campaign_student.bind("answers" if level_id == "pecking_order" else "naive")).run()
 		var fast := _battle(level_id, _campaign_student.bind("lowest")).run()
 		_check("%s: wins with and without its idea" % level_id, [slow.won, fast.won], [true, true])
@@ -365,12 +414,12 @@ func _turns(result: BattleResult) -> int:
 	return result.events[-1].get("turn", 0)
 
 
-## Returns the hp a unit lost on one turn, summed over every damage event.
 ## Returns a battle's events of one type, in order.
 func _events_of(result: BattleResult, type: String) -> Array:
 	return result.events.filter(func(e: Dictionary) -> bool: return e.type == type)
 
 
+## Returns the hp a unit lost on one turn, summed over every damage event.
 func _damage_on(result: BattleResult, unit_id: String, at_turn: int) -> int:
 	var total := 0
 	for event in result.events:
@@ -445,6 +494,18 @@ func _swarm_answer(body: Dictionary) -> int:
 	return found.find(found.min())
 
 
+## The id of the node a list loops back to, or null: a set of seen ids, written apart from CycleStartProblem.
+func _cycle_answer(body: Dictionary) -> Variant:
+	var seen := {}
+	var at: Variant = body.head
+	while at != null:
+		if seen.has(at):
+			return at
+		seen[at] = true
+		at = body.nodes[at].next
+	return null
+
+
 func _follow(body: Dictionary) -> Array:
 	var found: Array = []
 	var at: Variant = body.head
@@ -479,7 +540,14 @@ func _campaign_student(state: Dictionary, kind: String) -> Dictionary:
 	if kind == "naive":
 		return {"action": command}
 	if target.crit != null:
-		command += " | crit %d" % (_worm_answer(target.body) if target.crit.id == "middle" else _swarm_answer(target.body))
+		match target.crit.id:
+			"middle":
+				command += " | crit %d" % _worm_answer(target.body)
+			"min_index":
+				command += " | crit %d" % _swarm_answer(target.body)
+			"cycle_start":
+				var start: Variant = _cycle_answer(target.body)
+				command += " | crit %s" % ("null" if start == null else start)
 	for rule: Dictionary in state.rules:
 		if rule.id == "median":
 			command += " | median " + JSON.stringify(_median_of_bodies(state))

@@ -1,6 +1,7 @@
 import dsagame.api.Strategy;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -36,9 +37,12 @@ public class Submission implements Strategy {
 
         Map<String, Object> crit = (Map<String, Object>) target.get("crit");
         if (crit != null) {
-            List<Integer> found = values((Map<String, Object>) target.get("body"));
+            Map<String, Object> body = (Map<String, Object>) target.get("body");
+            List<Integer> found = values(body);
             if (crit.get("id").equals("middle")) {
                 command += " | crit " + found.get(found.size() / 2);
+            } else if (crit.get("id").equals("cycle_start")) {
+                command += " | crit " + cycleStart(body);
             } else {
                 command += " | crit " + found.indexOf(Collections.min(found));
             }
@@ -59,7 +63,33 @@ public class Submission implements Strategy {
         return command;
     }
 
-    /** An array's values, or a linked list's from head along next. */
+    /** The id of the node a linked list loops back to, or null when it ends: Floyd's slow and fast pointers. */
+    @SuppressWarnings("unchecked")
+    private static Object cycleStart(Map<String, Object> body) {
+        Map<String, Object> nodes = (Map<String, Object>) body.get("nodes");
+        Object slow = body.get("head");
+        Object fast = body.get("head");
+        while (fast != null && next(nodes, fast) != null) {
+            slow = next(nodes, slow);
+            fast = next(nodes, next(nodes, fast));
+            if (slow.equals(fast)) {
+                slow = body.get("head");
+                while (!slow.equals(fast)) {
+                    slow = next(nodes, slow);
+                    fast = next(nodes, fast);
+                }
+                return slow;
+            }
+        }
+        return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Object next(Map<String, Object> nodes, Object id) {
+        return ((Map<String, Object>) nodes.get(id)).get("next");
+    }
+
+    /** An array's values, or a linked list's from head along next, each node once. */
     @SuppressWarnings("unchecked")
     private static List<Integer> values(Map<String, Object> body) {
         List<Integer> found = new ArrayList<>();
@@ -71,7 +101,8 @@ public class Submission implements Strategy {
         }
         Map<String, Object> nodes = (Map<String, Object>) body.get("nodes");
         Object at = body.get("head");
-        while (at != null) {
+        HashSet<Object> seen = new HashSet<>();
+        while (at != null && seen.add(at)) {
             Map<String, Object> node = (Map<String, Object>) nodes.get(at);
             found.add(((Number) node.get("value")).intValue());
             at = node.get("next");

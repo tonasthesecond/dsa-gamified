@@ -28,6 +28,11 @@ script = ExtResource("2")
 level = "gatehouse"
 requires = Array[String](["pecking_order"])
 
+[sub_resource type="Resource" id="ouroboros"]
+script = ExtResource("2")
+level = "ouroboros"
+requires = Array[String](["gatehouse"])
+
 [resource]
 script = ExtResource("1")
-stages = Array[ExtResource("2")]([SubResource("camp"), SubResource("burrow"), SubResource("nest"), SubResource("pecking_order"), SubResource("gatehouse")])
+stages = Array[ExtResource("2")]([SubResource("camp"), SubResource("burrow"), SubResource("nest"), SubResource("pecking_order"), SubResource("gatehouse"), SubResource("ouroboros")])
