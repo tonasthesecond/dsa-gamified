@@ -85,11 +85,12 @@ client/
     battle/          the battle: Battle, BattleLog, BattleSide, BattleResult, Combatant; no nodes, no network
     student_code/    StudentCode: how StudentController reaches student code, on the server or in GDScript for tests
     replay_system.gd ReplaySystem: steps through a finished battle log
-  ui/                BattleScreen (wires a battle together), CodePanel (editor, buttons),
+  ui/                TitleScreen, BattleScreen (wires a battle together), CodePanel (editor, buttons),
                      BattleDisplay (draws the stage)
+  world/             WorldMap (the node map) and MapNode (one level on it)
   data/              .tres: moves/, units/, levels/, problems/, campaign.tres, server_config.tres
   tests/             headless checks and fixtures/
-  main.gd, main.tscn the overworld rig
+  game.gd, main.tscn Game: switches between the title, the world and a battle
 server/
   src/main/java/compileservice/   the HTTP service
   runner/            what runs inside TeaVM next to the student's code
@@ -287,9 +288,9 @@ A `.tres` in `client/data/levels/`: New → Resource → **Level**.
 | `units` | each a **LevelUnit**: `id` (unique in the battle, like `e1`), `unit` (a UnitDef), `bonus_max_hp` (up to this much extra max hp, rolled from the seed) |
 
 The level's id is its file name: `BattleRunner.submit(source, "example")` plays
-`res://data/levels/example.tres`. To play it in the game, add a zone for it
-(3.1); `default_level` in `data/server_config.tres` is what a BattleScreen
-opens before any zone sets one.
+`res://data/levels/example.tres`. To play it in the game, give it a
+`CampaignStage` (3.1); `default_level` in `data/server_config.tres` is what a
+BattleScreen opens before the map sets one.
 
 ### 2.7 Adding an AI
 
@@ -442,25 +443,34 @@ Open `client/project.godot` in Godot 4.7, start the server, press F5.
 
 ### 3.1 The pieces
 
-`main.tscn` is the running game, a test rig: a top-down overworld, and the
-battle screen on a layer above it.
+`main.tscn` is the running game: `Game` shows one screen at a time, and the
+world stops moving while it isn't the one showing. The window stretches a
+1152×648 base (`canvas_items`, `expand`); input goes through the `move_*`,
+`interact` and `menu` actions.
 
 ```
-Main                 (main.gd)  ← player movement, zones open the battle
-├── Overworld
-│   ├── Player       CharacterBody2D, arrows or WASD
-│   ├── DemoZone     Area2D with metadata `level` = "demo"; walking in opens it
-│   └── SmokeZone    same, "smoke"
-└── BattleLayer      CanvasLayer, hidden until a zone opens it
-    └── BattleScreen       (ui/battle_screen.gd)  ← wires everything together
-        ├── ReplaySystem   (systems/replay_system.gd)
-        ├── BattleDisplay  (ui/battle_display.gd), drawing into Stage
-        ├── Stage          %HeroColumn | %EnemyColumn, %Banner
-        └── CodePanel      (ui/code_panel.tscn)
+Game                 (game.gd)  ← title → world → battle and back
+├── WorldMap         (world/world_map.tscn) ← built from data/campaign.tres
+│   ├── Regions      one coloured region and heading per Chapter (drawn by WorldMap)
+│   ├── Nodes        one MapNode per CampaignStage, at its `position`; paths follow `requires`
+│   ├── Hero         its sprite, and the Camera that keeps it centred
+│   └── Hud          the panel about the node the hero stands on
+└── Screens          CanvasLayer
+    ├── BattleScreen       (ui/battle_screen.tscn)  ← wires everything together
+    │   ├── ReplaySystem   (systems/replay_system.gd)
+    │   ├── BattleDisplay  (ui/battle_display.gd), drawing into Stage
+    │   ├── Stage          %HeroColumn | %EnemyColumn, %Banner
+    │   └── CodePanel      (ui/code_panel.tscn)
+    └── TitleScreen        (ui/title_screen.tscn)  ← Continue / New game
 ```
 
-A new zone is one more Area2D under Overworld with a `level` metadata entry,
-the level's file name (`"demo"` for `data/levels/demo.tres`).
+The map has no level placed by hand: a `CampaignStage` in `data/campaign.tres`
+names a level (its file name, `"camp"` for `data/levels/camp.tres`), its
+`chapter`, its `position` on the map, and the levels it `requires`; each
+requirement is also a path. The hero stands on a node and walks to the open
+neighbour that lies closest to the direction pressed (within about 60°), so lay
+nodes out so each path points a clear way. `interact` starts the level it
+stands on, and `Progress` remembers the node.
 `BattleScreen.open(level)` shows an empty screen for it; once a battle
 loads it plays itself one event every `step_seconds`, and CodePanel's Leave emits
 `closed` to go back.
@@ -647,9 +657,10 @@ event (2.9), a row in `docs/events.md`, and a branch in BattleDisplay.
 1. `client/data/levels/<id>.tres`: a Level, with `starter_code` set to
    `client/data/starters/<id>.java`: code that compiles and plays as given, with
    the level's idea left as one TODO function (`smoke_submit` builds it).
-2. An Area2D zone in `main.tscn` with `level` metadata `<id>`.
-3. A `CampaignStage` in `data/campaign.tres` with the levels it `requires`
-   (`smoke_progress` checks every zone has one).
+2. A `CampaignStage` in `data/campaign.tres`: its `chapter`, its `position` on
+   the map, and the levels it `requires` (each is also a path; `smoke_world`
+   checks the map).
+3. A title like `2-2 Ouroboros Pit`: chapter, then its place in the chapter.
 4. A winning and a losing GDScript student in `tests/smoke_battle.gd`.
 
 **New monster with a question**

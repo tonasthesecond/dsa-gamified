@@ -106,8 +106,9 @@ the rules.
 
 | component | status | role |
 |---|---|---|
-| `TitleScreen` | planned | Continue / New game / Settings. Shows whether the server is reachable (`GET /health`). |
-| `WorldMap` (`main.tscn`, `main.gd`) | partial | Overworld with one zone per level. Built: zones open a battle; each zone is painted cleared (green, with its best turns), open, or locked, from `Progress` and `data/campaign.tres`; a locked zone can't be entered. Needed: a layout by chapter. |
+| `Game` (`main.tscn`, `game.gd`) | built | Shows one screen at a time (title, world, battle); the world is paused while another shows. The window stretches a 1152×648 base. |
+| `TitleScreen` | partial | Built: Continue (only with a save, showing levels cleared) and New game (asks first; the old save is kept as `.bak`). Planned: Settings, and whether the server is reachable (`GET /health`). |
+| `WorldMap` (`world/world_map.tscn`) | partial | A node map built from `data/campaign.tres`: a coloured region and heading per chapter, a `MapNode` per level (its monster's sprite, locked, open or cleared with its best turns), and paths along `requires`, dashed while closed. The hero stands on a node, walks along an open path in the direction pressed, and `interact` starts the level; the camera keeps it centred, a panel describes where it stands, and `Progress` remembers the node. Planned: NPCs and signs with dialogue, gates between chapters, a menu. |
 | `BattleScreen` | built | The switchboard. It wires `CodePanel`, `BattleRunner`, `ReplaySystem` and `BattleDisplay` together, autoplays the replay, and shows the briefing. |
 | `CodePanel` | partial | Editor, Submit, replay controls, errors. Built: the player's draft per level, saved on Submit and Leave and restored on open, the level's starter code when there is no draft, and the progress line (2.1). Needed: Java syntax highlighting, jumping to a compile error's line, and the decision console (3.6). |
 | `BattleDisplay` | built | One `UnitCard` per unit (`UnitSprite`, name, `HealthBar` with hp, a drain ghost and guard, a move slot showing the telegraphed intent faint and the move in use solid, and a `UnitPopup` on hover with its hp and how each answer about it was last judged), the unit's `BodyView` when it has a body, and a turn counter; the sprite is a `LookCatalog` sprite (or a ColorRect when missing) tinted by side; effects play on the target (a hit stamps the move's icon then blinks and shakes, heal pulses green, guard stamps the shield, numbers float up, a right crit floats `CRIT!`, any other answer its question with ✓ or ✗). Later: the `BodyView`s still planned (3.5). |
@@ -120,7 +121,7 @@ the rules.
 |---|---|---|
 | `BattleRunner` | built | `submit(source, level_id)`: build, play on a worker thread, emit `result_ready(envelope)` or `submit_failed(reason)`. Built: the `progress` signal. Planned: a retry with backoff when the server answers `busy`. |
 | `Config` | built | `ServerConfig` resource: `server_url`, timeouts, `default_level`. On web, the page's own origin + `web_path` (`/api`). |
-| `Progress` | partial | The save file `user://progress.json`: `{version, cleared: {level: {turns, at}}, drafts: {level: source}}`. Built: it keeps the fewest turns per level, writes through a `.tmp` file on every change, and keeps an unreadable or other-version file as `.bak`. On web, Godot keeps `user://` in IndexedDB. Planned: `met` (monsters seen, for the Codex), settings, and **Export code** / **Import code** (a `.java` file) as a backup, because browser storage can be cleared. |
+| `Progress` | partial | The save file `user://progress.json`: `{version, cleared: {level: {turns, at}}, drafts: {level: source}, at: level}` (v2; `at` is the map node stood on). Built: it keeps the fewest turns per level, writes through a `.tmp` file on every change, migrates an older version forward, keeps an unreadable or unknown-version file as `.bak`, and New game keeps the old save as `.bak`. On web, Godot keeps `user://` in IndexedDB. Planned: `met` (monsters seen, for the Codex), settings, and **Export code** / **Import code** (a `.java` file) as a backup, because browser storage can be cleared. |
 
 ### 3.3 Game logic (`systems/`)
 
@@ -144,7 +145,7 @@ Everything a designer changes is a `.tres`. Code is written only for a new
 | `Controller`s | built | `TelegraphController` (AI) and `StudentController`. New AIs are subclasses. |
 | `Body`s | partial | Built: `ArrayBody`, `LinkedListBody`, `CyclicListBody` (a `linked_list` whose tail may loop back). Planned for the campaign: `SortedArrayBody`, `BracketStringBody`, `TreeBody` (node table), `GraphBody` (adjacency), `GridBody`. |
 | `Problem`s | partial | Built: `MiddleValueProblem`, `MinIndexProblem`, `MedianOfAllProblem`, `LowestHpTargetProblem`, `CycleStartProblem`. Planned: one per campaign idea (`IDEAS.md`). |
-| `Campaign`, `CampaignStage` | partial | `data/campaign.tres`: the stages in order, each a `level` and the levels it `requires`. `Campaign.is_unlocked(level, is_cleared)`; a level outside the campaign is always open. Planned: `chapter`, and `introduces` (the UnitDefs whose Codex page opens on first meeting). |
+| `Campaign`, `CampaignStage`, `Chapter` | partial | `data/campaign.tres`: the chapters (`title`, `idea`, `color`) and the stages in order, each a `level`, its `chapter`, its map `position` and the levels it `requires` (also the map's paths). `Campaign.is_unlocked(level, is_cleared)`; a level outside the campaign is always open; `neighbours(level)` is the map's graph. Planned: `introduces` (the UnitDefs whose Codex page opens on first meeting). |
 | `UnitLook`, `MoveLook`, `LookCatalog` | partial | Art keyed by `UnitDef.name` and `Move.id`, the same keys the events carry. A missing look falls back to the plain box and never stops a replay. Built: `LookCatalog` (`ui/`) reads 1-bit text sprites from `art/` (16×16 units, 8×8 move icons) into white textures. Planned: `UnitLook`/`MoveLook` for per-move hit effects. |
 
 ### 3.5 Showing data structures
@@ -285,11 +286,11 @@ Built: `spawn.body`, the `body` event, the `answer` event. Planned additions, al
 ## 6. Content plan (the campaign)
 
 Each chapter introduces one idea, and its levels are built so that the idea
-wins, or wins clearly faster. **Built** campaign levels: 1 Goblin Camp
-(commands), 2 Worm Burrow (linked-list middle, fast/slow pointers), 3 Swarm
-Nest (array min index), 4 Pecking Order (lowest hp first), 5 Gatehouse
-(median of all values), 6 Ouroboros Pit (where a list loops back, Floyd's
-cycle detection). `demo`, `smoke`, `swapped` and the `*_test` levels
+wins, or wins clearly faster. **Built** campaign levels, by chapter: 1-1 Goblin Camp
+(commands); 2-1 Worm Burrow (linked-list middle, fast/slow pointers), 2-2
+Ouroboros Pit (where a list loops back, Floyd's cycle detection); 3-1 Swarm
+Nest (array min index), 3-2 Pecking Order (lowest hp first), 3-3 Gatehouse
+(median of all values). Chapters 2 and 3 both open after Goblin Camp. `demo`, `smoke`, `swapped` and the `*_test` levels
 are for tests only and are not on the map.
 
 | chapter | idea | monsters / rules (from `IDEAS.md`) |
@@ -303,8 +304,8 @@ are for tests only and are not on the map.
 | 7 Graphs | BFS, topological order | Spider, Labyrinth Golem, Lich Ritual |
 | 8 Finale | mixed | a boss with several bodies and rules |
 
-Every level ships with: a `.tres`, a starter `.java`, a briefing, a zone on
-the map, a `CampaignStage`, and scripted students in `tests/smoke_battle.gd`
+Every level ships with: a `.tres`, a starter `.java`, a briefing, a
+`CampaignStage` (its chapter and place on the map), and scripted students in `tests/smoke_battle.gd`
 that show the idea wins and the naive approach loses or is slower
 (`.claude/skills/new-level/SKILL.md` walks through it).
 
@@ -319,7 +320,8 @@ that show the idea wins and the naive approach loses or is slower
 | `smoke_submit` | server | the real pipeline. `--record` re-records `tests/fixtures/*.json`. |
 | `smoke_game` | server | the whole client |
 | `server/tests/e2e.sh` | JDK, node | every endpoint and error kind under real TeaVM |
-| `smoke_progress` | nothing | save and reload, best turns, corrupt and other-version files, campaign locks, zones = stages, drafts in the editor |
+| `smoke_progress` | nothing | save and reload, best turns, corrupt and other-version files, campaign locks, drafts in the editor, the title → world → battle flow |
+| `smoke_world` | nothing | a node per stage, chapter regions, walking node to node, locked paths, entering a level, the saved node, a v1 save migrating |
 | `e2e.sh` hardening cases | bwrap | Built: `@JSBody` is a compile error. Planned: network, file write and fork attempts fail as student errors. `busy` appears over the cap. |
 | `scripts/load_test.sh` (planned) | server | N parallel battles. It reports p95 `/decide` latency and when `busy` appears. |
 | Web build check (planned) | browser | the exported page plays one battle against the live server (3.7) |

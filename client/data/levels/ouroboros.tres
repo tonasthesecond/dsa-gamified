@@ -53,7 +53,7 @@ units = Array[ExtResource("7_slot")]([SubResource("E0"), SubResource("E1")])
 [resource]
 resource_name = "Ouroboros Pit: answer where each snake's list loops back to crit it."
 script = ExtResource("1_level")
-title = "6. Ouroboros Pit"
+title = "2-2 Ouroboros Pit"
 starter_code = "res://data/starters/ouroboros.java"
 briefing = "Each ouroboros's \"body\" is a linked list like a worm's, but its tail usually links back to an earlier node, so following next until null never ends. The crit is the id of the node where the list loops back, the first node you reach twice, or null when the list does end: \"attack e1 | crit n4\" or \"attack e1 | crit null\". A set of the ids you have seen finds it; Floyd's slow and fast pointers find it with no set at all."
 rng_seed = 106

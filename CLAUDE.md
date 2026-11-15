@@ -17,16 +17,19 @@ godot --headless --path client res://tests/smoke_battle.tscn   # rules, no serve
 godot --headless --path client res://tests/smoke_game.tscn     # whole client, needs server
 godot --headless --path client res://tests/smoke_submit.tscn -- --record   # re-record fixtures
 ```
-Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress` (no server),
+Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_world` (no server),
 `smoke_submit` (server).
 
 ## Architecture
-- **One battle**: zone in `main.tscn` → `BattleScreen.open(level)` → Submit in
+- **Screens**: `main.tscn` is `Game`, which switches `TitleScreen` →
+  `WorldMap` (`world/`) → `BattleScreen` (`ui/battle_screen.tscn`).
+- **One battle**: `interact` on a `MapNode` → `Game.show_battle` → `BattleScreen.open(level)` → Submit in
   `CodePanel` → `BattleRunner` (`/build`, then `Battle.run()` on a worker
   thread, `/decide` per student unit per turn) → envelope → `ReplaySystem` →
   `BattleDisplay`.
 - `client/globals/`: autoloads `Config`, `BattleRunner`, `HoverUI`, `Progress`
-  (save file: clears + drafts). `data/campaign.tres` locks the map's zones.
+  (save file: clears, drafts, the map node stood on). `data/campaign.tres`: chapters, and
+  each level's chapter, map position and `requires` (its locks and paths).
 - `client/resources/`: Resource classes — `Stats`, `UnitDef`, `Move`,
   `Level`, `LevelSide`, `LevelUnit`, `LevelRule`, `Campaign`,
   `CampaignStage`, `effects/`, `controllers/`,
@@ -34,7 +37,9 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress` (no serve
 - `client/systems/`: `battle/` (Battle, BattleLog, Combatant...),
   `student_code/` (`StudentCode` on the server or scripted for tests),
   `ReplaySystem`.
-- `client/ui/`: `BattleScreen` (wires a battle together), `CodePanel` (editor,
+- `client/world/`: `WorldMap` (the node map built from `campaign.tres`: hero walks
+  node to node along open paths, camera centred on it), `MapNode` (one level).
+- `client/ui/`: `TitleScreen`, `BattleScreen` (wires a battle together), `CodePanel` (editor,
   buttons), `BattleDisplay` (the stage: one `UnitCard` per unit), `UnitCard`
   (sprite, `HealthBar`, intent, body, a `UnitPopup` on hover), `UnitSprite`
   (its hit and answer effects),
@@ -78,8 +83,8 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress` (no serve
   on `Battle` only if damage/heal/block/guard can't express it.
 - New unit: `data/units/<name>.tres` with a `Stats`.
 - New level: `data/levels/<id>.tres` (a Level, with `title`, `briefing` and
-  `starter_code` = `data/starters/<id>.java`) + an Area2D zone in `main.tscn` with `level`
-  metadata + a `CampaignStage` in `data/campaign.tres` + a winning and losing
+  `starter_code` = `data/starters/<id>.java`) + a `CampaignStage` in
+  `data/campaign.tres` (`chapter`, map `position`, `requires`) + a winning and losing
   student in `tests/smoke_battle.gd`
   (`_campaign` for the campaign levels). Step by step: skill `new-level`.
 - Hover popup: a `HoverComponent` child on a Control or Area2D, `scene` set

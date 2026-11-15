@@ -3,7 +3,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 3. Swarm Nest. A swarm's "body" is an array. Send the index of its smallest
+ * 3-1 Swarm Nest. A swarm's "body" is an array. Send the index of its smallest
  * value as the crit: "attack e2 | crit 1". The wiring is done; write minIndex().
  */
 public class Submission implements Strategy {

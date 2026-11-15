@@ -62,10 +62,12 @@ Balance by stats, never by raw numbers in moves.
 - `rules`: `LevelRule`s; a gate uses `BounceEffect` in `when_wrong`, a bonus
   a `DamageEffect` in `when_right`.
 
-Then an Area2D zone in `client/main.tscn` under `Overworld`, copied from an
-existing zone, with `metadata/level = "<id>"` and its own position, and a
-`CampaignStage` in `client/data/campaign.tres` (`level`, and the levels it
-`requires`). `smoke_progress` fails if a zone has no stage or a stage no zone.
+Then a `CampaignStage` in `client/data/campaign.tres`: `level`, `chapter`
+(a `Chapter` there; add one for a new chapter), `position` on the map, and the
+levels it `requires`. The map draws a node at `position` and a path from each
+requirement, so place it so the path points a clear direction (the hero takes
+the path within ~60° of the key pressed) and inside its chapter's region
+(`smoke_world` fails if regions overlap). Title it `<chapter>-<n> Name`.
 
 ## 5. Tests
 
@@ -83,6 +85,7 @@ Run:
 G=~/applications/godot/godot
 $G --headless --path client res://tests/smoke_battle.tscn
 $G --headless --path client res://tests/smoke_progress.tscn
+$G --headless --path client res://tests/smoke_world.tscn
 ```
 
 If the level should play through the real pipeline, add its winning Java to
@@ -107,5 +110,5 @@ equals the recorded one.
 - [ ] briefing names the idea and shows one example command
 - [ ] starter compiles and plays; filling only its TODO wins or wins faster
 - [ ] `docs/runner.md` rows for any new body kind or crit id
-- [ ] zone in `main.tscn` and stage in `campaign.tres`; fixtures re-recorded if the pipeline covers it
+- [ ] stage in `campaign.tres` with chapter and position, readable on the map; fixtures re-recorded if the pipeline covers it
 - [ ] all smoke tests green; report any that you could not run

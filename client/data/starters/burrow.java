@@ -3,7 +3,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 2. Worm Burrow. Each worm's "body" is a linked list. Send its middle value
+ * 2-1 Worm Burrow. Each worm's "body" is a linked list. Send its middle value
  * as the crit: "attack e1 | crit 4". The wiring is done; write middle().
  */
 public class Submission implements Strategy {

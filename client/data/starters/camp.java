@@ -3,7 +3,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 1. Goblin Camp. decide() runs once for each of your units on its turn.
+ * 1-1 Goblin Camp. decide() runs once for each of your units on its turn.
  * Return a command: the move, then who it hits.
  *   "attack e1"   "heal knight"   "block"   "pass"
  * state.get("self") is the unit deciding; "allies" and "enemies" are lists.

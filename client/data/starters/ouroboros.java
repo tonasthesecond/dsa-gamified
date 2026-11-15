@@ -3,7 +3,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 6. Ouroboros Pit. Each ouroboros's "body" is a linked list whose tail
+ * 2-2 Ouroboros Pit. Each ouroboros's "body" is a linked list whose tail
  * usually links back to an earlier node. Send the id of the node where it
  * loops back as the crit, or null if the list ends: "attack e1 | crit n4".
  * The wiring is done; write cycleStart().

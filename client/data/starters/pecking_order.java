@@ -3,7 +3,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 4. Pecking Order. No answer to send: a hit on the enemy with the least hp
+ * 3-2 Pecking Order. No answer to send: a hit on the enemy with the least hp
  * lands 50% harder. "enemies" is ordered by speed, not hp. Write weakest().
  */
 public class Submission implements Strategy {

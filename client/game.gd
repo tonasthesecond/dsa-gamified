@@ -1,0 +1,45 @@
+class_name Game
+extends Node
+## The running game: switches between the title screen, the world map and a battle.
+
+@onready var title: TitleScreen = $Screens/TitleScreen
+@onready var world: WorldMap = $WorldMap
+@onready var battle: BattleScreen = $Screens/BattleScreen
+
+## The screen showing now: title, world or battle.
+var current: Node
+
+
+func _ready() -> void:
+	title.started.connect(show_world)
+	world.level_chosen.connect(show_battle)
+	battle.closed.connect(show_world)
+	battle.cleared.connect(func(_level: String) -> void: world.refresh())
+	show_title()
+
+
+## Shows the title screen; the world waits, paused, behind it.
+func show_title() -> void:
+	_show(title)
+	title.refresh()
+
+
+## Shows the world map, freshly painted from Progress.
+func show_world() -> void:
+	world.refresh()
+	_show(world)
+
+
+## Opens a level's battle over the paused world.
+func show_battle(level_id: String) -> void:
+	battle.open(level_id)
+	_show(battle)
+
+
+## Only the current screen is visible, and only the world moves while it is current.
+func _show(screen: Node) -> void:
+	current = screen
+	title.visible = screen == title
+	battle.visible = screen == battle
+	world.visible = screen == world
+	world.process_mode = Node.PROCESS_MODE_INHERIT if screen == world else Node.PROCESS_MODE_DISABLED

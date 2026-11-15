@@ -1,38 +1,73 @@
-[gd_resource type="Resource" script_class="Campaign" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Campaign" format=3]
 
 [ext_resource type="Script" path="res://resources/campaign.gd" id="1"]
 [ext_resource type="Script" path="res://resources/campaign_stage.gd" id="2"]
+[ext_resource type="Script" path="res://resources/chapter.gd" id="3"]
+
+[sub_resource type="Resource" id="basics"]
+script = ExtResource("3")
+id = "basics"
+title = "1. Basics"
+idea = "reading the state, sending commands"
+color = Color(0.2, 0.17, 0.12, 1)
+
+[sub_resource type="Resource" id="lists"]
+script = ExtResource("3")
+id = "lists"
+title = "2. Lists"
+idea = "pointers and cycles"
+color = Color(0.11, 0.19, 0.14, 1)
+
+[sub_resource type="Resource" id="arrays"]
+script = ExtResource("3")
+id = "arrays"
+title = "3. Arrays"
+idea = "scanning, picking, sorting"
+color = Color(0.11, 0.14, 0.22, 1)
 
 [sub_resource type="Resource" id="camp"]
 script = ExtResource("2")
 level = "camp"
 requires = Array[String]([])
+chapter = "basics"
+position = Vector2(0, 0)
 
 [sub_resource type="Resource" id="burrow"]
 script = ExtResource("2")
 level = "burrow"
 requires = Array[String](["camp"])
+chapter = "lists"
+position = Vector2(260, -160)
+
+[sub_resource type="Resource" id="ouroboros"]
+script = ExtResource("2")
+level = "ouroboros"
+requires = Array[String](["burrow"])
+chapter = "lists"
+position = Vector2(520, -160)
 
 [sub_resource type="Resource" id="nest"]
 script = ExtResource("2")
 level = "nest"
-requires = Array[String](["burrow"])
+requires = Array[String](["camp"])
+chapter = "arrays"
+position = Vector2(260, 160)
 
 [sub_resource type="Resource" id="pecking_order"]
 script = ExtResource("2")
 level = "pecking_order"
 requires = Array[String](["nest"])
+chapter = "arrays"
+position = Vector2(520, 160)
 
 [sub_resource type="Resource" id="gatehouse"]
 script = ExtResource("2")
 level = "gatehouse"
 requires = Array[String](["pecking_order"])
-
-[sub_resource type="Resource" id="ouroboros"]
-script = ExtResource("2")
-level = "ouroboros"
-requires = Array[String](["gatehouse"])
+chapter = "arrays"
+position = Vector2(780, 160)
 
 [resource]
 script = ExtResource("1")
-stages = Array[ExtResource("2")]([SubResource("camp"), SubResource("burrow"), SubResource("nest"), SubResource("pecking_order"), SubResource("gatehouse"), SubResource("ouroboros")])
+chapters = Array[ExtResource("3")]([SubResource("basics"), SubResource("lists"), SubResource("arrays")])
+stages = Array[ExtResource("2")]([SubResource("camp"), SubResource("burrow"), SubResource("ouroboros"), SubResource("nest"), SubResource("pecking_order"), SubResource("gatehouse")])

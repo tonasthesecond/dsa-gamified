@@ -1,5 +1,5 @@
 extends Node
-## The save file, the campaign's locks and the map's zones, no server; exits 1 on failure.
+## The save file, the campaign's locks, the editor's drafts and the screens, no server; exits 1 on failure.
 
 const FILE := "user://smoke_progress.json"
 
@@ -11,7 +11,8 @@ func _ready() -> void:
 	_save_file()
 	_broken_files()
 	_campaign()
-	await _map()
+	await _drafts()
+	await _screens()
 	_clean()
 	Progress.use_file(Progress.DEFAULT_PATH)
 	print("ALL PROGRESS CHECKS PASSED" if _failures == 0 else "%d PROGRESS CHECK(S) FAILED" % _failures)
@@ -61,11 +62,17 @@ func _campaign() -> void:
 		_check("%s: its level exists" % stage.level, ResourceLoader.exists("res://data/levels/%s.tres" % stage.level), true)
 		for required in stage.requires:
 			_check("%s: requires an earlier stage (%s)" % [stage.level, required], required in known, true)
-		if not stage.requires.is_empty():
-			_check("%s: locked before its requirements" % stage.level, campaign.is_unlocked(stage.level, is_cleared), false)
-		for required in stage.requires:
-			cleared[required] = true
-		_check("%s: open after them" % stage.level, campaign.is_unlocked(stage.level, is_cleared), true)
+		# Everything before it cleared but one requirement: locked; all of them: open.
+		for missing in stage.requires:
+			cleared.clear()  # in place: is_cleared holds this dictionary
+			for level in known:
+				if level != missing:
+					cleared[level] = true
+			_check("%s: locked while %s isn't cleared" % [stage.level, missing], campaign.is_unlocked(stage.level, is_cleared), false)
+		cleared.clear()
+		for level in known:
+			cleared[level] = true
+		_check("%s: open once everything before it is" % stage.level, campaign.is_unlocked(stage.level, is_cleared), true)
 		known.append(stage.level)
 		var spec: Level = load("res://data/levels/%s.tres" % stage.level)
 		_check("%s: has starter code" % stage.level, FileAccess.file_exists(spec.starter_code), true)
@@ -75,28 +82,14 @@ func _campaign() -> void:
 	_check("a level outside the campaign is open", campaign.is_unlocked("demo", is_cleared), true)
 
 
-## Every zone is a campaign stage and the other way round, painted from Progress.
-func _map() -> void:
+## The editor shows the player's draft, else the level's starter, else CodePanel's; Leave saves the draft.
+func _drafts() -> void:
 	_clean()
 	Progress.use_file(FILE)
-	var main: Node = load("res://main.tscn").instantiate()
-	add_child(main)
+	var game: Game = load("res://main.tscn").instantiate()
+	add_child(game)
 	await get_tree().process_frame
-	var stages: Array = main.campaign.stages.map(func(stage: CampaignStage) -> String: return stage.level)
-	var zoned: Array = main.zones().map(func(zone: Area2D) -> String: return zone.get_meta("level"))
-	stages.sort()
-	zoned.sort()
-	_check("every stage has a zone and every zone a stage", zoned, stages)
-	_check("fresh map: camp open, burrow locked", [main.is_open("camp"), main.is_open("burrow")], [true, false])
-	var burrow_name: Label = main.get_node("Overworld/BurrowZone/Name")
-	_check_contains("fresh map: burrow says locked", burrow_name.text, "(locked)")
-	Progress.mark_cleared("camp", 4)
-	main.paint_zones()
-	_check("after camp: burrow open", main.is_open("burrow"), true)
-	_check("after camp: burrow no longer locked", "(locked)" in burrow_name.text, false)
-	_check_contains("after camp: camp shows its turns", main.get_node("Overworld/CampZone/Name").text, "4 turns")
-	_check("after camp: camp is green", main.get_node("Overworld/CampZone/Fill").color, main.CLEARED_COLOR)
-	var screen: BattleScreen = main.get_node("%BattleScreen")
+	var screen: BattleScreen = game.battle
 	screen.open("burrow")
 	_check("no draft: the editor shows the level's starter", screen.code_panel.source(),
 		FileAccess.get_file_as_string("res://data/starters/burrow.java"))
@@ -109,7 +102,36 @@ func _map() -> void:
 	screen.code_panel.set_source("// edited")
 	screen.code_panel.get_node("%Leave").pressed.emit()
 	_check("leaving saves the draft", Progress.draft("camp", ""), "// edited")
-	main.queue_free()
+	game.queue_free()
+
+
+## The game opens on the title; Continue only with a save; a level opens its battle over a paused world and Leave returns.
+func _screens() -> void:
+	_clean()
+	Progress.use_file(FILE)
+	var game: Game = load("res://main.tscn").instantiate()
+	add_child(game)
+	await get_tree().process_frame
+	_check("opens on the title", [game.current == game.title, game.title.visible, game.world.visible], [true, true, false])
+	_check("a new player: no Continue", game.title.get_node("%Continue").visible, false)
+	_check("the world waits behind the title", game.world.can_process(), false)
+	game.title.get_node("%NewGame").pressed.emit()
+	_check("New game shows the world", [game.current == game.world, game.world.visible, game.world.can_process()], [true, true, true])
+	game.world.level_chosen.emit("camp")
+	_check("a level opens its battle", [game.current == game.battle, game.battle.visible, game.battle.level], [true, true, "camp"])
+	_check("the world waits behind a battle", [game.world.visible, game.world.can_process()], [false, false])
+	game.battle.code_panel.get_node("%Leave").pressed.emit()
+	_check("Leave returns to the world", game.current == game.world, true)
+	Progress.mark_cleared("camp", 4)
+	game.show_title()
+	_check("with a save: Continue, and what is cleared", [game.title.get_node("%Continue").visible, game.title.get_node("%Summary").text],
+		[true, "1 of %d levels cleared" % game.world.campaign.stages.size()])
+	game.title.get_node("%NewGame").pressed.emit()
+	_check("with a save, New game asks first", [game.current == game.title, Progress.is_cleared("camp")], [true, true])
+	game.title.get_node("%NewGame").pressed.emit()
+	_check("pressed again, it starts over and keeps a backup",
+		[game.current == game.world, Progress.is_new(), FileAccess.file_exists(FILE + ".bak")], [true, true, true])
+	game.queue_free()
 
 
 func _clean() -> void:

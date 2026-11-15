@@ -8,9 +8,9 @@ func _ready() -> void:
 	# Its own save file, so the broken code it submits never becomes the player's draft.
 	DirAccess.remove_absolute(PROGRESS_FILE)
 	Progress.use_file(PROGRESS_FILE)
-	var main: Node = preload("res://main.tscn").instantiate()
-	add_child(main)
-	var battle_screen: BattleScreen = main.get_node("%BattleScreen")
+	var game: Game = preload("res://main.tscn").instantiate()
+	add_child(game)
+	var battle_screen: BattleScreen = game.battle
 	var code_panel := battle_screen.code_panel
 	var submit: Button = code_panel.get_node("%Submit")
 

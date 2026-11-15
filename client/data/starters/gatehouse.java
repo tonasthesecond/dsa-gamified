@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 5. Gatehouse. Every attack needs the median of every value in every enemy
+ * 3-3 Gatehouse. Every attack needs the median of every value in every enemy
  * body, or it bounces: "attack e1 | median 21.5". Bodies change after a crit,
  * so compute it every turn. Write median(); add crits from earlier levels if
  * you like: "attack e1 | crit 4 | median 21.5".
