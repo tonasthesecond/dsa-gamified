@@ -62,6 +62,7 @@ func open(level_id: String) -> void:
 	_autoplay.stop()
 	replay.reset()
 	var spec: Level = load("res://data/levels/%s.tres" % level_id)
+	battle_display.max_turns = spec.max_turns
 	code_panel.set_source(Progress.draft(level_id, starter_for(spec)))
 	code_panel.show_idle()
 	%Briefing.text = briefing(spec)

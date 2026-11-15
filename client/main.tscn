@@ -218,6 +218,14 @@ offset_bottom = 31.0
 grow_horizontal = 2
 horizontal_alignment = 1
 
+[node name="TurnLabel" type="Label" parent="BattleLayer/BattleScreen/Stage" unique_id=420000102]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = 80.0
+offset_top = 8.0
+offset_right = 280.0
+offset_bottom = 31.0
+
 [node name="Briefing" type="Label" parent="BattleLayer/BattleScreen/Stage" unique_id=420000101]
 unique_name_in_owner = true
 layout_mode = 1
