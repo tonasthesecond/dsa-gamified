@@ -110,7 +110,7 @@ the rules.
 | `WorldMap` (`main.tscn`, `main.gd`) | partial | Overworld with one zone per level. Built: zones open a battle; each zone is painted cleared (green, with its best turns), open, or locked, from `Progress` and `data/campaign.tres`; a locked zone can't be entered. Needed: a layout by chapter. |
 | `BattleScreen` | built | The switchboard. It wires `CodePanel`, `BattleRunner`, `ReplaySystem` and `BattleDisplay` together, autoplays the replay, and shows the briefing. |
 | `CodePanel` | partial | Editor, Submit, replay controls, errors. Built: the player's draft per level, saved on Submit and Leave and restored on open, the level's starter code when there is no draft, and the progress line (2.1). Needed: Java syntax highlighting, jumping to a compile error's line, and the decision console (3.6). |
-| `BattleDisplay` | partial | Built: one `UnitCard` per unit (`UnitSprite`, name, `HealthBar` with hp, a drain ghost and guard, and a move slot showing the telegraphed intent faint and the move in use solid) the unit's `BodyView` when it has a body, and a turn counter; the sprite is a `LookCatalog` sprite (or a ColorRect when missing) tinted by side; effects play on the target (a hit stamps the move's icon then blinks and shakes, heal pulses green, guard stamps the shield, numbers float up). Needed: crit and rule answers shown on the target and its body (3.5). |
+| `BattleDisplay` | built | One `UnitCard` per unit (`UnitSprite`, name, `HealthBar` with hp, a drain ghost and guard, a move slot showing the telegraphed intent faint and the move in use solid, and a `UnitPopup` on hover with its hp and how each answer about it was last judged), the unit's `BodyView` when it has a body, and a turn counter; the sprite is a `LookCatalog` sprite (or a ColorRect when missing) tinted by side; effects play on the target (a hit stamps the move's icon then blinks and shakes, heal pulses green, guard stamps the shield, numbers float up, a right crit floats `CRIT!`, any other answer its question with ✓ or ✗). Later: the `BodyView`s still planned (3.5). |
 | `Codex` | planned | A reference that can be opened from any screen. It covers the `Strategy` API, the state shape, every move, what Java works under TeaVM, and a page per monster met (its body, its crit, a worked example). Meeting a monster for the first time opens its page. |
 | `HoverUI` + `HoverComponent` | built | Hover popups on any Control or Area2D. |
 
@@ -162,8 +162,9 @@ both built:
 on the unit's `UnitCard`. Built: `array` → a row of cells with indices,
 `linked_list` → nodes in list order from `head`, with arrows and node ids; a
 re-roll flashes, a dead unit's body fades, and a kind without a view shows a
-plain tag. Planned: `tree` → a laid-out tree, `graph` → a force layout, and on
-a crit, highlighting the answer (for example, the middle node).
+plain tag. An `answer` with `at` outlines that cell or node, green when the
+answer was right and red when it was wrong, until the next answer or body.
+Planned: `tree` → a laid-out tree, `graph` → a force layout.
 
 A third built log addition, `answer`, says how each crit or rule answer was
 judged (`right`, what was `sent`, what was `expected`, and `at`, where the

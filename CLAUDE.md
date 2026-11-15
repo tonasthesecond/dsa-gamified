@@ -36,7 +36,8 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress` (no serve
   `ReplaySystem`.
 - `client/ui/`: `BattleScreen` (wires a battle together), `CodePanel` (editor,
   buttons), `BattleDisplay` (the stage: one `UnitCard` per unit), `UnitCard`
-  (sprite, `HealthBar`, intent, body), `UnitSprite` (its hit effects),
+  (sprite, `HealthBar`, intent, body, a `UnitPopup` on hover), `UnitSprite`
+  (its hit and answer effects),
   `body_views/` (a `BodyView` per body kind), `LookCatalog` (text sprites →
   textures).
 - `client/data/`: `moves/`, `units/`, `levels/`, `problems/` .tres,

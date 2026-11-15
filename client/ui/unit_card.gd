@@ -1,13 +1,14 @@
 class_name UnitCard
 extends HBoxContainer
 ## One unit on the stage: its UnitSprite, name, HealthBar, the move it is about to use or is using,
-## and its BodyView when it has a body.
+## and its BodyView when it has a body; hovering it shows a UnitPopup.
 
 const ICON_SIZE := Vector2(24, 24)  # an 8×8 move icon at 3×
 const ACTING_COLOR := Color(1.0, 0.85, 0.2)
 const DEAD_COLOR := Color(0.35, 0.35, 0.35)
 const INTENT_ALPHA := 0.55  # a telegraphed move is drawn fainter than one in use
 const MUTED_TEXT := Color(0.6, 0.6, 0.65)
+const POPUP := preload("res://ui/unit_popup.tscn")
 
 var unit_id: String
 var unit_name: String
@@ -19,6 +20,8 @@ var sprite: UnitSprite
 var bar: HealthBar
 ## Null for a unit without a body.
 var body_view: BodyView
+## The last `answer` event about a move on this unit, per question ("crit", "median").
+var answers: Dictionary = {}
 
 var _base_color: Color
 var _hp_label: Label
@@ -50,6 +53,10 @@ static func create(spawn: Dictionary, left: bool, color: Color) -> UnitCard:
 		parts.reverse()
 	for part in parts:
 		card.add_child(part)
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	var hover := HoverComponent.new()
+	hover.scene = POPUP
+	card.add_child(hover)
 	card._refresh(false)
 	return card
 
@@ -86,6 +93,10 @@ func clear_move() -> void:
 func apply(event: Dictionary, animate: bool) -> void:
 	if event.type == "body" and body_view:
 		body_view.show_body(event.body, animate)
+	if event.type == "answer":
+		answers[event.question] = event
+		if body_view and event.has("at"):
+			body_view.mark(event.at, event.right)
 	if event.has("hp"):
 		hp = event.hp
 	if event.type == "guard":

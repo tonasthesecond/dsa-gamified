@@ -1,7 +1,7 @@
 class_name BodyView
 extends Control
-## A unit's body (its data structure) drawn on its UnitCard, one subclass per Body kind;
-## this base class draws a kind it has no view for as a plain tag.
+## A unit's body (its data structure) drawn on its UnitCard, one subclass per Body kind,
+## with the place an answer pointed at marked; this base class draws a kind it has no view for as a plain tag.
 
 const INK := Color(0.9, 0.9, 0.92)
 const MUTED := Color(0.55, 0.55, 0.6)
@@ -10,11 +10,17 @@ const FILL := Color(0.08, 0.08, 0.1)
 const REROLL_COLOR := Color(1.0, 0.85, 0.2)  # the flash when a crit re-rolls the body
 const REROLL_SECONDS := 0.5
 const DEAD_ALPHA := 0.35
+const RIGHT_COLOR := Color(0.45, 1.0, 0.55)
+const WRONG_COLOR := Color(1.0, 0.4, 0.35)
 const VALUE_SIZE := 14
 const SMALL_SIZE := 10
 
 ## The body as logged: the same JSON the student sees.
 var body: Dictionary = {}
+## The position marked by the last answer (in the body's own order), or -1.
+var marked: int = -1
+## Whether that answer was right: the mark is green when it was, red when not.
+var marked_right: bool = false
 
 var _flash: Tween
 
@@ -38,6 +44,7 @@ static func create(new_body: Dictionary) -> BodyView:
 ## Draws a new body; with `animate` it flashes, as after a crit's re-roll.
 func show_body(new_body: Dictionary, animate: bool) -> void:
 	body = new_body
+	marked = -1
 	custom_minimum_size = _measure()
 	queue_redraw()
 	if _flash:
@@ -46,6 +53,13 @@ func show_body(new_body: Dictionary, animate: bool) -> void:
 	if animate:
 		_flash = create_tween()
 		_flash.tween_property(self, "modulate", Color.WHITE, REROLL_SECONDS)
+
+
+## Marks where the right answer sits; replaces any earlier mark, and a new body clears it.
+func mark(at: int, right: bool) -> void:
+	marked = at
+	marked_right = right
+	queue_redraw()
 
 
 ## Fades the body out with its unit.
@@ -77,6 +91,12 @@ func _text(top_left: Vector2, width: float, text: String, font_size: int, color:
 ## Returns how wide `text` draws.
 func _text_width(text: String, font_size: int) -> float:
 	return get_theme_default_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+
+
+## Draws the mark around one cell, if `index` is the marked one.
+func _mark(rect: Rect2, index: int) -> void:
+	if index == marked:
+		draw_rect(rect.grow(1), RIGHT_COLOR if marked_right else WRONG_COLOR, false, 2.0)
 
 
 ## An outlined, filled cell.

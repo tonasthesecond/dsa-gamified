@@ -99,6 +99,8 @@ func _on_effect_applied(event: Dictionary) -> void:
 			target.sprite.guard(event.amount)
 		"blocked":
 			target.sprite.blocked()
+		"answer":
+			target.sprite.answered(event.question, event.right)
 
 
 func _on_died(event: Dictionary) -> void:

@@ -8,6 +8,7 @@ func _ready() -> void:
 	display.listen_to(replay)
 	display.max_turns = 50
 	failed = _check_unknown_body() or failed
+	failed = _check_wrong_answer() or failed
 	for fixture in ["smoke", "camp", "burrow", "nest", "gatehouse"]:
 		failed = _check_replay(replay, display, fixture) or failed
 	print("DISPLAY FAIL" if failed else "DISPLAY OK")
@@ -22,6 +23,8 @@ func _check_replay(replay: ReplaySystem, display: BattleDisplay, fixture: String
 	while not replay.is_finished():
 		var event: Dictionary = replay._events[replay.cursor]
 		replay.step()
+		if event.type == "answer":
+			failed = _check_answer(display.card(event.unit), event, fixture) or failed
 		if event.type == "intent":
 			saw_intent = true
 			failed = _fail(not display.card(event.unit).shows_move(), "%s: intent of %s not shown" % [fixture, event.unit]) or failed
@@ -71,6 +74,33 @@ func _check_body(unit_card: UnitCard, body: Variant, label: String) -> bool:
 	if unit_card.body_view is LinkedListBodyView:
 		var drawn: Array = (unit_card.body_view as LinkedListBodyView).order()
 		failed = _fail(drawn.size() != body.nodes.size(), "%s: drew %d of %d nodes" % [label, drawn.size(), body.nodes.size()]) or failed
+	return failed
+
+
+## An answer is kept on its target's card, marks its place in the body, and shows in the popup.
+func _check_answer(unit_card: UnitCard, event: Dictionary, fixture: String) -> bool:
+	var label := "%s: %s answer on %s" % [fixture, event.question, event.unit]
+	var failed := _fail(unit_card.answers.get(event.question) != event, "%s: not kept on the card" % label)
+	if event.has("at"):
+		failed = _fail(unit_card.body_view == null or unit_card.body_view.marked != event.at
+			or unit_card.body_view.marked_right != event.right, "%s: body not marked at %d" % [label, event.at]) or failed
+	failed = _fail(not UnitPopup.answer_line(event) in UnitPopup.describe(unit_card), "%s: not in the popup" % label) or failed
+	return failed
+
+
+## A wrong answer marks red and the popup says what was expected; a new body clears the mark.
+func _check_wrong_answer() -> bool:
+	var spawn := {"unit": "e1", "name": "Worm", "team": "enemy", "hp": 30, "maxHp": 30,
+		"body": {"kind": "array", "values": [5, 3, 9]}}
+	var unit_card := UnitCard.create(spawn, false, Color.RED)
+	unit_card.apply({"type": "answer", "unit": "e1", "question": "crit", "problem": "min_index",
+		"right": false, "sent": 0, "expected": 1, "at": 1, "move": "attack"}, false)
+	var failed := _fail([unit_card.body_view.marked, unit_card.body_view.marked_right] != [1, false], "a wrong answer marks its place red")
+	failed = _fail(not "crit min_index: wrong, sent 0, expected 1" in UnitPopup.describe(unit_card),
+		"the popup says what was sent and expected: %s" % UnitPopup.describe(unit_card)) or failed
+	unit_card.apply({"type": "body", "unit": "e1", "body": {"kind": "array", "values": [1, 2]}, "move": "attack"}, false)
+	failed = _fail(unit_card.body_view.marked != -1, "a new body clears the mark") or failed
+	unit_card.free()
 	return failed
 
 

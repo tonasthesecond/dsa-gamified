@@ -14,6 +14,10 @@ const DAMAGE_COLOR := Color(1.0, 0.95, 0.85)
 const HEAL_COLOR := Color(0.45, 1.0, 0.55)
 const GUARD_COLOR := Color(0.7, 0.85, 1.0)
 const BLOCKED_COLOR := Color(0.7, 0.7, 0.7)
+const CRIT_COLOR := Color(1.0, 0.85, 0.2)
+const RIGHT_COLOR := Color(0.45, 1.0, 0.55)
+const WRONG_COLOR := Color(1.0, 0.4, 0.35)
+const ANSWER_RISE := 22.0  # answers float from above the middle, clear of the damage numbers
 
 var _body: Control  # the tinted sprite; shaken on a hit
 var _flash: Control  # a copy over the body that blinks white or pulses a colour
@@ -73,6 +77,16 @@ func guard(amount: int) -> void:
 ## A move a level rule bounced off this unit.
 func blocked() -> void:
 	_float("blocked", BLOCKED_COLOR)
+
+
+## An answer about a move on this unit: a right crit pulses gold and floats "CRIT!",
+## anything else floats the question with a tick or a cross.
+func answered(question: String, right: bool) -> void:
+	if question == "crit" and right:
+		_pulse(CRIT_COLOR)
+		_float("CRIT!", CRIT_COLOR, -ANSWER_RISE)
+		return
+	_float("%s %s" % [question, "✓" if right else "✗"], RIGHT_COLOR if right else WRONG_COLOR, -ANSWER_RISE)
 
 
 ## Knocked out: one last blink before the dead tint.
@@ -149,8 +163,8 @@ func _stamp(texture: Texture2D) -> void:
 	tween.tween_callback(stamp.queue_free)
 
 
-## Text that rises from the sprite's middle and fades.
-func _float(text: String, color: Color) -> void:
+## Text that rises from the sprite's middle (moved by `rise`) and fades.
+func _float(text: String, color: Color, rise: float = 0.0) -> void:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -159,7 +173,7 @@ func _float(text: String, color: Color) -> void:
 	label.add_theme_constant_override("outline_size", 6)
 	label.add_theme_font_size_override("font_size", FLOAT_FONT_SIZE)
 	label.size = Vector2(SIZE.x * 3, FLOAT_FONT_SIZE + 8)
-	label.position = Vector2(-SIZE.x, (SIZE.y - label.size.y) / 2)
+	label.position = Vector2(-SIZE.x, (SIZE.y - label.size.y) / 2 + rise)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.z_index = 2
 	add_child(label)

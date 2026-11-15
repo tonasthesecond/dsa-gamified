@@ -1,6 +1,6 @@
 class_name ArrayBodyView
 extends BodyView
-## An `array` body as a row of cells, each value with its index under it.
+## An `array` body as a row of cells, each value with its index under it; an answer marks its cell.
 
 const CELL := Vector2(26, 20)
 const INDEX_GAP := 2.0
@@ -23,6 +23,8 @@ func _draw() -> void:
 		_box(cell, FRAME)
 		_text(cell.position + Vector2(0, 3), width, str(found[i]), VALUE_SIZE, INK)
 		_text(Vector2(cell.position.x, CELL.y + INDEX_GAP), width, str(i), SMALL_SIZE, MUTED)
+	for i in found.size():  # after every cell, so a neighbour never paints over the mark
+		_mark(Rect2(Vector2(i * width, 0), Vector2(width + 1, CELL.y)), i)
 
 
 ## Wide enough for the longest value.

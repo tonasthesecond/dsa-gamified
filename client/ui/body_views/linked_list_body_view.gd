@@ -1,7 +1,7 @@
 class_name LinkedListBodyView
 extends BodyView
 ## A `linked_list` body as nodes in list order, following `next` from `head`, with arrows
-## and each node's id under it, ending in null.
+## and each node's id under it, ending in null; an answer marks its node.
 
 const NODE := Vector2(24, 20)
 const ARROW := 9.0
@@ -37,6 +37,7 @@ func _draw() -> void:
 	for i in ids.size():
 		var cell := Rect2(Vector2(x, top), Vector2(width, NODE.y))
 		_box(cell, HEAD_COLOR if i == 0 else FRAME)
+		_mark(cell, i)
 		_text(cell.position + Vector2(0, 3), width, str(nodes[ids[i]].get("value", "?")), VALUE_SIZE, INK)
 		_text(Vector2(x, top + NODE.y + 2), width, str(ids[i]), SMALL_SIZE, MUTED)
 		x += width
