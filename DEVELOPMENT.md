@@ -492,8 +492,13 @@ line) opens every level, unsaved, for walking around.
 loads it plays itself one event every `step_seconds`, and BattleScreen's Leave (or Esc) emits
 `closed` to go back.
 
-Plus two **autoloads** (Project Settings → Autoload), in `globals/`: `Config`
-and `BattleRunner`.
+Plus the **autoloads** (Project Settings → Autoload), in `globals/`: `Config`,
+`DevServer`, `BattleRunner`, `HoverUI` and `Progress`. `DevServer` is for working on
+the game: in a debug build on Linux, a `ServerButton` (title screen, battle header) shows
+whether the server answers and, when it doesn't, runs `server/`'s `./gradlew run`
+(JAVA_HOME from the environment, else `~/.local/jdk-17`; output in
+`user://dev_server.log`). The game stops a server it started when it quits; one
+started from a terminal is left alone. Release and web builds never show it.
 
 | system | file | in plain words |
 |---|---|---|

@@ -27,7 +27,9 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
   `CodePanel` → `BattleRunner` (`/build`, then `Battle.run()` on a worker
   thread, `/decide` per student unit per turn) → envelope → `ReplaySystem` →
   `BattleDisplay`.
-- `client/globals/`: autoloads `Config`, `BattleRunner`, `HoverUI`, `Progress`
+- `client/globals/`: autoloads `Config`, `DevServer` (debug builds on Linux: the
+  "Start server" button on the title and battle header runs `server/`'s `./gradlew run`,
+  stopped when the game quits), `BattleRunner`, `HoverUI`, `Progress`
   (save file: clears, drafts, the map stop stood on, seen flags). `data/campaign.tres`:
   chapters (with intros), each level's chapter, map position, `requires` (its locks
   and paths) and intro, and the npcs on the map.

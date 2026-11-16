@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://daaotw8cp2yuj" path="res://systems/replay_system.gd" id="2"]
 [ext_resource type="Script" path="res://ui/battle_display.gd" id="3"]
 [ext_resource type="PackedScene" uid="uid://tkt2547dbj1f" path="res://ui/code_panel.tscn" id="4"]
+[ext_resource type="Script" path="res://ui/server_button.gd" id="5"]
 
 [sub_resource type="StyleBoxFlat" id="side"]
 content_margin_left = 16.0
@@ -70,6 +71,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"HeaderLabel"
 vertical_alignment = 1
+
+[node name="ServerButton" type="Button" parent="Layout/Header/Row" unique_id=420000117]
+layout_mode = 2
+script = ExtResource("5")
 
 [node name="TurnLabel" type="Label" parent="Layout/Header/Row" unique_id=420000102]
 unique_name_in_owner = true

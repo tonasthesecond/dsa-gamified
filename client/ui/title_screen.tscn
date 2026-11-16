@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/title_screen.gd" id="1"]
+[ext_resource type="Script" path="res://ui/server_button.gd" id="2"]
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -105,3 +106,15 @@ grow_vertical = 0
 theme_type_variation = &"MutedLabel"
 text = "Arrows or WASD walk  ·  E or Enter acts  ·  Ctrl+Enter submits code"
 horizontal_alignment = 1
+
+[node name="ServerButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -216.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 52.0
+grow_horizontal = 0
+script = ExtResource("2")
