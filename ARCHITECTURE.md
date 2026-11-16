@@ -197,14 +197,19 @@ student can print it.
   serves the page with `Cross-Origin-Opener-Policy: same-origin` and
   `Cross-Origin-Embedder-Policy: require-corp`. Serving the client and `/api`
   from **one origin** also means there is no CORS to configure.
-- **Open risk (check this first):** `ServerConnection` busy-polls
-  `HTTPClient` from a worker thread. On web, `HTTPClient` is built on `fetch`.
-  Whether that works off the main thread has to be tested in a real exported
-  build before anything else is deployed.
-  Fallback: run `Battle` on the main thread as a step machine (`Battle.step()`
-  per action) that waits on an async `HTTPRequest` between steps. The rules,
-  the log and the tests stay the same; only `BattleRunner` and the loop driver
-  change. The cost is ~35 ms more per call (measured).
+- **Checked (2026-11-16, Godot 4.7.2, Chromium 156 headless):** `ServerConnection`
+  polling `HTTPClient` from the worker thread works on web: a debug export built,
+  started, decided, closed, replayed, won, and kept its save across a reload.
+  Two web-only details, both in `ServerConnection`: Godot's `HTTPClientWeb` reads the
+  status before the reply state, so a reply landing between the two comes back as
+  code 0 with a good body (taken as the service's 200 when it is a JSON object); and
+  each poll is handed to the main thread, so a call costs several frames (~0.3 s at
+  30 fps in software rendering; expect ~0.1 s at 60 fps). Not yet measured in a
+  real GPU browser or over a real network.
+  Fallback if that is too slow: run `Battle` on the main thread as a step machine
+  (`Battle.step()` per action) that waits on an async `HTTPRequest` between steps.
+  The rules, the log and the tests stay the same; only `BattleRunner` and the loop
+  driver change.
 - Built: the `Web` preset in `client/export_presets.cfg` (thread support on,
   output `client/build/web/`), and `scripts/serve_web.py`, which serves it the
   way Caddy will (COOP/COEP, `/api` proxied) for local testing.
