@@ -232,15 +232,18 @@ func _draw() -> void:
 # --- Pieces ---
 
 func _arrive(stop: String) -> void:
-	_place(stop)
+	_place(stop, false)
 	moved.emit(stop)
 	greet()
 
 
-func _place(stop: String) -> void:
+## Puts the hero on `stop`; `snap` jumps the camera there too (opening the map), else it glides
+## after the hero as it does while walking.
+func _place(stop: String, snap: bool = true) -> void:
 	at = stop
 	hero.position = nodes[stop].position
-	camera.reset_smoothing()
+	if snap:
+		camera.reset_smoothing()
 	Progress.set_location(stop)
 	var found := info()
 	%Place.text = found.place
