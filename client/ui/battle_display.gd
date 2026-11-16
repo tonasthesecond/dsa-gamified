@@ -5,6 +5,8 @@ extends Node
 
 const LEFT_COLOR := Color(0.25, 0.45, 0.9)
 const RIGHT_COLOR := Color(0.85, 0.3, 0.3)
+const WON_COLOR := Color(0.5, 1.0, 0.6)
+const LOST_COLOR := Color(1.0, 0.5, 0.45)
 
 ## Needs %HeroColumn, %EnemyColumn and %Banner; %TurnLabel is optional.
 @export var stage: Control
@@ -117,7 +119,13 @@ func _on_ended(won: bool, reason: String) -> void:
 	if _cards.has(_last_actor):
 		_cards[_last_actor].rest()
 	_last_actor = ""
-	stage.get_node("%Banner").text = "%s: %s" % ["Victory" if won else "Defeat", reason]
+	var banner: Label = stage.get_node("%Banner")
+	banner.text = "%s: %s" % ["Victory" if won else "Defeat", reason]
+	banner.add_theme_color_override("font_color", WON_COLOR if won else LOST_COLOR)
+	if not _replay.skipping:
+		banner.pivot_offset = banner.size / 2
+		banner.scale = Vector2(1.3, 1.3)
+		banner.create_tween().tween_property(banner, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _show_turn(turn: int) -> void:

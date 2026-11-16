@@ -5,6 +5,10 @@ extends Control
 ## The player chose to play: Continue, or New game after starting over.
 signal started
 
+## Who stands over the title: a UnitDef name and its colour.
+const PARTY := [["Knight", Color(0.25, 0.45, 0.9)], ["Cleric", Color(0.25, 0.45, 0.9)],
+	["Goblin", Color(0.85, 0.3, 0.3)], ["Worm", Color(0.85, 0.3, 0.3)], ["Ouroboros", Color(0.85, 0.3, 0.3)]]
+const SPRITE_SCALE := 4
 const CONFIRM_TEXT := "Start over? Your save is kept as a backup. Press again."
 
 var campaign: Campaign = preload("res://data/campaign.tres")
@@ -15,6 +19,9 @@ var _confirming := false
 func _ready() -> void:
 	%Continue.pressed.connect(started.emit)
 	%NewGame.pressed.connect(_on_new_game)
+	%Quit.pressed.connect(get_tree().quit)
+	%Quit.visible = not OS.has_feature("web")
+	_build_party()
 	refresh()
 
 
@@ -24,6 +31,7 @@ func refresh() -> void:
 	%NewGame.text = "New game"
 	var fresh := Progress.is_new()
 	%Continue.visible = not fresh
+	%NewGame.theme_type_variation = &"AccentButton" if fresh else &""
 	var cleared := campaign.stages.filter(func(stage: CampaignStage) -> bool: return Progress.is_cleared(stage.level)).size()
 	%Summary.text = "" if fresh else "%d of %d levels cleared" % [cleared, campaign.stages.size()]
 	if is_inside_tree() and is_visible_in_tree():
@@ -38,3 +46,20 @@ func _on_new_game() -> void:
 	Progress.start_over()
 	refresh()
 	started.emit()
+
+
+## The heroes facing a few monsters, mirrored, over the title.
+func _build_party() -> void:
+	for i in PARTY.size():
+		var sprite := TextureRect.new()
+		sprite.texture = LookCatalog.unit(PARTY[i][0])
+		sprite.modulate = PARTY[i][1]
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sprite.custom_minimum_size = Vector2(16, 16) * SPRITE_SCALE
+		sprite.flip_h = PARTY[i][1] != PARTY[0][1]
+		%Party.add_child(sprite)
+		if i == 1:
+			var gap := Control.new()
+			gap.custom_minimum_size.x = 48
+			%Party.add_child(gap)

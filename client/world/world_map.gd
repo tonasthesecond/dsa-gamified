@@ -179,23 +179,30 @@ func refresh() -> void:
 	queue_redraw()
 
 
-## What the panel at the bottom says about where the hero stands.
-func describe() -> String:
+## What the hud says about where the hero stands: `place`, `detail` (chapter and status) and `keys`.
+func info() -> Dictionary:
 	var chapter := campaign.chapter_of(at)
 	var heading := "%s: %s" % [chapter.title, chapter.idea] if chapter else ""
 	var npc := campaign.npc(at)
-	var lines: Array[String] = [heading]
+	var found := {"place": "", "detail": heading, "keys": ""}
 	if npc:
-		lines.append(npc.name)
-		lines.append("Arrows or WASD walk along a path. E or Enter talks.")
+		found.place = npc.name
+		found.keys = "Arrows/WASD walk   E talks"
 	else:
 		var node: MapNode = nodes[at]
-		var status := "best %d turns" % node.best_turns if node.state == MapNode.State.CLEARED else "not cleared yet"
-		lines.append("%s, %s" % [node.title, status])
-		lines.append("Arrows or WASD walk along a path. E or Enter starts the fight.")
+		found.place = node.title
+		var status := "cleared, best %d turns" % node.best_turns if node.state == MapNode.State.CLEARED else "not cleared yet"
+		found.detail = "%s  ·  %s" % [heading, status]
+		found.keys = "Arrows/WASD walk   E fights"
 	if unlock_all:
-		lines.append("[dev] every level open (F9)")
-	return "\n".join(lines)
+		found.keys += "\n[dev] every level open (F9)"
+	return found
+
+
+## The hud's text as one string.
+func describe() -> String:
+	var found := info()
+	return "\n".join([found.place, found.detail, found.keys])
 
 
 # --- Drawing ---
@@ -235,7 +242,10 @@ func _place(stop: String) -> void:
 	hero.position = nodes[stop].position
 	camera.reset_smoothing()
 	Progress.set_location(stop)
-	%Info.text = describe()
+	var found := info()
+	%Place.text = found.place
+	%Detail.text = found.detail
+	%Keys.text = found.keys
 
 
 ## Plays `lines` unless `flag` is set and already seen, then calls `then` (if valid); the flag is marked

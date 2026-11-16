@@ -42,8 +42,11 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
   stop to stop along open paths, camera centred on it), `MapNode` (a level),
   `NpcNode` (someone to talk to). Debug builds: F9 (or `-- --unlock-all`) opens
   every level for walking around.
-- `client/ui/`: `TitleScreen`, `DialogueBox`, `BattleScreen` (wires a battle together), `CodePanel` (editor,
-  buttons), `BattleDisplay` (the stage: one `UnitCard` per unit), `UnitCard`
+- `client/ui/`: `theme.tres` (the project theme: palette, buttons incl. the
+  `AccentButton` variation, panels, `MutedLabel`/`HeaderLabel`/`TitleLabel`, the
+  mono editor font), `TitleScreen`, `DialogueBox`, `BattleScreen` (header, stage,
+  editor beside the briefing; wires a battle together), `CodePanel` (`CodeEdit` with
+  `JavaHighlighter`, Ctrl+Enter submits, the error line marked; replay buttons), `BattleDisplay` (the stage: one `UnitCard` per unit), `UnitCard`
   (sprite, `HealthBar`, intent, body, a `UnitPopup` on hover), `UnitSprite`
   (its hit and answer effects),
   `body_views/` (a `BodyView` per body kind), `LookCatalog` (text sprites →
@@ -53,6 +56,7 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
 - `client/art/`: 1-bit sprites as text (`#` ink, `.` empty): `units/<name>.txt`
   16×16 by lowercase `UnitDef.name`, `icons/<move_id>.txt` 8×8.
   `python3 art/render.py art out.png` previews them; `LookCatalog` loads them.
+  `fonts/`: Noto Sans Mono (OFL) for code.
 - `server/`: `src/` the service, `runner/` runs inside TeaVM, `api/` the
   `Strategy` interface, `examples/` one case each for `e2e.sh`.
 - References: `ARCHITECTURE.md` (full product: built vs planned, deployment,
@@ -97,6 +101,8 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
   `Problem` or `Body` subclass (DEVELOPMENT.md 2.11). Ideas: `IDEAS.md`.
 
 ## Gotchas
+- Style through `ui/theme.tres` and its variations, not per-node overrides; colours
+  that drawing code needs stay as constants in that script.
 - Never change a Resource mid-battle; per-fight state is on `Combatant`.
 - Randomness only from `battle.rng`; same code + level = same battle.
 - No nodes or `await` in `systems/battle/`: it runs on a worker thread.

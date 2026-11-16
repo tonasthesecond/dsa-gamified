@@ -85,8 +85,8 @@ client/
     battle/          the battle: Battle, BattleLog, BattleSide, BattleResult, Combatant; no nodes, no network
     student_code/    StudentCode: how StudentController reaches student code, on the server or in GDScript for tests
     replay_system.gd ReplaySystem: steps through a finished battle log
-  ui/                TitleScreen, BattleScreen (wires a battle together), CodePanel (editor, buttons),
-                     BattleDisplay (draws the stage)
+  ui/                theme.tres (the project theme), TitleScreen, BattleScreen (wires a battle together),
+                     CodePanel (editor, buttons), JavaHighlighter, BattleDisplay (draws the stage)
   world/             WorldMap (the node map) and MapNode (one level on it)
   data/              .tres: moves/, units/, levels/, problems/, campaign.tres, server_config.tres
   tests/             headless checks and fixtures/
@@ -489,7 +489,7 @@ Intros play once per save (`Progress.has_seen("chapter:<id>")`,
 again. In a debug build, F9 on the map (or `-- --unlock-all` on the command
 line) opens every level, unsaved, for walking around.
 `BattleScreen.open(level)` shows an empty screen for it; once a battle
-loads it plays itself one event every `step_seconds`, and CodePanel's Leave emits
+loads it plays itself one event every `step_seconds`, and BattleScreen's Leave (or Esc) emits
 `closed` to go back.
 
 Plus two **autoloads** (Project Settings → Autoload), in `globals/`: `Config`
@@ -497,7 +497,7 @@ and `BattleRunner`.
 
 | system | file | in plain words |
 |---|---|---|
-| **CodePanel** | `ui/code_panel.gd`, `ui/code_panel.tscn` | **The code panel**: code editor, Submit, spinner, error label, and the replay buttons (Step, Skip, Reset) and Leave. A small state machine: `IDLE → SUBMITTING → REPLAYING` or `ERROR`. It knows nothing about battles; it reports clicks through signals and shows what it's told. |
+| **CodePanel** | `ui/code_panel.gd`, `ui/code_panel.tscn` | **The code panel**: code editor, Submit, spinner, error label, and the replay buttons (Step, Skip, Replay); Ctrl+Enter submits and a compile error's line is marked. A small state machine: `IDLE → SUBMITTING → REPLAYING` or `ERROR`. It knows nothing about battles; it reports clicks through signals and shows what it's told. |
 | **BattleRunner** | `globals/battle_runner.gd` | **Build, play, hand over.** `submit(source, level_id)` compiles the source, runs the level's battle on a worker thread, and emits `result_ready(envelope)`, or `submit_failed(reason)` if the server couldn't be reached. |
 | **Config** | `globals/config.gd`, `data/server_config.tres` | **Settings** (a `ServerConfig`): `server_url`, `timeout_sec` (the compile step), `default_level`, `decide_timeout_ms` (per call to the student's code, 1 to 10,000). Edit the `.tres`. |
 | **ReplaySystem** | `systems/replay_system.gd` | **The replay engine.** Steps through the finished log one event at a time, like a tape player. Keeps each unit's hp and alive/dead, and emits **one signal per event**. No animation, no timers. |

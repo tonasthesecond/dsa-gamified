@@ -122,11 +122,11 @@ func _entering(game: Game) -> void:
 	_check("the first time, the level's intro plays first", [game.world.dialogue.active, chosen, game.current == game.world], [true, [], true])
 	_dismiss(game.world.dialogue)
 	_check("then the level starts", [chosen, game.current == game.battle, game.battle.level], [["nest"], true, "nest"])
-	game.battle.code_panel.get_node("%Leave").pressed.emit()
+	game.battle.get_node("%Leave").pressed.emit()
 	_check("Leave comes back to the same node", [game.current == game.world, game.world.at], [true, "nest"])
 	game.world._unhandled_input(_interact())
 	_check("the next time it starts at once", [chosen, game.world.dialogue.active, game.current == game.battle], [["nest", "nest"], false, true])
-	game.battle.code_panel.get_node("%Leave").pressed.emit()
+	game.battle.get_node("%Leave").pressed.emit()
 
 
 ## For testing, unlock_all opens every level and path; turned off, the hero is put back somewhere open.

@@ -100,7 +100,7 @@ func _drafts() -> void:
 	screen.open("camp")
 	_check("a draft: the editor shows it", screen.code_panel.source(), "// mine")
 	screen.code_panel.set_source("// edited")
-	screen.code_panel.get_node("%Leave").pressed.emit()
+	screen.get_node("%Leave").pressed.emit()
 	_check("leaving saves the draft", Progress.draft("camp", ""), "// edited")
 	game.queue_free()
 
@@ -120,7 +120,7 @@ func _screens() -> void:
 	game.world.level_chosen.emit("camp")
 	_check("a level opens its battle", [game.current == game.battle, game.battle.visible, game.battle.level], [true, true, "camp"])
 	_check("the world waits behind a battle", [game.world.visible, game.world.can_process()], [false, false])
-	game.battle.code_panel.get_node("%Leave").pressed.emit()
+	game.battle.get_node("%Leave").pressed.emit()
 	_check("Leave returns to the world", game.current == game.world, true)
 	Progress.mark_cleared("camp", 4)
 	game.show_title()

@@ -3,6 +3,15 @@
 [ext_resource type="Script" path="res://world/world_map.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/dialogue_box.tscn" id="2"]
 
+[sub_resource type="StyleBoxFlat" id="bar"]
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+bg_color = Color(0.105, 0.105, 0.135, 0.96)
+border_color = Color(0.27, 0.27, 0.33, 1)
+border_width_top = 1
+
 [node name="WorldMap" type="Node2D"]
 script = ExtResource("1")
 
@@ -24,21 +33,40 @@ position_smoothing_speed = 8.0
 
 [node name="Panel" type="PanelContainer" parent="Hud"]
 unique_name_in_owner = true
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = 12
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -300.0
-offset_top = -104.0
-offset_right = 300.0
-offset_bottom = -16.0
+offset_top = -64.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_styles/panel = SubResource("bar")
 
-[node name="Info" type="Label" parent="Hud/Panel"]
+[node name="Row" type="HBoxContainer" parent="Hud/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Text" type="VBoxContainer" parent="Hud/Panel/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Place" type="Label" parent="Hud/Panel/Row/Text"]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 1
+theme_type_variation = &"HeaderLabel"
+
+[node name="Detail" type="Label" parent="Hud/Panel/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+
+[node name="Keys" type="Label" parent="Hud/Panel/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"MutedLabel"
+horizontal_alignment = 2
 
 [node name="DialogueBox" parent="Hud" instance=ExtResource("2")]
