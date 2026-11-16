@@ -1,0 +1,7 @@
+{
+  "name": "Swarm",
+  "stats": {"hp": 30, "strength": 2, "speed": 1},
+  "moves": ["attack"],
+  "body": "array",
+  "crit": "min_index"
+}

@@ -1,6 +1,8 @@
 class_name BattleScreen
 extends Control
 ## Wires BattleRunner, ReplaySystem, BattleDisplay and CodePanel together, and autoplays the replay.
+## Story scenes play over it on "@ open <level>", "@ replay <event type>" (pausing the replay) and
+## "@ won/lost <level>", with a Spotlight on whatever a line points at (see FOCUS).
 
 signal closed
 ## The replay of a won battle reached its end.
@@ -10,16 +12,24 @@ const ACCENT := Color(1.0, 0.85, 0.3)
 const MUTED := Color(0.6, 0.6, 0.66)
 const CODE_COLOR := Color(0.75, 0.88, 1.0)
 
+## What a story line can point at with "-> <name>"; a unit id points at its card, "body:<id>" at its body,
+## and "target" / "body:target" at the unit of the replay event that started the scene.
+const FOCUS := ["editor", "briefing", "submit", "replay", "stage", "heroes", "enemies", "turn", "map", "banner", "error"]
+
 @export var step_seconds: float = 0.5
 
 ## A file name in data/levels/.
 var level: String = Config.settings.default_level
 
 var _autoplay := Timer.new()
+var _result_recorded := false  # the loaded battle's win or loss is counted once, however often it replays
+var _context: Dictionary = {}  # what the scene playing was picked with; its event's unit is "target"
 
 @onready var replay: ReplaySystem = $ReplaySystem
 @onready var battle_display: BattleDisplay = $BattleDisplay
 @onready var code_panel: CodePanel = $Layout/Bottom/CodePanel
+@onready var dialogue: DialogueBox = $DialogueBox
+@onready var spotlight: Spotlight = $Spotlight
 
 
 func _ready() -> void:
@@ -33,6 +43,8 @@ func _ready() -> void:
 	BattleRunner.progress.connect(code_panel.show_progress)
 	BattleRunner.submit_failed.connect(code_panel.show_transport_error)
 	replay.submission_failed.connect(code_panel.show_submission_error)
+	replay.submission_failed.connect(func(_message: String, _line: int) -> void:
+		_pick("lost", {"level": level, "outcome": "compile_error"}))
 
 	replay.battle_loaded.connect(code_panel.show_battle)
 	code_panel.step_pressed.connect(replay.step)
@@ -53,10 +65,15 @@ func _ready() -> void:
 	add_child(_autoplay)
 	replay.battle_loaded.connect(_autoplay.start)
 	replay.battle_loaded.connect(%Hint.hide)
-	replay.ended.connect(func(won: bool, _reason: String) -> void:
-		if won:
-			Progress.mark_cleared(level, replay.turn)
-			cleared.emit(level))
+	replay.battle_loaded.connect(func() -> void: _result_recorded = false)
+	replay.stepped.connect(_on_stepped)
+	replay.ended.connect(_on_ended)
+
+	dialogue.line_shown.connect(_point_at)
+	dialogue.finished.connect(func() -> void:
+		spotlight.hide()
+		_autoplay.paused = false)
+	spotlight.clicked.connect(dialogue.advance)
 
 
 ## Shows an empty battle screen for a level, with its briefing and the player's last code for it.
@@ -64,7 +81,7 @@ func open(level_id: String) -> void:
 	level = level_id
 	_autoplay.stop()
 	replay.reset()
-	var spec: Level = load("res://data/levels/%s.tres" % level_id)
+	var spec: Level = Content.level(level_id)
 	battle_display.max_turns = spec.max_turns
 	code_panel.set_source(Progress.draft(level_id, starter_for(spec)))
 	code_panel.show_idle()
@@ -72,11 +89,12 @@ func open(level_id: String) -> void:
 	%Briefing.text = briefing(spec)
 	%Briefing.scroll_to_line(0)
 	%Hint.show()
+	_pick.call_deferred("open", {"level": level})
 
 
 ## Saves the code and goes back to the map; not while the code is being sent.
 func leave() -> void:
-	if %Leave.disabled:
+	if %Leave.disabled or dialogue.active:
 		return
 	_autoplay.stop()
 	Progress.save_draft(level, code_panel.source())
@@ -87,6 +105,91 @@ func _unhandled_input(event: InputEvent) -> void:
 	if is_visible_in_tree() and event.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled()
 		leave()
+
+
+# --- Story ---
+
+## Plays `scene` (if any, and nothing else is playing) over the screen, pausing the replay until it ends;
+## Progress remembers it once its last line is dismissed.
+func _say(scene: StoryScene) -> void:
+	if scene == null or dialogue.active or not is_visible_in_tree():
+		return
+	_autoplay.paused = true
+	get_viewport().gui_release_focus()
+	var context := _context
+	dialogue.finished.connect(func() -> void:
+		Progress.mark_seen(Story.flag(scene))
+		_context = context
+		_say(Story.follow(scene, context)), CONNECT_ONE_SHOT)
+	dialogue.play(Story.fill(scene, context))
+
+
+## Plays the scene for trigger `kind` (its arg is `arg`, else the level) in `context`, if one holds.
+func _pick(kind: String, context: Dictionary, arg: String = "") -> void:
+	if dialogue.active:
+		return
+	var scene := Story.pick(kind, arg if not arg.is_empty() else level, context)
+	if scene:
+		_context = context
+		_say(scene)
+
+
+func _on_stepped(event: Dictionary) -> void:
+	if not replay.skipping and event.type != "end":
+		_pick("replay", {"level": level, "event": event, "turns": replay.turn}, event.type)
+
+
+func _on_ended(won: bool, reason: String) -> void:
+	if won:
+		Progress.mark_cleared(level, replay.turn)
+		cleared.emit(level)
+	if _result_recorded:
+		return
+	_result_recorded = true
+	Progress.record_result(level, won)
+	var outcome := "won"
+	if not won:
+		var result: Variant = replay.envelope.get("result")
+		var error: String = str(result.get("error", "")) if result is Dictionary else ""
+		outcome = "error" if not error.is_empty() else ("out_of_turns" if reason == Battle.OUT_OF_TURNS else "lost")
+	_pick("won" if won else "lost", {"level": level, "turns": replay.turn, "outcome": outcome})
+
+
+## Lights what a line points at, and (once the screen is laid out) moves the box out of its way.
+func _point_at(line: Dictionary) -> void:
+	var target := focus_control(line.focus)
+	spotlight.point_at(target)
+	_dock_away_from.call_deferred(target)
+
+
+func _dock_away_from(target: Control) -> void:
+	var rect := target.get_global_rect() if target and is_instance_valid(target) else Rect2()
+	dialogue.dock(rect.has_area() and rect.get_center().y > get_global_rect().get_center().y)
+
+
+## The control a FOCUS name, a unit's card or "body:<id>" names; null when there is no such thing.
+func focus_control(focus: String) -> Control:
+	var target: Control = null
+	match focus:
+		"": return null
+		"editor": target = code_panel.get_node("%Editor")
+		"briefing": target = $Layout/Bottom/Side
+		"submit": target = code_panel.get_node("%Submit")
+		"replay": target = code_panel.get_node("%Replay")
+		"error": target = code_panel.get_node("%Error")
+		"stage": target = $Layout/Stage
+		"heroes": target = %HeroColumn
+		"enemies": target = %EnemyColumn
+		"turn": target = %TurnLabel
+		"map": target = %Leave
+		"banner": target = %Banner
+		_:
+			var id := focus.trim_prefix("body:")
+			if id == "target":
+				id = str(_context.get("event", {}).get("unit", ""))
+			var card := battle_display.card(id)
+			target = (card.body_view if focus.begins_with("body:") else card) if card else null
+	return target if target and target.is_visible_in_tree() else null
 
 
 ## The level's starter code, or CodePanel's when it has none.

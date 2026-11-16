@@ -2,10 +2,11 @@ class_name WorldMap
 extends Node2D
 ## The world map: each campaign level is a MapNode and each npc an NpcNode, in their chapter's region,
 ## joined by paths. The hero stands on a stop, walks along an open path in the direction pressed, and
-## `interact` talks to the npc or starts the level it stands on. A chapter's intro plays the first time
-## the hero stands in it, and a level's intro before its first fight. The camera keeps the hero centred.
+## `interact` talks to the npc or starts the level it stands on. Story scenes play on "@ enter <chapter>"
+## when the hero arrives in a chapter, "@ talk <npc>" and "@ before <level>". Built from Content, and
+## rebuilt when it reloads. The camera keeps the hero centred.
 
-## The player chose the level they stand on (after its intro, the first time).
+## The player chose the level they stand on (after its "before" scene, if one plays).
 signal level_chosen(level_id: String)
 ## The hero reached another stop.
 signal moved(stop_id: String)
@@ -22,7 +23,7 @@ const NPC_PATH_WIDTH := 3.0
 const HERO_LIFT := Vector2(0, -MapNode.RADIUS - 26)  # the hero stands above the stop's plate
 const UNLOCK_KEY := KEY_F9
 
-var campaign: Campaign = preload("res://data/campaign.tres")
+var campaign: Campaign
 ## Stop id (a level id or an npc id) -> its MapNode or NpcNode.
 var nodes: Dictionary = {}
 ## The stop the hero stands on.
@@ -40,8 +41,19 @@ var _moving := false
 
 func _ready() -> void:
 	unlock_all = OS.is_debug_build() and "--unlock-all" in OS.get_cmdline_user_args()
-	$Hero/Sprite.texture = LookCatalog.unit("Hero")
 	$Hero/Sprite.position = HERO_LIFT
+	dialogue.finished.connect(func() -> void: %Panel.show())
+	Content.reloaded.connect(rebuild)
+	rebuild()
+
+
+## Builds the regions, level nodes and npcs from Content.campaign again.
+func rebuild() -> void:
+	campaign = Content.campaign
+	for old in $Regions.get_children() + $Nodes.get_children():
+		old.free()
+	nodes.clear()
+	$Hero/Sprite.texture = LookCatalog.unit("Hero")
 	for chapter in campaign.chapters:
 		var heading := Label.new()
 		var region := _region(chapter)
@@ -57,11 +69,10 @@ func _ready() -> void:
 		$Nodes.add_child(node)
 		nodes[stage.level] = node
 	for npc in campaign.npcs:
-		var node := NpcNode.create(npc)
+		var node := NpcNode.create(npc, Content.character(npc.id))
 		node.position = npc.position
 		$Nodes.add_child(node)
 		nodes[npc.id] = node
-	dialogue.finished.connect(func() -> void: %Panel.show())
 	refresh()
 
 
@@ -126,34 +137,33 @@ func neighbour_toward(direction: Vector2) -> String:
 	return best
 
 
-## Talks to the npc the hero stands on, or starts its level (after the level's intro, the first time).
+## Talks to the npc the hero stands on, or starts its level (after its "before" scene, if one plays).
 ## Returns false on a level that isn't open.
 func enter() -> bool:
 	var npc := campaign.npc(at)
 	if npc:
-		_say(npc.dialogue, "", func() -> void:
-			Progress.mark_seen(_heard_flag(npc.id))
-			refresh())
+		_say(Story.pick("talk", npc.id, _context()), refresh)
 		return true
 	if at.is_empty() or not is_open(at):
 		return false
 	var level := at
-	_say(campaign.stage(level).intro, "intro:" + level, func() -> void: level_chosen.emit(level))
+	_say(Story.pick("before", level, _context()), func() -> void: level_chosen.emit(level))
 	return true
 
 
-## Plays the intro of the chapter the hero stands in, if the player hasn't seen it.
+## Plays the "@ enter" scene of the chapter the hero stands in, if one holds.
 func greet() -> void:
 	var chapter := campaign.chapter_of(at)
 	if chapter:
-		_say(chapter.intro, "chapter:" + chapter.id, Callable())
+		_say(Story.pick("enter", chapter.id, _context()), refresh)
 
 
 # --- State ---
 
-## True when the campaign lets the player into this level, or every level is open for testing.
+## True when the campaign lets the player into this level, it was cleared before (so a level added
+## in front of it later never locks it again), or every level is open for testing.
 func is_open(level: String) -> bool:
-	return unlock_all or campaign.is_unlocked(level, Progress.is_cleared)
+	return unlock_all or Progress.is_cleared(level) or campaign.is_unlocked(level, Progress.is_cleared)
 
 
 ## True when the hero may walk to this stop: an open level, or an npc near one.
@@ -167,7 +177,7 @@ func refresh() -> void:
 	for stop: String in nodes:
 		var node: Node2D = nodes[stop]
 		if node is NpcNode:
-			node.set_state(is_reachable(stop), Progress.has_seen(_heard_flag(stop)))
+			node.set_state(is_reachable(stop), not Story.has_news("talk", stop, _context()))
 		elif Progress.is_cleared(stop):
 			node.set_state(MapNode.State.CLEARED, Progress.best_turns(stop))
 		elif is_open(stop):
@@ -186,7 +196,7 @@ func info() -> Dictionary:
 	var npc := campaign.npc(at)
 	var found := {"place": "", "detail": heading, "keys": ""}
 	if npc:
-		found.place = npc.name
+		found.place = (nodes[at] as NpcNode).character.name
 		found.keys = "Arrows/WASD walk   E talks"
 	else:
 		var node: MapNode = nodes[at]
@@ -251,24 +261,23 @@ func _place(stop: String, snap: bool = true) -> void:
 	%Keys.text = found.keys
 
 
-## Plays `lines` unless `flag` is set and already seen, then calls `then` (if valid); the flag is marked
-## once the last line is dismissed, so a dialogue cut short plays again.
-func _say(lines: Dialogue, flag: String, then: Callable) -> void:
-	if lines == null or lines.lines.is_empty() or (not flag.is_empty() and Progress.has_seen(flag)):
+## Plays `scene` (if any), then calls `then` (if valid); Progress remembers the scene once its last line
+## is dismissed, so a scene cut short plays again.
+func _say(scene: StoryScene, then: Callable) -> void:
+	if scene == null:
 		if then.is_valid():
 			then.call()
 		return
 	%Panel.hide()
 	dialogue.finished.connect(func() -> void:
-		if not flag.is_empty():
-			Progress.mark_seen(flag)
-		if then.is_valid():
-			then.call(), CONNECT_ONE_SHOT)
-	dialogue.play(lines)
+		Progress.mark_seen(Story.flag(scene))
+		_say(Story.follow(scene, _context()), then), CONNECT_ONE_SHOT)
+	dialogue.play(Story.fill(scene, _context()))
 
 
-func _heard_flag(npc_id: String) -> String:
-	return "talked:" + npc_id
+## What a scene's conditions can ask about on the map: the level stood on, if any.
+func _context() -> Dictionary:
+	return {"level": at if campaign.stage(at) else ""}
 
 
 ## The rectangle a chapter's region covers: its levels and the npcs near them, padded.
@@ -289,7 +298,7 @@ func _region(chapter: Chapter) -> Rect2:
 
 
 func _level(level_id: String) -> Level:
-	return load("res://data/levels/%s.tres" % level_id)
+	return Content.level(level_id)
 
 
 ## The UnitDef name of the level's first enemy, which the node shows.

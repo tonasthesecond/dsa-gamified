@@ -1,0 +1,216 @@
+# Chapter 1, Basics: the training yard, the goblin camp and the wraith ford.
+# Ada runs the camp and teaches; the knight and the cleric are your party.
+# How this file works: see "Story files" in DEVELOPMENT.md.
+
+# --- Arriving ---
+
+=== basics.arrive
+@ enter basics
+? once
+Ada: There you are. Ada, quartermaster. I keep the ledger, the stores and, it seems, you.
+Knight: Commander! Knight, reporting. I await your orders.
+Cleric: He means that. Whatever you write, he does. Exactly that, and nothing else.
+Ada: That's how it works out here. Nobody swings a sword by hand: you write the orders, in Java, and they follow them to the letter.
+Ada: Arrows or WASD walk the paths. You're standing on the training yard; press E when you're ready. I'll be south of the camp if you need me.
+
+# --- 1-1 Training Yard ---
+
+=== yard.open
+@ open yard
+? once
+Ada: Right. This is where orders get written.
+-> editor
+Ada: This is your code. Every turn, the game calls decide() for each of your units, and does whatever it returns.
+Ada: Right now it returns "pass". Pass means: do nothing at all.
+Knight: I am very good at doing nothing, commander.
+-> briefing
+Ada: What each fight wants is written here. Read it before you write anything; reading is cheaper than losing.
+-> submit
+Ada: Submit compiles your code and plays the fight. Ctrl+Enter does the same.
+-> none
+Ada: Send it as it is, first. Watch what "pass" gets you.
+
+=== yard.first_look
+@ replay intent
+? level yard
+? once
+-> enemies
+Ada: There's the dummy. See the e1 next to its name? That's its id. Every order names its target by id.
+-> turn
+Ada: Five turns on the clock. Let's see how your orders do.
+
+=== yard.lost.first
+@ lost yard
+? outcome out_of_turns
+? once
+Knight: Commander! Five turns, five passes. Exactly as ordered!
+Cleric: The dummy is unharmed. I think it's laughing at us.
+-> editor
+Ada: Code does what you wrote, not what you meant. Change "pass" to "attack e1" and submit again.
+
+=== yard.lost.again
+@ lost yard
+? outcome out_of_turns
+Knight: Passed again, commander. {losses} fights, not one swing.
+-> editor
+Ada: Make decide() return "attack e1", space and all. That's the whole job.
+
+=== yard.won.first
+@ won yard
+? once
+Knight: The dummy is defeated, commander! It did not fight back.
+Cleric: It's made of straw.
+Ada: That's the loop: read, write, submit, watch. Everything else is detail.
+Ada: East is the goblin camp. Goblins do fight back, and the cleric is coming with you.
+
+=== yard.won
+@ won yard
+Knight: Dummy defeated in {turns} turns, commander!
+Cleric: Again. It's still straw.
+
+# --- 1-2 Goblin Camp ---
+
+=== camp.open
+@ open camp
+? once
+Cleric: Finally. I was getting bored at camp.
+-> editor
+Ada: Two of them now. decide() is called once for each, on its own turn, so the same code has to work for both.
+Ada: state.get("self") is the unit deciding right now. state.get("enemies") is the list of who's still standing, fastest first.
+-> briefing
+Ada: The starter already wins: everybody attacks the first enemy in the list. Submit it and watch.
+Cleric: I can heal, you know. Just saying.
+
+=== camp.first_look
+@ replay intent
+? level camp
+? once
+-> enemies
+Ada: e1, e2 and e3. When e1 falls, the list shrinks and enemies.get(0) is whoever's next. Your code keeps up without you.
+-> heroes
+Ada: The faint icon by each unit is what it means to do this turn. Enemies show you theirs in advance. In your code, it's their "intent".
+
+=== camp.won.first
+@ won camp
+? once
+Knight: Victory, commander! Three for three.
+Ada: {turns} turns. That goes in the ledger.
+Ada: Now. In that starter, the cleric spent the whole fight hitting goblins with a stick.
+Cleric: A mace. And I'm terrible with it.
+Ada: She can "heal knight" instead. Try it. You'll need the habit at the ford.
+
+=== camp.won
+@ won camp
+Ada: Goblin Camp, {turns} turns. Your best is {best}.
+
+=== camp.lost
+@ lost camp
+? outcome lost
+Cleric: Well, that went badly.
+-> editor
+Ada: If you changed the starter, look at who each unit attacks, and whether the cleric heals anyone. Every enemy id must be one that's still standing.
+
+# --- 1-3 Wraith Ford ---
+
+=== ford.before
+@ before ford
+? once
+Ada: The ford's haunted. Wraiths. They don't hit hard, but they drink what they hit.
+Knight: I fear nothing, Ada!
+Ada: I know. That's what worries me.
+
+=== ford.open
+@ open ford
+? once
+Ada: Three wraiths. Every hit they land on your knight heals the wraith that landed it.
+Knight: I shall stand firm, commander!
+Cleric: You'll stand firm right up until you fall over. Commander, let me heal him.
+-> editor
+Ada: The starter already asks hurtAlly() on the cleric's turn. Right now it always answers null: nobody's hurt, keep swinging.
+Ada: Fill it in. Look at the cleric and at each ally, and return the id of anyone under half their maxHp.
+-> briefing
+Ada: hp and maxHp are numbers in each unit's Map. "Under half" is hp * 2 < maxHp: no rounding to worry about.
+
+=== ford.first_look
+@ replay intent
+? level ford
+? once
+-> enemies
+Ada: See where their intents point? At the knight. All three of them, every turn.
+Cleric: So he's the one who needs looking after. Noted.
+
+=== ford.lost.first
+@ lost ford
+? outcome lost
+? once
+Knight: Commander... I have fallen. As, technically, ordered.
+Cleric: I watched him drop, and my orders said "attack e1". So I attacked e1.
+-> editor
+Ada: The cleric only heals when hurtAlly() names someone. Make it return "knight" when the knight's hp is under half.
+
+=== ford.lost
+@ lost ford
+? outcome lost
+? losses >= 2
+-> editor
+Ada: Check hurtAlly() by hand: knight on 15 of 34 hp. Is 15 * 2 under 34? Then it should say "knight". And don't forget the cleric herself.
+
+=== ford.won.first
+@ won ford
+? once
+Knight: The ford is ours! I did not fall even once!
+Cleric: Because someone finally let me do my job.
+Ada: That's the basics: read the state, decide, return an order. From here on, enemies carry their own data structures, and you'll want to read those too.
+Ada: North are Pip's tunnels: lists. South are Bea's stores: arrays. Either way. My money's on you.
+
+=== ford.won
+@ won ford
+Cleric: {turns} turns, and nobody fell over.
+Ada: Ford, {turns}. Best {best}.
+
+# --- Ada ---
+# The first scene that holds plays, so the later the story, the higher up it goes.
+
+=== ada.gatehouse
+@ talk ada
+? cleared gatehouse
+? once
+Ada: You opened it. The Gatehouse.
+Ada: My old company spent a whole season at that gate. Rams, ladders, a very loud sergeant. Not one of us thought to ask it for a median.
+Ada: I've written your turns in the ledger. Then I closed the book for a bit. Thank you, commander.
+
+=== ada.bet
+@ talk ada
+? cleared burrow
+? not cleared ouroboros
+? once
+Ada: Pip came by, very pleased with himself. We have a bet on how many turns the Ouroboros will take you.
+Ada: I said fifteen or under. Don't make me pay him. He'd only buy rope, and lose it down the same hole.
+
+=== ada.past
+@ talk ada
+? cleared ford
+? once
+Ada: You write a tidy order. My old sergeant wrote his on his arm.
+Ada: I was a siege engineer, before the ledger. East of here there's a gate that takes its toll in numbers. We never learned to pay it.
+Ada: Learn lists from Pip and arrays from Bea. Then we'll see about that gate.
+
+=== ada.camp
+@ talk ada
+? cleared camp
+? not cleared ford
+? once
+Ada: Goblin Camp's in the ledger. Neat work.
+Ada: The wraiths at the ford won't be so polite. Watch the cleric's turn: a heal at the right moment is worth three swings at the wrong one.
+
+=== ada.hello
+@ talk ada
+? once
+Ada: Quartermaster. Keeper of the ledger. Counter of spoons.
+Ada: Everything that happens out here goes in my book: who fought, what was sent, how many turns. Your code gets the same, every turn: one Map with everything in it.
+Ada: The yard's to the west, and that dummy won't lose by itself.
+
+=== ada.again
+@ talk ada
+Ada: state.get("self") is whoever's deciding. "allies" and "enemies" are lists of Maps, and every Map has an "id" and an "hp".
+Ada: When in doubt, read the briefing. When still in doubt, come and bother me.

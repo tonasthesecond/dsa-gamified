@@ -1,0 +1,20 @@
+{
+  "title": "2-2 Ouroboros Pit",
+  "briefing": "Each ouroboros's \"body\" is a linked list like a worm's, but its tail usually links back to an earlier node, so following next until null never ends. The crit is the id of the node where the list loops back, the first node you reach twice, or null when the list does end: \"attack e1 | crit n4\" or \"attack e1 | crit null\". A set of the ids you have seen finds it; Floyd's slow and fast pointers find it with no set at all.",
+  "starter_code": "starters/ouroboros.java",
+  "rng_seed": 106,
+  "max_turns": 50,
+  "shared_moves": ["pass", "block"],
+  "sides": [
+    {
+      "team": "hero",
+      "controller": "student",
+      "units": [{"id": "knight", "unit": "knight"}, {"id": "cleric", "unit": "cleric"}]
+    },
+    {
+      "team": "enemy",
+      "controller": "telegraph",
+      "units": [{"id": "e1", "unit": "ouroboros"}, {"id": "e2", "unit": "ouroboros"}]
+    }
+  ]
+}

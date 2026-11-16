@@ -5,6 +5,7 @@ var _failures := 0
 
 
 func _ready() -> void:
+	Content.add_root("res://tests/content")  # demo, smoke and the other test-only levels
 	_pipeline_recordings()
 	_rules()
 	_commands()
@@ -24,7 +25,7 @@ func _ready() -> void:
 ## The recorded fixtures must match the same strategies written in GDScript.
 func _pipeline_recordings() -> void:
 	var students := {"smoke": _first_enemy, "demo": _demo_win, "worm_test": _worm_crit}
-	for level_id: String in ["camp", "burrow", "nest", "pecking_order", "gatehouse", "ouroboros"]:
+	for level_id: String in ["yard", "camp", "ford", "burrow", "nest", "pecking_order", "gatehouse", "ouroboros"]:
 		students[level_id] = _campaign_student.bind("lowest")
 	for level_id: String in students:
 		var path := "res://tests/fixtures/%s.json" % level_id
@@ -135,10 +136,10 @@ func _stats() -> void:
 	var drain: Dictionary = demo.events.filter(func(e: Dictionary) -> bool: return e.type == "damage" and e.move == "drain")[0]
 	_check("drain: 100% of the wraith's 3 magic", drain.amount, 3)
 
-	var level: Level = load("res://data/levels/demo.tres")
+	var level: Level = Content.level("demo")
 	var battle := level.create_battle({StudentController.CONTEXT_KEY: ScriptedStudentCode.new(_pass)})
 	battle.find("knight").stats.strength = 99
-	var knight_def: UnitDef = load("res://data/units/knight.tres")
+	var knight_def: UnitDef = Content.unit("knight")
 	_check("a combatant's stats are its own copy", knight_def.stats.strength, 6)
 
 
@@ -164,7 +165,7 @@ func _student_errors() -> void:
 	_check("empty command: error", empty.error,
 		"Your decide() for Hero returned an empty command. Return \"pass\" to do nothing.")
 
-	var level: Level = load("res://data/levels/smoke.tres")
+	var level: Level = Content.level("smoke")
 	var client := ScriptedStudentCode.new(_first_enemy, {"error": {"kind": "threw",
 		"exception": "java.lang.IllegalStateException", "message": "not ready", "in": "constructor"}})
 	var ctor := level.create_battle({StudentController.CONTEXT_KEY: client}).run()
@@ -181,7 +182,7 @@ func _seeded() -> void:
 	var first := JSON.stringify(_battle("demo", _demo_win).run().to_dict(), "", false)
 	var again := JSON.stringify(_battle("demo", _demo_win).run().to_dict(), "", false)
 	_check("demo: the same code gives the same battle", first == again, true)
-	var other: Level = (load("res://data/levels/demo.tres") as Level).duplicate()
+	var other: Level = Content.level("demo").duplicate()
 	other.rng_seed += 1
 	var client := ScriptedStudentCode.new(_demo_win)
 	var reseeded := JSON.stringify(other.create_battle({StudentController.CONTEXT_KEY: client}).run().to_dict(), "", false)
@@ -282,7 +283,7 @@ func _crits() -> void:
 
 ## Ouroboros bodies loop back 3 times in 4, every node stays reachable, and cycle_start judges an id, or null for a list that ends.
 func _cycles() -> void:
-	var generator: CyclicListBody = (load("res://data/units/ouroboros.tres") as UnitDef).body
+	var generator: CyclicListBody = Content.unit("ouroboros").body
 	var looped := 0
 	var whole := true
 	var agrees := true
@@ -298,8 +299,8 @@ func _cycles() -> void:
 	_check("ouroboros: every node is on the path from head, once", whole, true)
 	_check("ouroboros: the walk agrees with a set of seen ids", agrees, true)
 
-	var problem: CycleStartProblem = load("res://data/problems/cycle_start.tres")
-	var unit := Combatant.new("e1", load("res://data/units/ouroboros.tres"), 1, 30, [] as Array[Move])
+	var problem: CycleStartProblem = Content.problem("cycle_start")
+	var unit := Combatant.new("e1", Content.unit("ouroboros"), 1, 30, [] as Array[Move])
 	unit.body_value = {"kind": "linked_list", "head": "n2", "nodes": {
 		"n1": {"value": 5, "next": "n3"}, "n2": {"value": 8, "next": "n1"}, "n3": {"value": 5, "next": "n1"}}}
 	_check("cycle_start: a looped list's start and its place in list order",
@@ -385,7 +386,18 @@ func _level_rules() -> void:
 ## Each campaign level is won faster with its new idea; the gatehouse is not won without it at all.
 func _campaign() -> void:
 	var starter := func(s: Dictionary) -> Dictionary: return {"action": "attack " + s.enemies[0].id}
+	var passes := func(_s: Dictionary) -> Dictionary: return {"action": "pass"}
+	var yard_pass := _battle("yard", passes).run()
+	_check("yard: passing runs out of turns", [yard_pass.won, yard_pass.reason], [false, Battle.OUT_OF_TURNS])
+	_check("yard: attacking e1 wins", _battle("yard", starter).run().won, true)
 	_check("camp: the starter code wins", _battle("camp", starter).run().won, true)
+	var ford_plain := _battle("ford", starter).run()
+	_check("ford: attacking without healing loses the party", [ford_plain.won, ford_plain.reason], [false, Battle.LOST])
+	var ford_heal := _battle("ford", _campaign_student.bind("naive")).run()
+	var ford_best := _battle("ford", _campaign_student.bind("lowest")).run()
+	_check("ford: healing anyone under half wins (%d turns)" % _turns(ford_heal), ford_heal.won, true)
+	_check("ford: healing and picking the weakest wins too (%d turns)" % _turns(ford_best), ford_best.won, true)
+	_check("ford: a winning run stays under ~30 calls", _turns(ford_heal) * 2 <= 30, true)
 	for level_id: String in ["burrow", "nest", "pecking_order", "ouroboros"]:
 		var slow := _battle(level_id, _campaign_student.bind("answers" if level_id == "pecking_order" else "naive")).run()
 		var fast := _battle(level_id, _campaign_student.bind("lowest")).run()
@@ -429,7 +441,7 @@ func _damage_on(result: BattleResult, unit_id: String, at_turn: int) -> int:
 
 
 func _battle(level_id: String, decide: Callable) -> Battle:
-	var level: Level = load("res://data/levels/%s.tres" % level_id)
+	var level: Level = Content.level(level_id)
 	return level.create_battle({StudentController.CONTEXT_KEY: ScriptedStudentCode.new(decide)})
 
 

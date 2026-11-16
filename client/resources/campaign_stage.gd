@@ -10,5 +10,3 @@ extends Resource
 @export var chapter: String = ""
 ## Where the level's node sits on the map, in pixels.
 @export var position: Vector2 = Vector2.ZERO
-## Played before this level's first fight.
-@export var intro: Dialogue

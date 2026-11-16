@@ -8,19 +8,18 @@ signal submit_failed(reason: String)
 ## A turn of the battle being played started; nothing is replayed until it ends.
 signal progress(turn: int, max_turns: int)
 
-const LEVELS_DIR := "res://data/levels/"
 const MAX_CONSOLE_CHARS := 4000
 
 var _thread: Thread
 
 
-## Plays data/levels/<level>.tres against `source`; ignored while one is running.
+## Plays the level `level_id` (Content) against `source`; ignored while one is running.
 func submit(source: String, level_id: String) -> void:
 	if _thread != null:
 		return
-	var level := load(LEVELS_DIR + level_id + ".tres") as Level
+	var level := Content.level(level_id)
 	if level == null:
-		_fail.call_deferred("no level %s in %s" % [level_id, LEVELS_DIR])
+		_fail.call_deferred("no level \"%s\" in content/levels/" % level_id)
 		return
 	var settings := Config.settings
 	_thread = Thread.new()

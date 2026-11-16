@@ -11,7 +11,6 @@ const PARTY := [["Knight", Color(0.25, 0.45, 0.9)], ["Cleric", Color(0.25, 0.45,
 const SPRITE_SCALE := 4
 const CONFIRM_TEXT := "Start over? Your save is kept as a backup. Press again."
 
-var campaign: Campaign = preload("res://data/campaign.tres")
 
 var _confirming := false
 
@@ -22,6 +21,7 @@ func _ready() -> void:
 	%Quit.pressed.connect(get_tree().quit)
 	%Quit.visible = not OS.has_feature("web")
 	_build_party()
+	Content.reloaded.connect(refresh)
 	refresh()
 
 
@@ -32,8 +32,10 @@ func refresh() -> void:
 	var fresh := Progress.is_new()
 	%Continue.visible = not fresh
 	%NewGame.theme_type_variation = &"AccentButton" if fresh else &""
+	var campaign := Content.campaign
 	var cleared := campaign.stages.filter(func(stage: CampaignStage) -> bool: return Progress.is_cleared(stage.level)).size()
 	%Summary.text = "" if fresh else "%d of %d levels cleared" % [cleared, campaign.stages.size()]
+	_show_problems()
 	if is_inside_tree() and is_visible_in_tree():
 		(%NewGame if fresh else %Continue).grab_focus()
 
@@ -46,6 +48,16 @@ func _on_new_game() -> void:
 	Progress.start_over()
 	refresh()
 	started.emit()
+
+
+## Debug builds: lists what is wrong in the content files, so a typo shows before it bites.
+func _show_problems() -> void:
+	%Problems.visible = OS.is_debug_build() and not Content.errors.is_empty()
+	if %Problems.visible:
+		var shown := Content.errors.slice(0, 8)
+		%Problems.text = "Content problems (Ctrl+R reloads):\n" + "\n".join(shown)
+		if Content.errors.size() > shown.size():
+			%Problems.text += "\n…and %d more" % (Content.errors.size() - shown.size())
 
 
 ## The heroes facing a few monsters, mirrored, over the title.

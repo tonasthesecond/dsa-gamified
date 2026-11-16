@@ -1,0 +1,100 @@
+# Lessons that turn up wherever they first apply: crits, errors, losses, the first heal.
+# Level files sort before this one, so a level's own scene for a moment wins over these.
+
+# --- Crits ---
+
+# Reached through ">>" from the first level with a crit monster (burrow.open, nest.open).
+=== tutorial.crits
+? once
+Ada: A word about crits, since you'll be seeing them from here on.
+-> briefing
+Ada: Some monsters carry a data structure, their "body". The briefing gives each one's crit question.
+Ada: Answer it after a bar in your order, "attack e1 | crit 4", and the hit lands half again as hard.
+Ada: A wrong answer costs you the bonus and nothing more. No error, no penalty. It's always worth a try.
+-> editor
+Ada: The starter wires all of that up. One function is left for you to write, and that's the level.
+
+=== tutorial.first_crit
+@ replay answer
+? event question crit
+? event right true
+? once
+-> target
+Knight: CRIT! Did you see that, commander?
+Cleric: Right answer, bigger hit. Now watch its body. A crit shakes it up.
+
+=== tutorial.first_miss
+@ replay answer
+? event question crit
+? event right false
+? once
+-> target
+Cleric: No crit. Our answer was wrong, so the hit was a plain one. Nothing else lost.
+Cleric: Hover over it to see what we sent and what it wanted. Then fix the function, not the knight.
+Knight: I did nothing wrong!
+Cleric: You never do.
+
+=== tutorial.reroll
+@ replay body
+? once
+-> body:target
+Cleric: Its body changed after that crit. New data, new answer. Work it out every turn; never reuse last turn's.
+
+# --- Your side ---
+
+=== tutorial.first_heal
+@ replay heal
+? once
+-> target
+Cleric: There. Back on your feet.
+Knight: Thank you, Cleric!
+
+=== tutorial.first_guard
+@ replay guard
+? once
+-> target
+Knight: Shield up, commander! I'll take what comes until my next turn.
+
+# --- When things go wrong ---
+
+=== tutorial.compile_error
+@ lost *
+? outcome compile_error
+? once
+-> error
+Ada: That's the compiler, not the enemy. Your code didn't build, so nothing was fought.
+-> editor
+Ada: The red line is where it got confused. Usually a missing ; or ", or a bracket. Fix it and submit again.
+Cleric: Nobody got hurt. This time.
+
+=== tutorial.runtime_error
+@ lost *
+? outcome error
+? once
+-> error
+Cleric: Commander? Your orders stopped halfway through a sentence.
+Ada: Your code threw an exception mid-fight, which counts as a loss. The message says what went wrong, and usually where.
+Ada: A null where you expected a Map, or an index off the end of a list. System.out.println will show you what you've got.
+
+=== tutorial.out_of_turns
+@ lost *
+? outcome out_of_turns
+? once
+-> turn
+Ada: Out of turns. Every fight has a clock; you'll find it up here.
+Ada: If you were winning slowly, you're missing a trick. The briefing usually says which.
+
+=== tutorial.party_down
+@ lost *
+? outcome lost
+? once
+Knight: Commander... we are defeated. But we followed every order!
+Cleric: That was rather the problem.
+Ada: Watch the replay again with Step. Look for the turn it turned against you.
+
+=== tutorial.stuck
+@ lost *
+? losses >= 3
+? once
+Ada: Three tries at the same fight. That's not failing; that's how it's done. But don't do it alone.
+Ada: Read the briefing once more, slowly, then go and talk to whoever runs this part of the map. Their "!" means they've something new to say.

@@ -7,6 +7,7 @@ var _failures := 0
 
 
 func _ready() -> void:
+	Content.add_root("res://tests/content")  # "demo", a level with no starter
 	_clean()
 	_save_file()
 	_broken_files()
@@ -36,6 +37,11 @@ func _save_file() -> void:
 	_check("reload: the draft is kept", Progress.draft("camp", "starter"), "class Submission {}")
 	_check("reload: other levels untouched", Progress.is_cleared("burrow"), false)
 	_check("no temp file left", FileAccess.file_exists(FILE + ".tmp"), false)
+	Progress.record_result("camp", false)
+	Progress.record_result("camp", false)
+	Progress.record_result("camp", true)
+	Progress.use_file(FILE)
+	_check("wins and losses are counted per level", [Progress.wins("camp"), Progress.losses("camp"), Progress.losses("burrow")], [1, 2, 0])
 
 
 ## A corrupt or foreign file starts fresh and is kept as .bak, never lost.
@@ -53,13 +59,13 @@ func _broken_files() -> void:
 
 ## Each stage opens once what it requires is cleared; every stage names a real level.
 func _campaign() -> void:
-	var campaign: Campaign = load("res://data/campaign.tres")
+	var campaign: Campaign = Content.campaign
 	var cleared: Dictionary = {}
 	var is_cleared := func(level_id: String) -> bool: return cleared.has(level_id)
 	_check("the first stage is open", campaign.is_unlocked(campaign.stages[0].level, is_cleared), true)
 	var known: Array[String] = []
 	for stage in campaign.stages:
-		_check("%s: its level exists" % stage.level, ResourceLoader.exists("res://data/levels/%s.tres" % stage.level), true)
+		_check("%s: its level exists" % stage.level, Content.level(stage.level) != null, true)
 		for required in stage.requires:
 			_check("%s: requires an earlier stage (%s)" % [stage.level, required], required in known, true)
 		# Everything before it cleared but one requirement: locked; all of them: open.
@@ -74,7 +80,7 @@ func _campaign() -> void:
 			cleared[level] = true
 		_check("%s: open once everything before it is" % stage.level, campaign.is_unlocked(stage.level, is_cleared), true)
 		known.append(stage.level)
-		var spec: Level = load("res://data/levels/%s.tres" % stage.level)
+		var spec: Level = Content.level(stage.level)
 		_check("%s: has starter code" % stage.level, FileAccess.file_exists(spec.starter_code), true)
 		if FileAccess.file_exists(spec.starter_code):
 			_check_contains("%s: the starter is a Submission" % stage.level,
@@ -92,7 +98,7 @@ func _drafts() -> void:
 	var screen: BattleScreen = game.battle
 	screen.open("burrow")
 	_check("no draft: the editor shows the level's starter", screen.code_panel.source(),
-		FileAccess.get_file_as_string("res://data/starters/burrow.java"))
+		Content.read_text("starters/burrow.java"))
 	screen.open("demo")
 	_check("no starter: the editor shows CodePanel's", screen.code_panel.source(), screen.code_panel.starter)
 	screen.open("camp")

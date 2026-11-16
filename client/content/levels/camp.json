@@ -1,0 +1,24 @@
+{
+  "title": "1-2 Goblin Camp",
+  "briefing": "Your knight and cleric each call decide() on their turn. Return a command: the move id, then target ids, like \"attack e1\" or \"heal knight\". Read state.get(\"enemies\") for who is left, and state.get(\"self\") for who is deciding. The starter code already wins; try keeping the cleric healing instead.",
+  "starter_code": "starters/camp.java",
+  "rng_seed": 101,
+  "max_turns": 50,
+  "shared_moves": ["pass", "block"],
+  "sides": [
+    {
+      "team": "hero",
+      "controller": "student",
+      "units": [{"id": "knight", "unit": "knight"}, {"id": "cleric", "unit": "cleric"}]
+    },
+    {
+      "team": "enemy",
+      "controller": "telegraph",
+      "units": [
+        {"id": "e1", "unit": "goblin", "bonus_max_hp": 4},
+        {"id": "e2", "unit": "goblin", "bonus_max_hp": 4},
+        {"id": "e3", "unit": "slime"}
+      ]
+    }
+  ]
+}

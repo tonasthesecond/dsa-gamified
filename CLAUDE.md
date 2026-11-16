@@ -17,7 +17,7 @@ godot --headless --path client res://tests/smoke_battle.tscn   # rules, no serve
 godot --headless --path client res://tests/smoke_game.tscn     # whole client, needs server
 godot --headless --path client res://tests/smoke_submit.tscn -- --record   # re-record fixtures
 ```
-Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_world` (no server),
+Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_world`, `smoke_content` (no server),
 `smoke_submit` (server).
 
 ## Architecture
@@ -30,17 +30,27 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
 - `client/globals/`: autoloads `Config`, `DevServer` (debug builds on Linux: the
   "Start server" button on the title and battle header runs `server/`'s `./gradlew run`,
   stopped when the game quits), `BattleRunner`, `HoverUI`, `Progress`
-  (save file: clears, drafts, the map stop stood on, seen flags). `data/campaign.tres`:
-  chapters (with intros), each level's chapter, map position, `requires` (its locks
-  and paths) and intro, and the npcs on the map.
+  (save file: clears, wins/losses, drafts, the map stop stood on, scenes seen),
+  `Content` (loads `client/content/`; `Content.level(id)`, `.unit`, `.move`,
+  `.problem`, `.character`, `.campaign`, `.scenes()`, `.errors`).
+- `client/content/`: everything the game is made of, as plain files (DEVELOPMENT 3.4):
+  `campaign.json` (chapters, stages with position and `requires`, npcs),
+  `characters.json`, `problems.json`, `levels/` `units/` `moves/` `*.json`,
+  `starters/*.java`, `story/*.dlg` (every line anyone says: triggers, conditions,
+  `-> focus`, `>> next`), `art/units/*.txt` 16×16 and `art/icons/*.txt` 8×8 sprites
+  (`#` ink). Later roots override file by file: `user://content`, `-- --content <dir>`;
+  Ctrl+R reloads in debug builds. JSON keys are the Resource's exported properties;
+  mechanics are named by `ResourceBuilder.TYPES`.
 - `client/resources/`: Resource classes — `Stats`, `UnitDef`, `Move`,
   `Level`, `LevelSide`, `LevelUnit`, `LevelRule`, `Campaign`,
-  `CampaignStage`, `Chapter`, `MapNpc`, `Dialogue`, `effects/`, `controllers/`,
+  `CampaignStage`, `Chapter`, `MapNpc`, `Character`, `Dialogue`, `StoryScene`,
+  `effects/`, `controllers/`,
   `bodies/`, `problems/`.
-- `client/systems/`: `battle/` (Battle, BattleLog, Combatant...),
+- `client/systems/`: `battle/` (Battle, BattleLog, Combatant...), `content/`
+  (`ResourceBuilder`, `StoryParser`), `story/` (`Story`: which scene plays),
   `student_code/` (`StudentCode` on the server or scripted for tests),
   `ReplaySystem`.
-- `client/world/`: `WorldMap` (the node map built from `campaign.tres`: hero walks
+- `client/world/`: `WorldMap` (the node map built from `campaign.json`: hero walks
   stop to stop along open paths, camera centred on it), `MapNode` (a level),
   `NpcNode` (someone to talk to). Debug builds: F9 (or `-- --unlock-all`) opens
   every level for walking around.
@@ -53,12 +63,10 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
   (its hit and answer effects),
   `body_views/` (a `BodyView` per body kind), `LookCatalog` (text sprites →
   textures).
-- `client/data/`: `moves/`, `units/`, `levels/`, `problems/` .tres,
-  `campaign.tres`, `server_config.tres`.
-- `client/art/`: 1-bit sprites as text (`#` ink, `.` empty): `units/<name>.txt`
-  16×16 by lowercase `UnitDef.name`, `icons/<move_id>.txt` 8×8.
-  `python3 art/render.py art out.png` previews them; `LookCatalog` loads them.
-  `fonts/`: Noto Sans Mono (OFL) for code.
+- `client/data/server_config.tres`. `client/art/`: `fonts/` (Noto Sans Mono, OFL),
+  `render.py` (`python3 art/render.py content/art out.png` previews sprites).
+- `client/tests/content/levels/`: test-only levels; tests call
+  `Content.add_root("res://tests/content")`.
 - `server/`: `src/` the service, `runner/` runs inside TeaVM, `api/` the
   `Strategy` interface, `examples/` one case each for `e2e.sh`.
 - References: `ARCHITECTURE.md` (full product: built vs planned, deployment,
@@ -87,20 +95,25 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
   them in `Battle.use`; a wrong answer only misses its reward, never an error.
 
 ## Common Tasks
-- New move: `data/moves/<id>.tres` with effects, add to a UnitDef's `moves`.
-- New mechanic: an `Effect` subclass in `resources/effects/`; a new primitive
+- New move: `content/moves/<id>.json` with effects, add to a unit's `moves`, icon in `content/art/icons/`.
+- New mechanic: an `Effect` subclass in `resources/effects/`, registered in
+  `ResourceBuilder.TYPES`; a new primitive
   on `Battle` only if damage/heal/block/guard can't express it.
-- New unit: `data/units/<name>.tres` with a `Stats`.
-- New level: `data/levels/<id>.tres` (a Level, with `title`, `briefing` and
-  `starter_code` = `data/starters/<id>.java`) + a `CampaignStage` in
-  `data/campaign.tres` (`chapter`, map `position`, `requires`) + a winning and losing
+- New unit: `content/units/<id>.json` with `stats`, sprite in `content/art/units/`.
+- New level: `content/levels/<id>.json` (`title`, `briefing`,
+  `starter_code` = `starters/<id>.java`) + a stage in `content/campaign.json`
+  (`chapter`, map `position`, `requires`) + its scenes in `content/story/` + a winning and losing
   student in `tests/smoke_battle.gd`
   (`_campaign` for the campaign levels). Step by step: skill `new-level`.
 - Hover popup: a `HoverComponent` child on a Control or Area2D, `scene` set
   to a Control scene with an optional `setup(data)`; `HoverUI` shows it.
-- New AI: a `Controller` subclass in `resources/controllers/`.
-- New monster: a UnitDef with `body` + `crit`; new question or structure: a
-  `Problem` or `Body` subclass (DEVELOPMENT.md 2.11). Ideas: `IDEAS.md`.
+- New AI: a `Controller` subclass in `resources/controllers/`, registered in `ResourceBuilder.TYPES`.
+- New monster: a unit with `body` + `crit`; new question or structure: a
+  `Problem` or `Body` subclass (DEVELOPMENT.md 2.11), registered in
+  `ResourceBuilder.TYPES` (a question also gets a `problems.json` entry). Ideas: `IDEAS.md`.
+- New dialogue or tutorial: a scene in `content/story/*.dlg`; first match per
+  moment wins, so specific scenes go above general ones. Characters and their
+  voices: `content/characters.json` (`about`).
 
 ## Gotchas
 - Style through `ui/theme.tres` and its variations, not per-node overrides; colours
@@ -118,6 +131,8 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
   blocking `HTTPClient` from a worker on web is unverified (ARCHITECTURE 3.7).
 - Tests that touch the save file call `Progress.use_file("user://<test>.json")`
   first, or they overwrite the player's drafts.
+- Content mistakes never crash: they land in `Content.errors` (shown on the title
+  in debug builds); `smoke_content` and `smoke_world` fail on any.
 - Student code is untrusted: never relax a server limit, never log source.
   javac must not see the server's classpath (`teavm-jso` = raw JS in node).
 - Each `/decide` is a network round trip in production: keep a winning run

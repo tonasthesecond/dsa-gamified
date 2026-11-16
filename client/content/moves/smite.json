@@ -1,0 +1,5 @@
+{
+  "name": "Smite",
+  "description": "Hit one enemy for 170% of your strength.",
+  "effects": [{"type": "damage", "percent": 170}]
+}

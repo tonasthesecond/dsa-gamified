@@ -1,0 +1,12 @@
+{
+  "title": "1-1 Training Yard",
+  "briefing": "A straw dummy, and your knight. Every turn the game calls decide() and does exactly what it returns. Return \"attack e1\" to hit the dummy; the starter returns \"pass\", which does nothing at all. Try it as it is first, then change it.",
+  "starter_code": "starters/yard.java",
+  "rng_seed": 100,
+  "max_turns": 5,
+  "shared_moves": ["pass", "block"],
+  "sides": [
+    {"team": "hero", "controller": "student", "units": [{"id": "knight", "unit": "knight"}]},
+    {"team": "enemy", "controller": "telegraph", "units": [{"id": "e1", "unit": "dummy"}]}
+  ]
+}

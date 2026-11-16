@@ -1,0 +1,6 @@
+{
+  "name": "Block",
+  "description": "Guard yourself: absorb damage up to 100% of your strength until your next turn.",
+  "target": "self",
+  "effects": [{"type": "guard"}]
+}

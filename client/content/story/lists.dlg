@@ -1,0 +1,124 @@
+# Chapter 2, Lists: the worm burrow and the ouroboros pit.
+# Pip maps the tunnels, talks fast and is scared of the Ouroboros, which ate his rope.
+
+=== lists.arrive
+@ enter lists
+? once
+Pip: Oh! Hello! You're the one Ada keeps writing about. Pip. I map the tunnels. Mind your head.
+Pip: Everything down here is a worm, and every worm is a linked list. I'm not joking. It's the best place in the world.
+Cleric: It smells like a cellar.
+Pip: A cellar full of pointers! Come and find me up the tunnel once you've met one.
+
+# --- 2-1 Worm Burrow ---
+
+=== burrow.open
+@ open burrow
+? once
+Pip: Worm Burrow! Worms shrug off ordinary hits. You have to know a worm before you can really hurt it.
+>> tutorial.crits
+
+=== burrow.first_look
+@ replay intent
+? level burrow
+? once
+-> body:e1
+Pip: Look at it! That's its body, drawn in list order: start at head, follow next, stop at null.
+Pip: In your code it's a table, though. Nodes by id, in no order at all. You have to walk it, starting from body.get("head").
+-> e1
+Pip: Send the value of its middle node as the crit. The middle, not the first! One pointer walks, one runs.
+
+=== burrow.lost
+@ lost burrow
+? losses >= 2
+? once
+Pip: Stuck on the middle? Here's my trick. Two pointers start at head. Slow takes one step, fast takes two.
+Pip: When fast can't take two more, slow is standing on the middle. With an even count that's the second of the two middles, which is the one you want.
+
+=== burrow.won.first
+@ won burrow
+? once
+Pip: You found the middle! Every time! Do you know how long that took me? Don't answer.
+Pip: Next is the Ouroboros. Its tail bites back into its own list. I tied my best rope to its head once and walked. And walked.
+Cleric: And?
+Pip: The rope ran out. The list didn't.
+
+=== burrow.won
+@ won burrow
+Pip: {turns} turns! I'm writing that on the wall. Your best is {best}, by the way. I'm also writing that.
+
+# --- 2-2 Ouroboros Pit ---
+
+=== ouroboros.before
+@ before ouroboros
+? once
+Pip: You're going in there? Right now? On purpose?
+Pip: Fine. Fine! I'll hold the lantern. From up here.
+
+=== ouroboros.open
+@ open ouroboros
+? once
+Pip: An ouroboros's body is a list like a worm's, but its tail usually links back to an earlier node. Walk it until null and you walk forever.
+Knight: I can walk forever, commander.
+Cleric: Please don't.
+-> briefing
+Pip: The crit is the id of the node where it loops back: the first node you'd reach twice. Or "crit null", if this one does end.
+-> editor
+Pip: You could keep a set of every id you've seen. But the real trick is the two pointers again. If fast ever lands on slow, it loops.
+
+=== ouroboros.first_look
+@ replay intent
+? level ouroboros
+? once
+-> body:e1
+Pip: See the orange line? That's the tail's next, going back. The node it points into is your answer.
+
+=== ouroboros.lost
+@ lost ouroboros
+? losses >= 2
+? once
+Pip: Once fast meets slow inside the loop, put one pointer back at head. Walk both one step at a time. Where they meet is where the loop starts.
+Pip: I didn't believe it either. Draw it out. It works every time, and it needs no set at all.
+
+=== ouroboros.won.fast
+@ won ouroboros
+? turns <= 15
+? once
+Pip: It's a circle. I drew it! The best map I've ever made, and it's a circle.
+Pip: And that's {turns} turns. Fifteen or under. Ada wins the bet. Don't tell her I said "wins".
+
+=== ouroboros.won.first
+@ won ouroboros
+? once
+Pip: It's a circle. I drew it! The best map I've ever made, and it's a circle.
+Pip: {turns} turns, and Ada bet on fifteen or under. Ha! I win! Don't tell her I gloated.
+
+=== ouroboros.won
+@ won ouroboros
+Pip: Round and round in {turns}. Best {best}.
+
+# --- Pip ---
+
+=== pip.map
+@ talk pip
+? cleared ouroboros
+? once
+Pip: I finished my map! Look: head, along, along, along, and back round to n4. That's where my rope went.
+Pip: I'm going to frame it. Then I'm going to buy more rope.
+
+=== pip.loop
+@ talk pip
+? cleared burrow
+? once
+Pip: The fast-and-slow trick does more than find middles, you know.
+Pip: If the list ends, fast falls off the end. If it loops, fast laps slow and lands on it. Same two pointers, both questions answered.
+
+=== pip.hello
+@ talk pip
+? once
+Pip: A pointer is just "where to go next". That's all a list is: a lot of "where to go next", and a head to start from.
+Pip: Never trust the order of the nodes table. It's shuffled. The only order is next, next, next.
+Knight: Next, next, next. Understood!
+
+=== pip.again
+@ talk pip
+Pip: Slow moves one, fast moves two. When fast runs out, slow's in the middle. When fast meets slow, it loops.

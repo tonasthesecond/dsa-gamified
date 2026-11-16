@@ -1,0 +1,6 @@
+{
+  "name": "Attack",
+  "description": "Hit one enemy for 100% of your strength. A crit adds 50%.",
+  "effects": [{"type": "damage"}],
+  "crit_effects": [{"type": "damage", "percent": 50}]
+}

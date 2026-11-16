@@ -123,11 +123,9 @@ func _fail(condition: bool, message: String) -> bool:
 ## Returns true when a UnitDef lacks a 16×16 sprite or a Move lacks an 8×8 icon.
 func _check_art() -> bool:
 	var failed := false
-	for file in DirAccess.get_files_at("res://data/units"):
-		var unit_def: UnitDef = load("res://data/units/" + file.trim_suffix(".remap"))
+	for unit_def: UnitDef in Content.units():
 		failed = _expect(LookCatalog.unit(unit_def.name), 16, unit_def.name) or failed
-	for file in DirAccess.get_files_at("res://data/moves"):
-		var move: Move = load("res://data/moves/" + file.trim_suffix(".remap"))
+	for move: Move in Content.moves():
 		failed = _expect(LookCatalog.icon(move.id), 8, move.id) or failed
 	return failed
 

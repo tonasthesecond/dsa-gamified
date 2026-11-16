@@ -15,6 +15,8 @@ signal ended(won: bool, reason: String)
 signal effect_applied(event: Dictionary)
 ## A new event type without `move`; replay carries on.
 signal unknown_event(event: Dictionary)
+## Any event, after the signal for its type.
+signal stepped(event: Dictionary)
 
 const _COMPILER_LINE := "Submission\\.java:(\\d+):"
 
@@ -80,6 +82,7 @@ func step() -> bool:
 			effect_applied.emit(event)
 		_:
 			unknown_event.emit(event)
+	stepped.emit(event)
 	return true
 
 

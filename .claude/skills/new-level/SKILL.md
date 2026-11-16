@@ -30,8 +30,9 @@ If you can't state both, the level doesn't teach anything yet.
   `kind` table in `docs/runner.md`.
 - Question: `client/resources/problems/<id>_problem.gd`, extends `Problem`;
   implement `expected(battle, user, target)` (or `is_correct` with
-  `takes_answer() == false` when judged from the move alone). Save a `.tres`
-  in `client/data/problems/` with `id` and a `description` precise enough to
+  `takes_answer() == false` when judged from the move alone). Register it in
+  `ResourceBuilder.TYPES` under `"Problem"` and add an entry to
+  `client/content/problems.json`: `"<id>": {"type": ..., "description": ...}`, the description precise enough to
   answer from (ties, empty cases, 0- or 1-based). Add a row to the crit table
   in `docs/runner.md`.
 - One `##` line per class and public function. No nodes, no `await`, no
@@ -39,21 +40,21 @@ If you can't state both, the level doesn't teach anything yet.
 
 ## 3. Monster (if new)
 
-`client/data/units/<name>.tres`: a `UnitDef` with `name`, `stats`, `moves`
+`client/content/units/<id>.json`: `name`, `stats`, `moves` (ids)
 (the AI uses the first), and `body` + `crit` for a question monster.
 Balance by stats, never by raw numbers in moves.
 
 ## 4. The level
 
-`client/data/levels/<id>.tres`, a `Level`:
+`client/content/levels/<id>.json` (keys are the `Level` properties; see DEVELOPMENT.md 3.4):
 - `title` "N. Name" and a `briefing`: the goal, what is new, an example
   command with its answer (`"attack e1 | crit 4"`).
-- `starter_code` = `res://data/starters/<id>.java`: the Goblin Camp code plus
+- `starter_code` = `starters/<id>.java` (in `client/content/starters/`): the Goblin Camp code plus
   this level's wiring, with the idea left as **one TODO function** whose
   placeholder returns a wrong-but-legal answer. It must compile and play as
   given (`smoke_submit` checks), and filling only the TODO must win, or win
   faster.
-- `rng_seed`, `max_turns`, `shared_moves` = `pass.tres`, `block.tres`.
+- `rng_seed`, `max_turns`, `shared_moves` = `["pass", "block"]`.
   Budget the student's calls (one per student unit per turn): a winning run
   under ~30, and `max_turns` × student units ≤ 100 (each is a network round
   trip in production).
@@ -62,7 +63,7 @@ Balance by stats, never by raw numbers in moves.
 - `rules`: `LevelRule`s; a gate uses `BounceEffect` in `when_wrong`, a bonus
   a `DamageEffect` in `when_right`.
 
-Then a `CampaignStage` in `client/data/campaign.tres`: `level`, `chapter`
+Then a stage in `client/content/campaign.json`: `level`, `chapter`
 (a `Chapter` there; add one for a new chapter), `position` on the map, and the
 levels it `requires`. The map draws a node at `position` and a path from each
 requirement, so place it so the path points a clear direction (the hero takes
@@ -110,5 +111,6 @@ equals the recorded one.
 - [ ] briefing names the idea and shows one example command
 - [ ] starter compiles and plays; filling only its TODO wins or wins faster
 - [ ] `docs/runner.md` rows for any new body kind or crit id
-- [ ] stage in `campaign.tres` with chapter and position, readable on the map; fixtures re-recorded if the pipeline covers it
+- [ ] stage in `campaign.json` with chapter and position, readable on the map; fixtures re-recorded if the pipeline covers it
+- [ ] scenes in the chapter's `content/story/*.dlg`: `open` (what's new, `-> briefing`/`-> editor`), a first look at the new body (`@ replay intent`, `-> body:e1`), `won`, and a hint on `lost` after `losses >= 2`; a new crit question or rule also gets its first right/wrong answer (`@ replay answer`); `smoke_content` passes
 - [ ] all smoke tests green; report any that you could not run

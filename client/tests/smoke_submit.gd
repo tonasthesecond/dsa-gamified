@@ -5,7 +5,9 @@ const CASES := [
 	["smoke", "res://tests/fixtures/Submission.java", "res://tests/fixtures/smoke.json"],
 	["demo", "res://tests/fixtures/demo_win.java", "res://tests/fixtures/demo.json"],
 	["worm_test", "res://tests/fixtures/worm_crit.java", "res://tests/fixtures/worm_test.json"],
+	["yard", "res://tests/fixtures/campaign.java", "res://tests/fixtures/yard.json"],
 	["camp", "res://tests/fixtures/campaign.java", "res://tests/fixtures/camp.json"],
+	["ford", "res://tests/fixtures/campaign.java", "res://tests/fixtures/ford.json"],
 	["burrow", "res://tests/fixtures/campaign.java", "res://tests/fixtures/burrow.json"],
 	["nest", "res://tests/fixtures/campaign.java", "res://tests/fixtures/nest.json"],
 	["pecking_order", "res://tests/fixtures/campaign.java", "res://tests/fixtures/pecking_order.json"],
@@ -15,6 +17,7 @@ const CASES := [
 
 
 func _ready() -> void:
+	Content.add_root("res://tests/content")  # the "smoke" level
 	var record := "--record" in OS.get_cmdline_user_args()
 	for case: Array in CASES:
 		var started := Time.get_ticks_msec()
@@ -37,18 +40,19 @@ func _ready() -> void:
 	get_tree().quit(1 if failures > 0 else 0)
 
 
-## Every campaign starter compiles and plays with no error, and Goblin Camp's wins as its briefing says.
+## Every campaign starter compiles and plays with no error; Goblin Camp's wins as its briefing says, and
+## the Training Yard's ("pass") loses, as its scenes expect.
 func _starters() -> int:
 	var failures := 0
-	var campaign: Campaign = load("res://data/campaign.tres")
+	var campaign: Campaign = Content.campaign
 	for stage in campaign.stages:
-		var spec: Level = load("res://data/levels/%s.tres" % stage.level)
+		var spec: Level = Content.level(stage.level)
 		BattleRunner.submit(FileAccess.get_file_as_string(spec.starter_code), stage.level)
 		var outcome: Array = await _next_outcome()
 		var envelope: Dictionary = outcome[1] if outcome[0] == "ok" else {}
 		var result: Variant = envelope.get("result")
 		var fine: bool = envelope.get("status") == "ok" and result != null and result.error == "" \
-			and (stage.level != "camp" or result.won)
+			and (stage.level != "camp" or result.won) and (stage.level != "yard" or not result.won)
 		print("%s starter: %s" % [stage.level, "ok, won=%s in %s" % [result.won, result.reason] if fine
 			else "FAIL: %s" % (outcome[1] if outcome[0] == "failed" else envelope)])
 		if not fine:

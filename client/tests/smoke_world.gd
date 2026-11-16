@@ -1,7 +1,8 @@
 extends Node
-## The world map, no server: stops and paths from the campaign, walking node to node, intros and npcs,
-## entering a level, the dev unlock, where the hero stands surviving a reload, and old saves migrating;
-## exits 1 on failure.
+## The world map and the story on it, no server: stops and paths from the campaign, walking node to node,
+## chapter scenes once, npcs and their "!", a level's "before" scene, story scenes over a battle (open,
+## replay moments, won and lost, compile errors), the dev unlock, a content reload, where the hero stands
+## surviving a reload, and old saves migrating; exits 1 on failure.
 
 const FILE := "user://smoke_world.json"
 
@@ -20,8 +21,10 @@ func _ready() -> void:
 	_first_visit(game)
 	_walking(world)
 	_talking(world)
-	_entering(game)
+	await _entering(game)
+	await _battle_story(game)
 	_dev_unlock(world)
+	_reload(world)
 	_saved_place(world)
 	_migration()
 	game.queue_free()
@@ -31,9 +34,10 @@ func _ready() -> void:
 	get_tree().quit(1 if _failures > 0 else 0)
 
 
-## One stop per stage and npc, every stage in a known chapter, every npc near a level with art and words,
-## and no two chapters' regions overlap.
+## One stop per stage and npc, every stage in a known chapter, every npc a character with a sprite and
+## something to say, every chapter a scene on arrival, and no two chapters' regions overlap.
 func _layout(world: WorldMap) -> void:
+	_check("the shipped content has no problems", Content.errors, [] as Array[String])
 	var stops: Array = world.campaign.stages.map(func(stage: CampaignStage) -> String: return stage.level)
 	stops.append_array(world.campaign.npcs.map(func(npc: MapNpc) -> String: return npc.id))
 	var drawn: Array = world.nodes.keys()
@@ -41,11 +45,12 @@ func _layout(world: WorldMap) -> void:
 	drawn.sort()
 	_check("a stop for every stage and npc", drawn, stops)
 	for npc in world.campaign.npcs:
+		var who := Content.character(npc.id)
 		_check("%s: stands near a level" % npc.id, world.campaign.stage(npc.near) != null, true)
-		_check("%s: has a sprite" % npc.id, LookCatalog.unit(npc.look) != null, true)
-		_check("%s: has something to say" % npc.id, npc.dialogue != null and not npc.dialogue.lines.is_empty(), true)
+		_check("%s: is a character with a sprite" % npc.id, who != null and LookCatalog.unit(who.look) != null, true)
+		_check("%s: has something to say" % npc.id, Story.pick("talk", npc.id) != null, true)
 	for chapter in world.campaign.chapters:
-		_check("%s: has an intro" % chapter.id, chapter.intro != null and not chapter.intro.lines.is_empty(), true)
+		_check("%s: a scene plays on arriving" % chapter.id, Story.pick("enter", chapter.id) != null, true)
 	var chapter_ids: Array = world.campaign.chapters.map(func(chapter: Chapter) -> String: return chapter.id)
 	for stage in world.campaign.stages:
 		_check("%s: its chapter exists" % stage.level, stage.chapter in chapter_ids, true)
@@ -57,91 +62,196 @@ func _layout(world: WorldMap) -> void:
 				world._region(chapters[i]).intersects(world._region(chapters[j])), false)
 
 
-## The first time on the map, the chapter's intro plays and the hero can't walk until it is dismissed; once
-## seen, it never plays again.
+## The first time on the map, the chapter's arrival scene plays and the hero can't walk until it is
+## dismissed; once seen, it never plays again.
 func _first_visit(game: Game) -> void:
 	var world := game.world
-	_check("the first visit plays the chapter's intro", [world.dialogue.active, world.dialogue.text()],
-		[true, world.campaign.chapter_of("camp").intro.line(0).text])
-	Input.action_press("move_down")  # Ada is down there, but the dialogue holds the hero
+	var arrive := Content.scene("basics.arrive")
+	_check("the first visit plays the chapter's arrival", [world.dialogue.active, world.dialogue.text()],
+		[true, arrive.line(0).text])
+	_check("the speaker is shown by name", world.dialogue.speaker(), "Ada")
+	Input.action_press("move_right")
 	world._process(0.0)
-	Input.action_release("move_down")
-	_check("no walking during a dialogue", [world.neighbour_toward(Vector2.DOWN), world._moving, world.at], ["ada", false, "camp"])
+	Input.action_release("move_right")
+	_check("no walking during a dialogue", [world._moving, world.at], [false, "yard"])
 	var shown := _dismiss(world.dialogue)
-	_check("every line is shown, then the box closes", [shown, world.dialogue.active],
-		[world.campaign.chapter_of("camp").intro.lines.size(), false])
-	_check("the intro is remembered", Progress.has_seen("chapter:basics"), true)
+	_check("every line is shown, then the box closes", [shown, world.dialogue.active], [arrive.lines.size(), false])
+	_check("the scene is remembered", Progress.has_seen("scene:basics.arrive"), true)
 	game.show_world()
 	_check("and not played again", world.dialogue.active, false)
 
 
-## A new player stands on camp and can only go to Ada; clearing camp opens both chapters' first paths,
-## and stepping into a new chapter plays its intro.
+## A new player stands on the yard with nowhere to go; each clear opens the next path, and stepping into a
+## new chapter plays its arrival.
 func _walking(world: WorldMap) -> void:
-	_check("fresh: the hero stands on the first level", world.at, "camp")
-	_check("fresh: camp open, burrow and nest locked",
-		[world.nodes.camp.state, world.nodes.burrow.state, world.nodes.nest.state],
-		[MapNode.State.OPEN, MapNode.State.LOCKED, MapNode.State.LOCKED])
-	_check("fresh: no path out of camp", [world.step(Vector2.RIGHT, false), world.at], [false, "camp"])
-	Progress.mark_cleared("camp", 4)
+	_check("fresh: the hero stands on the first level", world.at, "yard")
+	_check("fresh: yard open, camp locked", [world.nodes.yard.state, world.nodes.camp.state],
+		[MapNode.State.OPEN, MapNode.State.LOCKED])
+	_check("fresh: no path out of the yard", [world.step(Vector2.RIGHT, false), world.at], [false, "yard"])
+	Progress.mark_cleared("yard", 2)
 	world.refresh()
-	_check("after camp: camp cleared with its turns", [world.nodes.camp.state, world.nodes.camp.best_turns], [MapNode.State.CLEARED, 4])
+	_check("after the yard: cleared with its turns", [world.nodes.yard.state, world.nodes.yard.best_turns], [MapNode.State.CLEARED, 2])
+	_check("right walks to camp", [world.step(Vector2.RIGHT, false), world.at], [true, "camp"])
+	_check("right from camp: the ford is still locked", world.step(Vector2.RIGHT, false), false)
+	Progress.mark_cleared("camp", 4)
+	Progress.mark_cleared("ford", 11)
+	world.refresh()
+	_check("right walks to the ford", [world.step(Vector2.RIGHT, false), world.at], [true, "ford"])
 	_check("up-right walks to burrow", [world.step(Vector2(1, -1), false), world.at], [true, "burrow"])
-	_check("a new chapter plays its intro", [world.dialogue.active, Progress.has_seen("chapter:lists")], [true, false])
+	_check("a new chapter plays its arrival", [world.dialogue.active, world.dialogue.speaker()], [true, "Pip"])
 	_dismiss(world.dialogue)
 	_check("right from burrow: ouroboros is still locked", world.step(Vector2.RIGHT, false), false)
-	_check("down-left walks back to camp", [world.step(Vector2(-1, 1), false), world.at], [true, "camp"])
+	_check("down-left walks back to the ford", [world.step(Vector2(-1, 1), false), world.at], [true, "ford"])
 	_check("down-right walks to nest", [world.step(Vector2(1, 1), false), world.at], [true, "nest"])
+	_check("the arrays chapter's arrival plays", world.dialogue.speaker(), "Bea")
 	_dismiss(world.dialogue)
 	_check("right from nest: pecking order is still locked", [world.step(Vector2.RIGHT, false), world.at], [false, "nest"])
 	_check_contains("the panel names the chapter", world.describe(), "3. Arrays")
 	_check_contains("the panel names the level", world.describe(), "Swarm Nest")
 
 
-## An npc is a stop off a level: down from nest is Bea, whose "!" goes once she has been heard out.
+## An npc is a stop off a level: down from nest is Bea. Her "!" shows while she has a one-time scene to
+## play, goes once it has played (her fallback lines are never news), and comes back when progress gives
+## her something new to say.
 func _talking(world: WorldMap) -> void:
 	_check("down from nest walks to Bea", [world.step(Vector2.DOWN, false), world.at], [true, "bea"])
 	_check_contains("the panel says to talk", world.describe(), "talks")
 	_check("before talking, Bea has news", world.nodes.bea.heard, false)
 	world._unhandled_input(_interact())
-	_check("interact talks", [world.dialogue.active, world.dialogue.text()], [true, world.campaign.npc("bea").dialogue.line(0).text])
+	_check("interact plays her first scene", [world.dialogue.active, world.dialogue.text()],
+		[true, Content.scene("bea.hello").line(0).text])
 	_dismiss(world.dialogue)
-	_check("after talking, no more news", world.nodes.bea.heard, true)
+	_check("after it, no more news", world.nodes.bea.heard, true)
 	world._unhandled_input(_interact())
-	_check("she can be asked again", world.dialogue.active, true)
+	_check("asked again, her fallback lines play", world.dialogue.text(), Content.scene("bea.again").line(0).text)
+	_dismiss(world.dialogue)
+	_check("the fallback is never news", world.nodes.bea.heard, true)
+	Progress.mark_cleared("nest", 8)
+	world.refresh()
+	_check("clearing nest gives her news again", world.nodes.bea.heard, false)
+	world._unhandled_input(_interact())
+	_check("and she says it", world.dialogue.text(), Content.scene("bea.scan").line(0).text)
 	_dismiss(world.dialogue)
 	_check("up walks back to nest", [world.step(Vector2.UP, false), world.at], [true, "nest"])
 
 
-## The first time, interact plays the level's intro and then starts it; Leave comes back to the same node,
-## and the next time it starts at once.
+## Interact on a level plays its "before" scene the first time, then starts it; the battle's "open" scene
+## plays over it and holds Leave; Leave comes back to the same node; the next time it starts at once.
 func _entering(game: Game) -> void:
+	var world := game.world
+	world.step(Vector2(-1, -1), false)
+	_check("up-left walks back to the ford", world.at, "ford")
 	var chosen: Array = []
-	game.world.level_chosen.connect(func(level: String) -> void: chosen.append(level))
-	game.world._unhandled_input(_interact())
-	_check("the first time, the level's intro plays first", [game.world.dialogue.active, chosen, game.current == game.world], [true, [], true])
-	_dismiss(game.world.dialogue)
-	_check("then the level starts", [chosen, game.current == game.battle, game.battle.level], [["nest"], true, "nest"])
-	game.battle.get_node("%Leave").pressed.emit()
-	_check("Leave comes back to the same node", [game.current == game.world, game.world.at], [true, "nest"])
-	game.world._unhandled_input(_interact())
-	_check("the next time it starts at once", [chosen, game.world.dialogue.active, game.current == game.battle], [["nest", "nest"], false, true])
-	game.battle.get_node("%Leave").pressed.emit()
+	world.level_chosen.connect(func(level: String) -> void: chosen.append(level))
+	world._unhandled_input(_interact())
+	_check("the first time, the level's before-scene plays first",
+		[world.dialogue.active, world.dialogue.text(), chosen, game.current == world],
+		[true, Content.scene("ford.before").line(0).text, [], true])
+	_dismiss(world.dialogue)
+	_check("then the level starts", [chosen, game.current == game.battle, game.battle.level], [["ford"], true, "ford"])
+	await get_tree().process_frame
+	var battle := game.battle
+	_check("the battle's open scene plays", [battle.dialogue.active, battle.dialogue.text()],
+		[true, Content.scene("ford.open").line(0).text])
+	battle.get_node("%Leave").pressed.emit()
+	_check("Leave waits for the scene", game.current == battle, true)
+	_dismiss(battle.dialogue)
+	_check("the spotlight goes with it", battle.spotlight.visible, false)
+	battle.get_node("%Leave").pressed.emit()
+	_check("Leave comes back to the same node", [game.current == world, world.at], [true, "ford"])
+	world._unhandled_input(_interact())
+	await get_tree().process_frame
+	_check("the next time it starts at once, with no scene",
+		[chosen, world.dialogue.active, game.current == battle, battle.dialogue.active], [["ford", "ford"], false, true, false])
+	battle.get_node("%Leave").pressed.emit()
+
+
+## Over a battle: the open scene points at the editor (lit, with the box moved out of its way); a replay
+## pauses for a scene on its first intent; a win plays its scene with the turns filled in and is counted
+## once however often it replays; a loss and a compile error play theirs.
+func _battle_story(game: Game) -> void:
+	var battle := game.battle
+	game.show_battle("camp")
+	await get_tree().process_frame
+	_check("camp's open scene plays", battle.dialogue.text(), Content.scene("camp.open").line(0).text)
+	battle.dialogue.advance()
+	battle.dialogue.advance()
+	await get_tree().process_frame
+	_check("a line pointing at the editor lights it",
+		[battle.spotlight.visible, battle.spotlight.lit == battle.code_panel.get_node("%Editor"), battle.spotlight.target.has_area()], [true, true, true])
+	_check("and moves the box to the top, out of its way", battle.dialogue.anchor_top, 0.0)
+	_dismiss(battle.dialogue)
+
+	battle.replay.load_battle(_fixture("camp"))
+	while not battle.dialogue.active and battle.replay.step():
+		pass
+	_check("the first intent pauses the replay for a scene",
+		[battle.dialogue.text(), battle._autoplay.paused], [Content.scene("camp.first_look").line(0).text, true])
+	_dismiss(battle.dialogue)
+	_check("and it carries on after", battle._autoplay.paused, false)
+	battle.replay.skip_to_end()
+	_check("a win plays its scene", battle.dialogue.text(), Content.scene("camp.won.first").line(0).text)
+	battle.dialogue.advance()
+	battle.dialogue.advance()
+	_check_contains("with the turns filled in", battle.dialogue.text(), "4 turns")
+	_dismiss(battle.dialogue)
+	battle.replay.reset()
+	battle.replay.skip_to_end()
+	_check("a replay doesn't count the win twice", Progress.wins("camp"), 1)
+	_dismiss(battle.dialogue)
+
+	game.show_battle("yard")
+	await get_tree().process_frame
+	_dismiss(battle.dialogue)
+	var level := Content.level("yard")
+	var passes := func(_s: Dictionary) -> Dictionary: return {"action": "pass"}
+	var lost := level.create_battle({StudentController.CONTEXT_KEY: ScriptedStudentCode.new(passes)}).run()
+	var envelope := {"status": "ok", "message": "", "console": "", "result": lost.to_dict()}
+	battle.replay.load_battle(envelope)
+	battle.replay.skip_to_end()
+	_check("running out of turns plays the level's first-loss scene",
+		[battle.dialogue.text(), Progress.losses("yard")], [Content.scene("yard.lost.first").line(0).text, 1])
+	_dismiss(battle.dialogue)
+	battle.replay.load_battle(envelope)
+	battle.replay.skip_to_end()
+	_check("the next loss plays the repeat, with the count filled in",
+		[battle.dialogue.speaker(), battle.dialogue.text()], ["Knight", "Passed again, commander. 2 fights, not one swing."])
+	_dismiss(battle.dialogue)
+	battle.replay.load_battle(_fixture("compile_error"))
+	_check("a compile error plays its lesson", battle.dialogue.text(), Content.scene("tutorial.compile_error").line(0).text)
+	_check("pointing at the error", battle.spotlight.lit == battle.code_panel.get_node("%Error"), true)
+	_dismiss(battle.dialogue)
+	battle.get_node("%Leave").pressed.emit()
 
 
 ## For testing, unlock_all opens every level and path; turned off, the hero is put back somewhere open.
 func _dev_unlock(world: WorldMap) -> void:
+	_check("back on the map at the ford", world.at, "ford")
 	world.unlock_all = true
 	world.refresh()
 	_check("unlocked: every level open", world.nodes.values().filter(func(n: Node2D) -> bool:
 		return n is MapNode and n.state == MapNode.State.LOCKED).size(), 0)
+	world.step(Vector2(1, 1), false)
+	_dismiss(world.dialogue)
 	_check("unlocked: right from nest walks on to pecking order", [world.step(Vector2.RIGHT, false), world.at], [true, "pecking_order"])
+	_check("unlocked: and on to the gatehouse", [world.step(Vector2.RIGHT, false), world.at], [true, "gatehouse"])
 	_check_contains("unlocked: the panel says so", world.describe(), "[dev]")
 	world.unlock_all = false
 	world.refresh()
-	_check("locked again: the hero is put back on an open stop", world.at, "camp")
+	_check("locked again: the hero is put back on an open stop", world.at, "yard")
+	_check("a level never cleared, behind one that isn't, is locked", world.is_open("gatehouse"), false)
+	Progress.mark_cleared("gatehouse", 9)
+	_check("a cleared level stays open even when what it needs isn't cleared", world.is_open("gatehouse"), true)
 	Progress.set_location("nest")
 	world.refresh()
+
+
+## Reloading content rebuilds the map with the hero where it was.
+func _reload(world: WorldMap) -> void:
+	var count := world.nodes.size()
+	Content.reload()
+	_check("a reload rebuilds every stop", world.nodes.size(), count)
+	_check("and keeps the hero in place", world.at, "nest")
 
 
 ## Where the hero stands survives a reload; a saved node that is locked falls back to the first level.
@@ -150,16 +260,14 @@ func _saved_place(world: WorldMap) -> void:
 	_check("the node is saved", Progress.location(), "nest")
 	world.refresh()
 	_check("a reload puts the hero back on it", world.at, "nest")
-	Progress.set_location("gatehouse")
+	Progress.set_location("ouroboros")
 	world.refresh()
-	_check("a locked saved node falls back to the first level", world.at, "camp")
+	_check("a locked saved node falls back to the first level", world.at, "yard")
 
 
-## A v1 save keeps its clears and drafts and gains a location and flags; a v2 save gains flags.
+## A v1 save keeps its clears and drafts and gains a location, flags and results; v2 and v3 saves catch up.
 func _migration() -> void:
-	var file := FileAccess.open(FILE, FileAccess.WRITE)
-	file.store_string(JSON.stringify({"version": 1, "cleared": {"camp": {"turns": 4, "at": ""}}, "drafts": {"camp": "// mine"}}))
-	file.close()
+	_write({"version": 1, "cleared": {"camp": {"turns": 4, "at": ""}}, "drafts": {"camp": "// mine"}})
 	Progress.use_file(FILE)
 	_check("v1: clears and drafts kept, no location yet",
 		[Progress.best_turns("camp"), Progress.draft("camp", ""), Progress.location()], [4, "// mine", ""])
@@ -167,12 +275,15 @@ func _migration() -> void:
 	Progress.set_location("burrow")
 	_check("v1: saved back as the current version",
 		JSON.parse_string(FileAccess.get_file_as_string(FILE)).version, float(Progress.VERSION))
-	file = FileAccess.open(FILE, FileAccess.WRITE)
-	file.store_string(JSON.stringify({"version": 2, "cleared": {}, "drafts": {}, "at": "nest"}))
-	file.close()
+	_write({"version": 2, "cleared": {}, "drafts": {}, "at": "nest"})
 	Progress.use_file(FILE)
-	_check("v2: keeps where the hero stood, has seen nothing", [Progress.location(), Progress.has_seen("chapter:basics")], ["nest", false])
+	_check("v2: keeps where the hero stood, has seen nothing", [Progress.location(), Progress.has_seen("scene:basics.arrive")], ["nest", false])
+	_write({"version": 3, "cleared": {}, "drafts": {}, "at": "", "flags": {"scene:ada.hello": true}})
+	Progress.use_file(FILE)
+	_check("v3: keeps what was seen, no wins or losses yet", [Progress.has_seen("scene:ada.hello"), Progress.losses("camp")], [true, 0])
 
+
+# --- Helpers ---
 
 ## Presses interact until the box closes, like a player would; returns how many lines were shown.
 func _dismiss(box: DialogueBox) -> int:
@@ -191,6 +302,16 @@ func _interact() -> InputEventAction:
 	press.action = "interact"
 	press.pressed = true
 	return press
+
+
+func _fixture(name: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/%s.json" % name))
+
+
+func _write(data: Dictionary) -> void:
+	var file := FileAccess.open(FILE, FileAccess.WRITE)
+	file.store_string(JSON.stringify(data))
+	file.close()
 
 
 func _clean() -> void:

@@ -1,0 +1,44 @@
+{
+  "you": {
+    "name": "You",
+    "look": "Hero",
+    "color": "#e8e8f0",
+    "about": "The commander. Never swings a sword: writes the orders the party follows, in Java. Says little; the others talk to you."
+  },
+  "knight": {
+    "name": "Knight",
+    "look": "Knight",
+    "color": "#8fb0ff",
+    "about": "Earnest, loyal and completely literal. Does exactly what the orders say, to the letter, and reports it with pride, even when the order was silly. Keeps count of things. The living reminder that code does what you wrote, not what you meant."
+  },
+  "cleric": {
+    "name": "Cleric",
+    "look": "Cleric",
+    "color": "#ffc9a3",
+    "about": "Dry, quick and quietly the cleverest in the party. Hates being told to pass. Notices what the knight doesn't, and says so. Fond of the knight, though she'd never admit it."
+  },
+  "ada": {
+    "name": "Ada",
+    "look": "Guide",
+    "color": "#f2d98c",
+    "about": "Quartermaster of the camp, once a siege engineer. Keeps a ledger of everything: who, what, how many turns. Precise, dry, warm underneath. Lost her old company at the Gatehouse years ago and has wanted it open ever since. Runs a long-standing bet with Pip on how fast you'll clear things."
+  },
+  "pip": {
+    "name": "Pip",
+    "look": "Guide",
+    "color": "#99f2a6",
+    "about": "A young tunnel-runner who maps the burrows. Talks fast, jumps between thoughts, loves anything with a pointer in it. Terrified of the Ouroboros, which swallowed his best rope: it just kept going round. Wants to finish a map of a list that never ends."
+  },
+  "bea": {
+    "name": "Bea",
+    "look": "Guide",
+    "color": "#99bfff",
+    "about": "Keeps the stores by the nest and the bees that went feral into swarms. Counts everything from zero and expects you to. Unhurried and hard to impress; her approval is a nod. Knows the Gatehouse warden of old and doesn't think much of him."
+  },
+  "warden": {
+    "name": "Warden",
+    "look": "Wraith",
+    "color": "#ff8a7a",
+    "about": "The voice of the Gatehouse. Speaks in capitals, loves rules for their own sake, and takes a toll on every blow: the median of all things."
+  }
+}

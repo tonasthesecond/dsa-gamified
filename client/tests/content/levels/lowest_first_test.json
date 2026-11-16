@@ -1,0 +1,21 @@
+{
+  "rng_seed": 14,
+  "max_turns": 1,
+  "shared_moves": ["pass", "block"],
+  "sides": [
+    {"team": "hero", "controller": "student", "units": [{"id": "hero", "unit": "hero"}]},
+    {
+      "team": "enemy",
+      "controller": "telegraph",
+      "units": [{"id": "e1", "unit": "goblin"}, {"id": "e2", "unit": "worm"}]
+    }
+  ],
+  "rules": [
+    {
+      "id": "lowest",
+      "description": "Hit the enemy with the least hp for 50% more of your strength.",
+      "problem": "lowest_hp_target",
+      "when_right": [{"type": "damage", "percent": 50}]
+    }
+  ]
+}

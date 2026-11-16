@@ -1,0 +1,7 @@
+{
+  "name": "Worm",
+  "stats": {"hp": 30, "strength": 2, "speed": 1},
+  "moves": ["attack"],
+  "body": "linked_list",
+  "crit": "middle"
+}

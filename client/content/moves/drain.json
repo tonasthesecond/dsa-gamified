@@ -1,0 +1,8 @@
+{
+  "name": "Drain",
+  "description": "Hit one enemy for 100% of your magic, and heal yourself by what landed.",
+  "effects": [
+    {"type": "damage", "stat": "magic"},
+    {"type": "heal", "on_user": true, "from_context": "damage"}
+  ]
+}

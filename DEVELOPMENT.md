@@ -76,20 +76,28 @@ Folders are by role: what a file *is*, not which feature it belongs to.
 
 ```
 client/
-  globals/           autoloads: Config, BattleRunner, HoverUI, Progress (the save file)
+  content/           what the game is made of, as plain files (section 3.4): campaign.json,
+                     characters.json, problems.json, levels/ units/ moves/ *.json, story/*.dlg,
+                     starters/*.java, art/ sprites
+  globals/           autoloads: Config, Content (loads content/), DevServer, BattleRunner, HoverUI,
+                     Progress (the save file)
   resources/         Resource classes: Stats, UnitDef, Move, Level, LevelSide, LevelUnit, LevelRule,
-                     Campaign, CampaignStage, ServerConfig
+                     Campaign, CampaignStage, Chapter, MapNpc, Character, Dialogue, StoryScene, ServerConfig
     effects/         Effect and its subclasses, MoveContext
     controllers/     Controller, TelegraphController, StudentController
   systems/
     battle/          the battle: Battle, BattleLog, BattleSide, BattleResult, Combatant; no nodes, no network
     student_code/    StudentCode: how StudentController reaches student code, on the server or in GDScript for tests
+    content/         ResourceBuilder (JSON → Resources), StoryParser (.dlg → StoryScenes)
+    story/           Story: which scene plays when
     replay_system.gd ReplaySystem: steps through a finished battle log
   ui/                theme.tres (the project theme), TitleScreen, BattleScreen (wires a battle together),
-                     CodePanel (editor, buttons), JavaHighlighter, BattleDisplay (draws the stage)
-  world/             WorldMap (the node map) and MapNode (one level on it)
-  data/              .tres: moves/, units/, levels/, problems/, campaign.tres, server_config.tres
-  tests/             headless checks and fixtures/
+                     CodePanel (editor, buttons), JavaHighlighter, BattleDisplay (draws the stage),
+                     DialogueBox, Spotlight
+  world/             WorldMap (the node map), MapNode (one level on it), NpcNode (someone on it)
+  data/              server_config.tres
+  art/               fonts/, render.py (previews content/art)
+  tests/             headless checks, fixtures/, and content/ (test-only levels)
   game.gd, main.tscn Game: switches between the title, the world and a battle
 server/
   src/main/java/compileservice/   the HTTP service
@@ -191,20 +199,22 @@ Rules that are data (moves, units, levels, AIs) are Resources in
 
 ### 2.4 Adding a move
 
-A move is a `.tres` in `client/data/moves/`. In the editor: FileSystem →
-right-click `data/moves/` → New → Resource → **Move**, then fill it in the Inspector.
+A move is a JSON file in `client/content/moves/`, named by its id (3.4 has the
+format rules).
 
-**(a) A plain hit or heal with different numbers.** Just data:
+**(a) A plain hit or heal with different numbers.** Just data,
+`content/moves/fireball.json`:
 
-| field | value |
-|---|---|
-| `id` | `fireball` |
-| `name` | `Fireball` |
-| `description` | `Hit one enemy for 150% of your magic.` |
-| `target` | `Enemy` |
-| `effects` | one `DamageEffect` with `stat` Magic, `percent` 150 |
+```json
+{
+  "name": "Fireball",
+  "description": "Hit one enemy for 150% of your magic.",
+  "target": "enemy",
+  "effects": [{"type": "damage", "stat": "magic", "percent": 150}]
+}
+```
 
-The `id` is the first word of the student's command (`"fireball e1"`), and the
+The `id` (the file name) is the first word of the student's command (`"fireball e1"`), and the
 `move` field on every event the move causes, which BattleDisplay can key off.
 Pick it once and don't rename it.
 
@@ -237,8 +247,9 @@ func apply(battle: Battle, user: Combatant, _target: Combatant, move_context: Mo
 	battle.deal_damage(user, move_context.get_value(MoveContext.DAMAGE) / divisor)
 ```
 
-`data/moves/reckless.tres`: target `Enemy`, effects `DamageEffect` (Strength, 200%), then
-`RecoilEffect` (divisor 2). In the log that is an `action`, then two `damage`
+Register it in `ResourceBuilder.TYPES` (`"recoil": preload(...)` under
+`"Effect"`), then `content/moves/reckless.json`: `"effects": [{"type": "damage",
+"percent": 200}, {"type": "recoil", "divisor": 2}]`. In the log that is an `action`, then two `damage`
 events with `"move": "reckless"`, one on the target and one on the user. No
 client change is needed for it to replay.
 
@@ -262,35 +273,46 @@ Level's `shared_moves`, added after the unit's own.
 
 ### 2.5 Adding a kind of unit
 
-A `.tres` in `client/data/units/`: New → Resource → **UnitDef**. `name`
-(shown to the student and in every `spawn` event, so treat it as an id),
-`stats` (New → **Stats**: `hp`, `strength`, `magic`, `speed`), `moves` in
-order. Stats live inside the unit file; for several units sharing one stat
-line, save the Stats as its own `.tres` and point them at it. A battle copies
-them per combatant, so a future buff can change `combatant.stats` freely.
+A JSON file in `client/content/units/`, named by its id (what levels use):
+`name` (shown to the student and in every `spawn` event, so treat it as an id),
+`stats` (`hp`, `strength`, `magic`, `speed`), `moves` by id, in order, and for a
+monster with a question a `body` and a `crit` (2.11):
+
+```json
+{"name": "Worm", "stats": {"hp": 30, "strength": 2, "speed": 1},
+ "moves": ["attack"], "body": "linked_list", "crit": "middle"}
+```
+
+A battle copies the stats per combatant, so a future buff can change
+`combatant.stats` freely. Its sprite is `content/art/units/<name>.txt` (3.3).
 
 There is no hero or monster: the same UnitDef can be on the party's side in one
-level and the enemy's in the next (`data/levels/swapped.tres` does exactly that).
+level and the enemy's in the next (`tests/content/levels/swapped.json` does exactly that).
 Order matters only to an AI that cares: the TelegraphController always uses the
 **first** move.
 
 ### 2.6 Adding a level
 
-A `.tres` in `client/data/levels/`: New → Resource → **Level**.
+A JSON file in `client/content/levels/`, named by the level's id
+(`content/levels/yard.json` is the smallest real one):
 
 | field | meaning |
 |---|---|
+| `title`, `briefing` | shown on the map and the battle screen; `"quoted"` words in the briefing show as code |
+| `starter_code` | `starters/<id>.java`: what the editor opens with before the player has a draft |
 | `rng_seed` | everything random in this level comes from it |
 | `max_turns` | turn limit before it's a loss (default 20) |
 | `player_side` | the index of the side whose win or loss is reported (default 0) |
-| `shared_moves` | moves every unit gets; put `data/moves/pass.tres` and `block.tres` here |
-| `sides` | in side order, which breaks speed ties. Each a **LevelSide**: `team` (a label for the log, `hero` or `enemy`), `controller` (New StudentController, New TelegraphController, or your own), `units` |
-| `units` | each a **LevelUnit**: `id` (unique in the battle, like `e1`), `unit` (a UnitDef), `bonus_max_hp` (up to this much extra max hp, rolled from the seed) |
+| `shared_moves` | moves every unit gets, by id; `["pass", "block"]` |
+| `sides` | in side order, which breaks speed ties. Each: `team` (a label for the log, `hero` or `enemy`), `controller` (`"student"`, `"telegraph"`, or your own), `units` |
+| `units` | each: `id` (unique in the battle, like `e1`), `unit` (a unit id), `bonus_max_hp` (up to this much extra max hp, rolled from the seed) |
+| `rules` | level rules (2.11) |
 
-The level's id is its file name: `BattleRunner.submit(source, "example")` plays
-`res://data/levels/example.tres`. To play it in the game, give it a
-`CampaignStage` (3.1); `default_level` in `data/server_config.tres` is what a
-BattleScreen opens before the map sets one.
+`BattleRunner.submit(source, "example")` plays `content/levels/example.json`.
+To play it in the game, give it a stage in `content/campaign.json` (3.1);
+`default_level` in `data/server_config.tres` is what a BattleScreen opens
+before the map sets one. Levels only tests use live in `tests/content/levels/`,
+which tests add as a content root (`Content.add_root`).
 
 ### 2.7 Adding an AI
 
@@ -333,13 +355,13 @@ roguelike carrying hp between floors, or an overworld starting a fight on
 contact, builds them itself:
 
 ```gdscript
-var shared: Array[Move] = [preload("res://data/moves/pass.tres"), preload("res://data/moves/block.tres")]
+var shared: Array[Move] = [Content.move("pass"), Content.move("block")]
 var party: Array[Combatant] = []
 for member in run_state.party:              # whatever your game keeps
 	var unit := Combatant.new(member.id, member.unit_def, 0, member.max_hp, shared)
 	unit.hp = member.hp                     # carried over from the last fight
 	party.append(unit)
-var foes: Array[Combatant] = [Combatant.new("e1", preload("res://data/units/goblin.tres"), 1, 14, shared)]
+var foes: Array[Combatant] = [Combatant.new("e1", Content.unit("goblin"), 1, 14, shared)]
 
 var rng := RandomNumberGenerator.new()
 rng.seed = run_state.seed + run_state.floor
@@ -421,19 +443,26 @@ as a String and never knows a question exists.
 
 **A new question** is a `Problem` subclass in `resources/problems/` with
 `expected` (or `is_correct` and `takes_answer() == false` for one judged from
-the move alone), and a `.tres` in `data/problems/` with its `id` and
-`description`. Its answer is compared after `Problem.normalized`, so 2 and 2.0
+the move alone), registered in `ResourceBuilder.TYPES` under `"Problem"`, and
+an entry in `content/problems.json`: `"<id>": {"type": "<registered name>",
+"description": "..."}`. Units name it by that id in `crit`. Its answer is compared after `Problem.normalized`, so 2 and 2.0
 match.
 
 **A new structure** is a `Body` subclass in `resources/bodies/` with
-`generate` (drawing only from the rng it is given) and `values`, a row in
+`generate` (drawing only from the rng it is given) and `values`, registered in
+`ResourceBuilder.TYPES` under `"Body"`, a row in
 `docs/runner.md`, and a `BodyView` subclass in `ui/body_views/` (`_measure`
 and `_draw`) added to `BodyView.create` and to `tests/smoke_battle_display`.
 Until it has one, the replay shows the kind as a plain tag.
 
-**A gate** is a LevelRule whose `when_wrong` has a `BounceEffect`; **a bonus**
-one whose `when_right` has a `DamageEffect`. `data/levels/median_gate_test.tres`
-and `lowest_first_test.tres` are one of each.
+**A gate** is a LevelRule whose `when_wrong` has a `bounce` effect; **a bonus**
+one whose `when_right` has a `damage` effect. `tests/content/levels/median_gate_test.json`
+and `lowest_first_test.json` are one of each:
+
+```json
+"rules": [{"id": "median", "description": "...", "problem": "median_of_all",
+           "when_wrong": [{"type": "bounce", "why": "The median was wrong."}]}]
+```
 
 ---
 
@@ -450,50 +479,41 @@ world stops moving while it isn't the one showing. The window stretches a
 
 ```
 Game                 (game.gd)  ← title → world → battle and back
-├── WorldMap         (world/world_map.tscn) ← built from data/campaign.tres
+├── WorldMap         (world/world_map.tscn) ← built from content/campaign.json, rebuilt on reload
 │   ├── Regions      one coloured region and heading per Chapter (drawn by WorldMap)
-│   ├── Nodes        a MapNode per CampaignStage and an NpcNode per MapNpc; paths follow `requires`
+│   ├── Nodes        a MapNode per stage and an NpcNode per npc; paths follow `requires`
 │   ├── Hero         its sprite, and the Camera that keeps it centred
-│   └── Hud          the panel about the stop the hero stands on, and the DialogueBox
+│   └── Hud          the bar about the stop the hero stands on, and the DialogueBox
 └── Screens          CanvasLayer
     ├── BattleScreen       (ui/battle_screen.tscn)  ← wires everything together
     │   ├── ReplaySystem   (systems/replay_system.gd)
     │   ├── BattleDisplay  (ui/battle_display.gd), drawing into Stage
     │   ├── Stage          %HeroColumn | %EnemyColumn, %Banner
-    │   └── CodePanel      (ui/code_panel.tscn)
+    │   ├── CodePanel      (ui/code_panel.tscn), beside the %Briefing
+    │   ├── Spotlight      (ui/spotlight.gd) lights what a story line points at
+    │   └── DialogueBox    story scenes over the battle
     └── TitleScreen        (ui/title_screen.tscn)  ← Continue / New game
 ```
 
-The map has no level placed by hand: a `CampaignStage` in `data/campaign.tres`
-names a level (its file name, `"camp"` for `data/levels/camp.tres`), its
+The map has no level placed by hand: a stage in `content/campaign.json`
+names a level (`"camp"` for `content/levels/camp.json`), its
 `chapter`, its `position` on the map, and the levels it `requires`; each
 requirement is also a path. The hero stands on a node and walks to the open
 neighbour that lies closest to the direction pressed (within about 60°), so lay
 nodes out so each path points a clear way. `interact` starts the level it
 stands on, and `Progress` remembers the node.
 
-**Words on the map** are `Dialogue` resources: `lines`, each `"Speaker: text"`
-(no speaker is narration), played by the `DialogueBox` (interact finishes the
-line being typed, then goes on). Three places use them, all in
-`data/campaign.tres`:
-
-- a `Chapter`'s `intro`, the first time the hero stands in the chapter;
-- a `CampaignStage`'s `intro`, before the level's first fight;
-- a `MapNpc` (`id`, `name`, `look` = a sprite in `art/units/`, `color`,
-  `near` = the level it is joined to, `position`, `dialogue`): a stop off that
-  level, open whenever it is, that says its dialogue every time; it shows a "!"
-  until heard once.
-
-Intros play once per save (`Progress.has_seen("chapter:<id>")`,
-`"intro:<level>"`, and `"talked:<npc>"` for the "!"); a dialogue cut short plays
-again. In a debug build, F9 on the map (or `-- --unlock-all` on the command
+An npc (`"npcs"` in `campaign.json`: `id` = a character, `near` = the level its
+stop is joined to, `position`) is a stop off that level, open whenever it is.
+Everything anyone says, on the map or over a battle, is a **story scene**
+(3.4). In a debug build, F9 on the map (or `-- --unlock-all` on the command
 line) opens every level, unsaved, for walking around.
 `BattleScreen.open(level)` shows an empty screen for it; once a battle
 loads it plays itself one event every `step_seconds`, and BattleScreen's Leave (or Esc) emits
 `closed` to go back.
 
 Plus the **autoloads** (Project Settings → Autoload), in `globals/`: `Config`,
-`DevServer`, `BattleRunner`, `HoverUI` and `Progress`. `DevServer` is for working on
+`Content` (3.4), `DevServer`, `BattleRunner`, `HoverUI` and `Progress`. `DevServer` is for working on
 the game: in a debug build on Linux, a `ServerButton` (title screen, battle header) shows
 whether the server answers and, when it doesn't, runs `server/`'s `./gradlew run`
 (JAVA_HOME from the environment, else `~/.local/jdk-17`; output in
@@ -504,6 +524,7 @@ started from a terminal is left alone. Release and web builds never show it.
 |---|---|---|
 | **CodePanel** | `ui/code_panel.gd`, `ui/code_panel.tscn` | **The code panel**: code editor, Submit, spinner, error label, and the replay buttons (Step, Skip, Replay); Ctrl+Enter submits and a compile error's line is marked. A small state machine: `IDLE → SUBMITTING → REPLAYING` or `ERROR`. It knows nothing about battles; it reports clicks through signals and shows what it's told. |
 | **BattleRunner** | `globals/battle_runner.gd` | **Build, play, hand over.** `submit(source, level_id)` compiles the source, runs the level's battle on a worker thread, and emits `result_ready(envelope)`, or `submit_failed(reason)` if the server couldn't be reached. |
+| **Content** | `globals/content.gd` | **Everything the game is made of**, read from the content roots (3.4): `level(id)`, `unit(id)`, `move(id)`, `problem(id)`, `character(name)`, `campaign`, `scenes()`, `read_text(path)`, `errors`, `reload()`. |
 | **Config** | `globals/config.gd`, `data/server_config.tres` | **Settings** (a `ServerConfig`): `server_url`, `timeout_sec` (the compile step), `default_level`, `decide_timeout_ms` (per call to the student's code, 1 to 10,000). Edit the `.tres`. |
 | **ReplaySystem** | `systems/replay_system.gd` | **The replay engine.** Steps through the finished log one event at a time, like a tape player. Keeps each unit's hp and alive/dead, and emits **one signal per event**. No animation, no timers. |
 | **BattleDisplay** | `ui/battle_display.gd` | **What the player sees.** Listens to ReplaySystem, prints each signal, and with a `stage` draws each unit as a ColorRect with a `name hp/max [guard n]` label: the first team to spawn on the left, the rest on the right, the unit acting in yellow, the dead in grey. **This is the file you rebuild with sprites, tweens and health bars.** |
@@ -526,6 +547,7 @@ Numbers are already `int`.
 | `died(event)` | `death` | `unit` | death animation |
 | `ended(won, reason)` | `end` | | victory/defeat banner |
 | `unknown_event(event)` | a new structural event without `move` | | ignore; replay continues |
+| `stepped(event)` | every event, after its own signal | the whole event | story scenes on `replay` triggers (BattleScreen) |
 
 Typical sequence for one knight hit that kills a goblin:
 
@@ -544,16 +566,116 @@ At any time: `replay.unit_ids()`, `replay.unit_state("e1")` →
 
 ### 3.3 Giving a move or unit its look
 
-There is no art yet and no display catalogue: BattleDisplay draws every unit
-the same way and only prints moves. When art arrives, key it off what the
-events already carry: a unit's look off `spawn.name` (the UnitDef's `name`,
-not its id `"e1"`), a move's off `action.move` and `effect_applied.move` (the
-Move's `id`). A move or unit with no art should still replay, so fall back to
-the plain box rather than crash.
-
-The recoil from `reckless` is a `damage` event and already plays as damage.
-A new event type needs a branch in `_on_effect_applied`; without one it is
+Sprites are 1-bit text files (`#` ink, anything else empty): a unit's is
+`content/art/units/<name>.txt`, 16×16, by its lowercase `name` (`spawn.name`,
+not its id `"e1"`); a move's icon is `content/art/icons/<id>.txt`, 8×8.
+`LookCatalog` turns them into white textures that UnitSprite tints;
+`python3 art/render.py content/art out.png` previews them all.
+`smoke_battle_display` fails while a unit or move has none. A new event type
+needs a branch in `BattleDisplay._on_effect_applied`; without one it is
 printed and the replay carries on.
+
+### 3.4 Content files
+
+Everything the game is made of, but not how it works, is a plain file under
+`client/content/`. The `Content` autoload reads them all at start, builds the
+same Resources the battle has always used, and checks them against each other.
+Code keeps only the mechanics (effects, AIs, body kinds, questions), which the
+files name by type.
+
+```
+content/
+  campaign.json      chapters, stages (level, chapter, position, requires), npcs
+  characters.json    who speaks: name, look (a sprite), color, about (notes for writers)
+  problems.json      crit and rule questions by id: {"type": ..., "description": ...}
+  levels/<id>.json   moves/<id>.json   units/<id>.json
+  starters/<id>.java the editor's starting code per level
+  story/*.dlg        every scene: chapter arrivals, npcs, tutorials, reactions
+  art/units/*.txt    art/icons/*.txt
+```
+
+**Overriding.** Files are searched in *roots*, later ones winning file by file:
+`res://content` (shipped), then `user://content` if it exists, then
+`-- --content <dir>` on the command line. Drop a changed `levels/camp.json`
+into `user://content/levels/` and only that level changes; add a
+`story/extra.dlg` and its scenes join the rest. In a debug build **Ctrl+R**
+reloads every file, and the map rebuilds.
+
+**JSON fields** are the Resource's exported properties, by name. Enums by name
+(`"target": "ally"`, `"stat": "magic"`), colours as `"#rrggbb"`, positions as
+`[x, y]`. A move, unit or problem is named by its id; an effect, controller or
+body is `{"type": <name>, ...its fields}`, or just the name when it has none
+(`"controller": "student"`). The names are `ResourceBuilder.TYPES`: a new
+mechanic is a class plus one line there.
+
+**Mistakes never crash.** Each becomes a message naming the file and the place
+(`units/worm.json: moves[1]: no Move "atack"`, `story/lists.dlg:12: ...`),
+pushed as a warning, listed on the title screen in debug builds, and failed by
+`smoke_content` and `smoke_world`. The broken file is left out; the rest loads.
+
+#### Story files
+
+A `.dlg` file is a list of scenes:
+
+```
+# a comment
+=== burrow.won.first          the scene's id, unique across every file
+@ won burrow                  plays on this moment (several @ lines: any of them)
+? once                        only if this holds (several ? lines: all of them)
+? turns <= 8
+Pip: {turns} turns! I'm writing that on the wall.
+-> body:e1                    the lines after this point at e1's body ("-> none" stops)
+Pip: Look at it!
+Narration has no "Name:".
+>> tutorial.crits             afterwards, run straight into that scene (if it holds)
+```
+
+**When a scene plays** (`@ <trigger> <id or *>`):
+
+| trigger | when | where |
+|---|---|---|
+| `enter <chapter>` | the hero arrives at a stop in that chapter | map |
+| `talk <npc>` | interact on the npc | map |
+| `before <level>` | interact on the level, before its battle opens | map |
+| `open <level>` | its battle screen opens | battle |
+| `replay <event type>` | the replay reaches such an event (`intent`, `answer`, `heal`, `body`, `blocked`...; `docs/events.md`), pausing until the scene ends | battle |
+| `won <level>`, `lost <level>` | a battle's result, once per loaded battle; a compile error counts as `lost` | battle |
+
+For a moment, **the first scene that holds plays**, in file order (files
+sorted by name). So put specific scenes above general ones: an npc's later
+scenes first and a plain fallback last, a level's own `lost` scene in its
+chapter file and the `lost *` lessons in `tutorials.dlg`, which sorts last.
+
+**Conditions** (`? ...`, `not` in front negates):
+
+| condition | holds when |
+|---|---|
+| `once` | this scene hasn't played to its end in this save |
+| `cleared <level>`, `seen <scene>` | that level is cleared / that scene has played |
+| `level <id>` | the moment is about that level (`replay`, `won`, `lost`, a stop on the map) |
+| `outcome <x>` | the battle ended `won`, `lost`, `out_of_turns`, `error` (an exception) or `compile_error` |
+| `losses`, `wins`, `turns` `<op> <n>` | this level's losses or wins in this save, or this battle's turns; op is `< <= == != >= >` |
+| `event <field> [value]` | the replay event has that field (equal to value, written as in the log: `true`, `null`, `4`) |
+
+**Lines**: `{turns}`, `{best}`, `{wins}` and `{losses}` are filled in. A
+speaker is a character's name or id, shown with their portrait and colour.
+`-> <target>` lights part of the battle screen while the line shows: `editor`,
+`briefing`, `submit`, `replay`, `error`, `stage`, `heroes`, `enemies`, `turn`,
+`map`, `banner`, a unit id (its card), `body:<id>`, or `target` / `body:target`
+(the unit of the replay event that started the scene). The box moves to the
+other half of the screen.
+
+**Progress** remembers a scene once its last line is dismissed (`scene:<id>`),
+which is what `once` and `seen` read; a scene cut short plays again. An npc
+shows a "!" while the scene that would play for them is a `once` scene not yet
+played, so new progress gives them something new to say, and their fallback
+lines are never news.
+
+**Who's who** is in `characters.json`'s `about` fields: the knight does exactly
+what he's told, the cleric is the sharp one, Ada keeps the ledger and wants the
+Gatehouse open, Pip loves pointers and fears the Ouroboros, Bea counts from
+zero. Write tutorials as things these people would say, and let the party react
+to what the code made them do.
 
 ---
 
@@ -627,6 +749,8 @@ Headless checks, from the repo root (`godot` is your Godot 4.7 binary):
 godot --headless --path client res://tests/smoke_battle.tscn        # the rules; no server; exits 1 on failure
 godot --headless --path client res://tests/smoke_replay.tscn    # ReplaySystem, from fixtures
 godot --headless --path client res://tests/smoke_battle_display.tscn  # BattleDisplay, from a fixture
+godot --headless --path client res://tests/smoke_content.tscn   # content files: formats, overrides, errors, Story
+godot --headless --path client res://tests/smoke_world.tscn     # the map and the story over it
 godot --headless --path client res://tests/smoke_submit.tscn        # real pipeline (needs server)
 godot --headless --path client res://tests/smoke_game.tscn          # whole client (needs server)
 cd server && tests/e2e.sh                                           # Java
@@ -662,37 +786,41 @@ Re-record them when a rule or a level's numbers change on purpose, then run
 ## 6. Checklists
 
 **New move (existing effects)**
-1. `client/data/moves/<id>.tres`: a Move.
-2. Add it to a UnitDef's `moves`.
-3. Optional: its look in `ui/battle_display.gd`.
+1. `client/content/moves/<id>.json`.
+2. Add its id to a unit's `moves`.
+3. Its icon: `content/art/icons/<id>.txt`, 8×8.
 
 **New move with a new mechanic**
-Same, plus `client/resources/effects/<name>_effect.gd`. If it can't be built
+Same, plus `client/resources/effects/<name>_effect.gd`, registered in
+`ResourceBuilder.TYPES`. If it can't be built
 from `deal_damage` / `heal` / `block` / `guard`, it needs a new primitive and
 event (2.9), a row in `docs/events.md`, and a branch in BattleDisplay.
 
 **New kind of unit**
-1. `client/data/units/<name>.tres`: a UnitDef.
+1. `client/content/units/<id>.json`, and its sprite `content/art/units/<name>.txt`.
 2. Put it in a level's side.
 
 **New level**
-1. `client/data/levels/<id>.tres`: a Level, with `starter_code` set to
-   `client/data/starters/<id>.java`: code that compiles and plays as given, with
+1. `client/content/levels/<id>.json`, with `starter_code` set to
+   `starters/<id>.java`: code that compiles and plays as given, with
    the level's idea left as one TODO function (`smoke_submit` builds it).
-2. A `CampaignStage` in `data/campaign.tres`: its `chapter`, its `position` on
+2. A stage in `content/campaign.json`: its `chapter`, its `position` on
    the map, and the levels it `requires` (each is also a path; `smoke_world`
    checks the map).
 3. A title like `2-2 Ouroboros Pit`: chapter, then its place in the chapter.
 4. A winning and a losing GDScript student in `tests/smoke_battle.gd`.
+5. Its scenes in the chapter's `story/*.dlg`: at least `open` (what's new,
+   pointing at the briefing or editor), a first look at what's new on the
+   stage (`replay intent`), a `won` and a `lost` hint after a few losses.
 
 **New monster with a question**
-1. `client/data/units/<name>.tres`: a UnitDef with a `body` and a `crit` problem.
+1. `client/content/units/<id>.json` with a `body` and a `crit` problem id.
 2. If the structure or question is new: a `Body` or `Problem` subclass (2.11)
    and a row in `docs/runner.md`.
 3. A test level, and a right, a wrong and no answer in `tests/smoke_battle.gd`'s `_crits`.
 
 **New level rule**
-1. A LevelRule in the level's `rules`: `id`, `problem`, `when_wrong` or `when_right`.
+1. An entry in the level's `rules`: `id`, `problem`, `when_wrong` or `when_right`.
 2. A check in `tests/smoke_battle.gd`'s `_level_rules`.
 
 **New AI**
@@ -700,5 +828,5 @@ event (2.9), a row in `docs/events.md`, and a branch in BattleDisplay.
 2. Pick it as a side's controller in a level.
 
 **Nothing in these lists touches** `battle.gd`, `replay_system.gd`,
-`battle_screen.gd`, `code_panel.gd` or anything in `server/`. If you find you
+`battle_screen.gd`, `code_panel.gd`, `content.gd` or anything in `server/`. If you find you
 need to, stop and rethink, or it's a genuinely new primitive.

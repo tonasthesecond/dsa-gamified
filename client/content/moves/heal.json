@@ -1,0 +1,6 @@
+{
+  "name": "Heal",
+  "description": "Heal one ally, or yourself, by 100% of your magic.",
+  "target": "ally",
+  "effects": [{"type": "heal"}]
+}

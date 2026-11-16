@@ -1,8 +1,7 @@
 class_name LookCatalog
 extends RefCounted
-## Turns the 1-bit text sprites in `res://art/` into white textures, keyed like the events.
+## Turns the 1-bit text sprites in content/art/ into white textures, keyed like the events.
 
-const ART_DIR := "res://art/"
 const INK := "#"
 
 static var _cache: Dictionary = {}  # path -> Texture2D, or null when missing
@@ -12,12 +11,12 @@ static var _cache: Dictionary = {}  # path -> Texture2D, or null when missing
 
 ## The 16×16 sprite for a UnitDef name ("Slime"), or null when it has none.
 static func unit(unit_name: String) -> Texture2D:
-	return _texture("%sunits/%s.txt" % [ART_DIR, unit_name.to_lower().replace(" ", "_")])
+	return _texture("art/units/%s.txt" % unit_name.to_lower().replace(" ", "_"))
 
 
 ## The 8×8 icon for a Move id ("attack"), or null when it has none.
 static func icon(move_id: String) -> Texture2D:
-	return _texture("%sicons/%s.txt" % [ART_DIR, move_id])
+	return _texture("art/icons/%s.txt" % move_id)
 
 
 # --- Parsing ---
@@ -41,12 +40,16 @@ static func parse(text: String) -> Image:
 	return image
 
 
-static func _texture(path: String) -> Texture2D:
-	if not _cache.has(path):
+## Forgets every texture, so the next lookup reads the files again (after Content reloads).
+static func clear() -> void:
+	_cache.clear()
+
+
+static func _texture(relative: String) -> Texture2D:
+	if not _cache.has(relative):
 		var texture: Texture2D = null
-		if FileAccess.file_exists(path):
-			var image := parse(FileAccess.get_file_as_string(path))
-			if image:
-				texture = ImageTexture.create_from_image(image)
-		_cache[path] = texture
-	return _cache[path]
+		var image := parse(Content.read_text(relative))
+		if image:
+			texture = ImageTexture.create_from_image(image)
+		_cache[relative] = texture
+	return _cache[relative]

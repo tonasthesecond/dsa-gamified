@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.7")
 [autoload]
 
 Config="*res://globals/config.gd"
+Content="*res://globals/content.gd"
 DevServer="*res://globals/dev_server.gd"
 BattleRunner="*res://globals/battle_runner.gd"
 HoverUI="*res://globals/hover_ui.gd"

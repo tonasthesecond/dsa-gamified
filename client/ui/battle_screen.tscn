@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://ui/battle_display.gd" id="3"]
 [ext_resource type="PackedScene" uid="uid://tkt2547dbj1f" path="res://ui/code_panel.tscn" id="4"]
 [ext_resource type="Script" path="res://ui/server_button.gd" id="5"]
+[ext_resource type="Script" path="res://ui/spotlight.gd" id="6"]
+[ext_resource type="PackedScene" path="res://ui/dialogue_box.tscn" id="7"]
 
 [sub_resource type="StyleBoxFlat" id="side"]
 content_margin_left = 16.0
@@ -173,3 +175,14 @@ layout_mode = 2
 focus_mode = 2
 bbcode_enabled = true
 selection_enabled = true
+
+[node name="Spotlight" type="Control" parent="." unique_id=420000118]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("6")
+
+[node name="DialogueBox" parent="." unique_id=420000119 instance=ExtResource("7")]

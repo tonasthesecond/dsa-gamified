@@ -1,0 +1,22 @@
+{
+  "chapters": [
+    {"id": "basics", "title": "1. Basics", "idea": "orders, targets, keeping your side alive", "color": "#332b1f"},
+    {"id": "lists", "title": "2. Lists", "idea": "pointers and cycles", "color": "#1c3024"},
+    {"id": "arrays", "title": "3. Arrays", "idea": "scanning, picking, sorting", "color": "#1c2438"}
+  ],
+  "stages": [
+    {"level": "yard", "chapter": "basics", "position": [-520, 0], "requires": []},
+    {"level": "camp", "chapter": "basics", "position": [-260, 0], "requires": ["yard"]},
+    {"level": "ford", "chapter": "basics", "position": [0, 0], "requires": ["camp"]},
+    {"level": "burrow", "chapter": "lists", "position": [260, -160], "requires": ["ford"]},
+    {"level": "ouroboros", "chapter": "lists", "position": [520, -160], "requires": ["burrow"]},
+    {"level": "nest", "chapter": "arrays", "position": [260, 160], "requires": ["ford"]},
+    {"level": "pecking_order", "chapter": "arrays", "position": [520, 160], "requires": ["nest"]},
+    {"level": "gatehouse", "chapter": "arrays", "position": [780, 160], "requires": ["pecking_order"]}
+  ],
+  "npcs": [
+    {"id": "ada", "near": "camp", "position": [-260, 170]},
+    {"id": "pip", "near": "burrow", "position": [260, -330]},
+    {"id": "bea", "near": "nest", "position": [260, 330]}
+  ]
+}

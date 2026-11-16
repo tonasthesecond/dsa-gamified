@@ -1,0 +1,159 @@
+# Chapter 3, Arrays: the swarm nest, the pecking order and the gatehouse.
+# Bea keeps the stores, counts from zero and is hard to impress. The Warden guards the gate.
+
+=== arrays.arrive
+@ enter arrays
+? once
+Bea: You'll be Ada's commander. Bea. I keep the stores, and I used to keep bees.
+Bea: Then they went into the nest and came out as swarms, sitting in rows and counting themselves. Arrays, Ada calls them.
+Bea: Everything here counts from zero. The first is zero. I won't say it twice.
+Knight: Zero, commander. I have made a note.
+
+# --- 3-1 Swarm Nest ---
+
+=== nest.open
+@ open nest
+? once
+Bea: Swarms. A swarm's body is a plain array, "values", in order. Its crit wants where the smallest value is: its index, not the value.
+>> tutorial.crits
+
+=== nest.first_look
+@ replay intent
+? level nest
+? once
+-> body:e1
+Bea: There. Values along the top, indexes underneath, from zero. One pass along it, keeping the index of the smallest so far.
+
+=== nest.lost
+@ lost nest
+? losses >= 2
+? once
+Bea: Start with best = 0. Then for i from 1, if values[i] < values[best], best = i. That's all.
+Bea: Send best, not values[best].
+
+=== nest.won.first
+@ won nest
+? once
+Bea: One pass, and no fuss.
+Bea nods, once. From her, that's a medal.
+
+=== nest.won
+@ won nest
+Bea: Nest, {turns} turns. Your best is {best}.
+
+# --- 3-2 Pecking Order ---
+
+=== pecking_order.open
+@ open pecking_order
+? once
+Bea: This one has a rule of its own, on top of the crits.
+-> briefing
+Bea: Rules are under RULES in the briefing. A rule holds for the whole level, on every attack.
+Bea: This one is simple to say. Hit whoever has the least hp, and the hit lands harder. There's nothing to send: it's judged by who you aim at.
+Cleric: Picking on the weakest. How noble.
+Bea: How efficient.
+
+=== pecking_order.right
+@ replay answer
+? level pecking_order
+? event question lowest
+? event right true
+? once
+-> target
+Bea: That's the rule paying out. Least hp, extra damage.
+
+=== pecking_order.wrong
+@ replay answer
+? level pecking_order
+? event question lowest
+? event right false
+? once
+-> target
+Cleric: No bonus. That one wasn't the weakest.
+Bea: Look at every enemy's hp before you choose, not just the first in the list.
+
+=== pecking_order.won
+@ won pecking_order
+? once
+Bea: Weakest first, every time. The swarms would approve. They're very orderly.
+
+# --- 3-3 Gatehouse ---
+
+=== gatehouse.before
+@ before gatehouse
+? once
+Bea: The Gatehouse. The warden and I go back.
+Bea: He's a pedant, and he takes a toll on every blow. Pay it, and he can't touch you. Get it wrong, and nothing you swing lands.
+
+=== gatehouse.open
+@ open gatehouse
+? once
+Warden: HALT. NO BLOW PASSES THIS GATE WITHOUT THE TOLL.
+Warden: THE TOLL IS THE MEDIAN OF ALL THINGS. EVERY VALUE IN EVERY BODY BEFORE ME.
+Cleric: Does he always talk like that?
+Bea: Always.
+-> briefing
+Bea: It's a rule, like the pecking order, but it's a gate: with the wrong median your attack bounces off. "attack e1 | median 21.5".
+Bea: Gather every value from every body, worms and swarms alike, sort them and take the middle. With an even count, it's the mean of the two middles.
+-> editor
+Bea: Crits still count alongside it: "attack e1 | crit 4 | median 21.5". A crit changes a body, so work out the toll fresh every turn.
+
+=== gatehouse.bounce
+@ replay blocked
+? level gatehouse
+? once
+-> target
+Warden: TOLL UNPAID. THE BLOW IS REFUSED.
+Cleric: The median was wrong. Check the even case, and count every body, not only the one we're hitting.
+
+=== gatehouse.lost
+@ lost gatehouse
+? losses >= 2
+? once
+Bea: Walk the worms from head, read the swarms straight across, and put every value in one list. Then sort.
+Bea: If you're sure the median's right and it still bounces, print the list. You'll be surprised how often a worm got missed.
+
+=== gatehouse.won.first
+@ won gatehouse
+? once
+Warden: THE TOLL IS... PAID. IN FULL. PASS.
+Knight: Commander, the gate is open! Ada will want to know!
+Bea: Go and tell her. She's waited long enough.
+
+=== gatehouse.won
+@ won gatehouse
+Warden: TOLL PAID. {turns} TURNS. PASS.
+
+# --- Bea ---
+
+=== bea.gate
+@ talk bea
+? cleared gatehouse
+? once
+Bea: So the old pedant let you through. Good.
+Bea: Ada was here the day her company gave up on that gate. She'll not say it, so I will: it means a great deal to her.
+
+=== bea.median
+@ talk bea
+? cleared pecking_order
+? once
+Bea: The Gatehouse wants a median. Sort everything and take the middle. Mind the even case: there it's the mean of the two middles.
+Bea: And don't round it. 21.5 is 21.5.
+
+=== bea.scan
+@ talk bea
+? cleared nest
+? once
+Bea: You keep the index of the best one so far. That's most of what arrays ask of you: one pass, one thing remembered.
+Bea: The bees knew. Pity about the bees.
+
+=== bea.hello
+@ talk bea
+? once
+Bea: An array's a row of boxes, numbered from zero. Box 3 is the fourth box. People forget.
+Knight: Box 3 is the fourth box. I will not forget, Bea.
+Bea: We'll see.
+
+=== bea.again
+@ talk bea
+Bea: Index from zero. One pass, keep the best so far. For the gate, sort the lot and take the middle.

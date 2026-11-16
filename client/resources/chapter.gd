@@ -10,5 +10,3 @@ extends Resource
 @export var idea: String = ""
 ## The map region's colour behind its levels.
 @export var color: Color = Color(0.15, 0.15, 0.18)
-## Played the first time the hero stands in this chapter.
-@export var intro: Dialogue

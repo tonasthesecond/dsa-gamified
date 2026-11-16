@@ -1,0 +1,7 @@
+{
+  "name": "Ouroboros",
+  "stats": {"hp": 50, "strength": 3, "speed": 1},
+  "moves": ["attack"],
+  "body": {"type": "cyclic_list", "min_length": 4},
+  "crit": "cycle_start"
+}

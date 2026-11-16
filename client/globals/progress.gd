@@ -1,8 +1,9 @@
 extends Node
-## The save file: cleared levels, code drafts, where the player stands on the map and what they have seen, in user://
+## The save file: cleared levels, wins and losses, code drafts, where the player stands on the map and what they
+## have seen, in user://
 ## (IndexedDB on web). An older version is migrated forward; an unreadable file is kept as .bak.
 
-const VERSION := 3
+const VERSION := 4
 const DEFAULT_PATH := "user://progress.json"
 
 var path: String = DEFAULT_PATH
@@ -36,6 +37,24 @@ func mark_cleared(level_id: String, turns: int) -> void:
 		return
 	_data.cleared[level_id] = {"turns": turns, "at": Time.get_datetime_string_from_system(true)}
 	_save()
+
+
+## Counts one finished battle on this level, won or lost.
+func record_result(level_id: String, won: bool) -> void:
+	var counts: Dictionary = _data.results.get(level_id, {"wins": 0, "losses": 0})
+	counts["wins" if won else "losses"] = int(counts["wins" if won else "losses"]) + 1
+	_data.results[level_id] = counts
+	_save()
+
+
+## How many battles on this level were lost.
+func losses(level_id: String) -> int:
+	return int(_data.results.get(level_id, {}).get("losses", 0))
+
+
+## How many battles on this level were won.
+func wins(level_id: String) -> int:
+	return int(_data.results.get(level_id, {}).get("wins", 0))
 
 
 ## True while nothing is cleared and no code is saved: a new player.
@@ -92,7 +111,7 @@ func save_draft(level_id: String, source: String) -> void:
 # --- File ---
 
 func _fresh() -> Dictionary:
-	return {"version": VERSION, "cleared": {}, "drafts": {}, "at": "", "flags": {}}
+	return {"version": VERSION, "cleared": {}, "drafts": {}, "at": "", "flags": {}, "results": {}}
 
 
 func _read(file_path: String) -> Dictionary:
@@ -101,7 +120,7 @@ func _read(file_path: String) -> Dictionary:
 	var parsed: Variant = _migrated(JSON.parse_string(FileAccess.get_file_as_string(file_path)))
 	if parsed is Dictionary and parsed.get("version") == float(VERSION) \
 			and parsed.get("cleared") is Dictionary and parsed.get("drafts") is Dictionary and parsed.get("at") is String \
-			and parsed.get("flags") is Dictionary:
+			and parsed.get("flags") is Dictionary and parsed.get("results") is Dictionary:
 		return parsed
 	# Unreadable or from another version: keep it aside rather than lose it.
 	DirAccess.rename_absolute(file_path, file_path + ".bak")
@@ -119,6 +138,9 @@ static func _migrated(parsed: Variant) -> Variant:
 	if parsed.get("version") == 2.0:  # v3 added what the player has seen
 		parsed.version = 3.0
 		parsed.flags = {}
+	if parsed.get("version") == 3.0:  # v4 added wins and losses per level
+		parsed.version = 4.0
+		parsed.results = {}
 	return parsed
 
 

@@ -1,0 +1,5 @@
+{
+  "name": "Knight",
+  "stats": {"hp": 34, "strength": 6, "speed": 4},
+  "moves": ["attack", "smite", "cleave"]
+}

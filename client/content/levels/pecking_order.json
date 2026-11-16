@@ -1,0 +1,33 @@
+{
+  "title": "3-2 Pecking Order",
+  "briefing": "No bodies here, and no answer to send: this level's rule rewards whoever you hit, not what you say. Hit the enemy with the least hp and the blow lands 50% harder. The order of state.get(\"enemies\") is by speed, not by hp.",
+  "starter_code": "starters/pecking_order.java",
+  "rng_seed": 104,
+  "max_turns": 50,
+  "shared_moves": ["pass", "block"],
+  "sides": [
+    {
+      "team": "hero",
+      "controller": "student",
+      "units": [{"id": "knight", "unit": "knight"}, {"id": "cleric", "unit": "cleric"}]
+    },
+    {
+      "team": "enemy",
+      "controller": "telegraph",
+      "units": [
+        {"id": "e1", "unit": "goblin", "bonus_max_hp": 6},
+        {"id": "e2", "unit": "wraith", "bonus_max_hp": 6},
+        {"id": "e3", "unit": "goblin", "bonus_max_hp": 6},
+        {"id": "e4", "unit": "slime"}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "lowest",
+      "description": "Hit the enemy with the least hp for 50% more of your strength.",
+      "problem": "lowest_hp_target",
+      "when_right": [{"type": "damage", "percent": 50}]
+    }
+  ]
+}
