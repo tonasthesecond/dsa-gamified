@@ -1,13 +1,14 @@
 class_name WorldMap
 extends Node2D
-## The world map: each campaign level is a MapNode in its chapter's region, joined by paths along
-## `requires`. The hero stands on a node, walks along an open path in the direction pressed, and
-## `interact` asks Game to start the level it stands on. The camera keeps the hero centred.
+## The world map: each campaign level is a MapNode and each npc an NpcNode, in their chapter's region,
+## joined by paths. The hero stands on a stop, walks along an open path in the direction pressed, and
+## `interact` talks to the npc or starts the level it stands on. A chapter's intro plays the first time
+## the hero stands in it, and a level's intro before its first fight. The camera keeps the hero centred.
 
-## The player chose the level they stand on.
+## The player chose the level they stand on (after its intro, the first time).
 signal level_chosen(level_id: String)
-## The hero reached another node.
-signal moved(level_id: String)
+## The hero reached another stop.
+signal moved(stop_id: String)
 
 const WALK_SPEED := 520.0  # pixels per second along a path
 const AIM := 0.5  # a path is taken when the direction pressed is within ~60° of it
@@ -17,28 +18,34 @@ const REGION_CORNER := 18
 const PATH_OPEN := Color(0.85, 0.8, 0.6)
 const PATH_CLOSED := Color(0.35, 0.35, 0.38)
 const PATH_WIDTH := 5.0
-const HERO_LIFT := Vector2(0, -MapNode.RADIUS - 26)  # the hero stands above the node's plate
+const NPC_PATH_WIDTH := 3.0
+const HERO_LIFT := Vector2(0, -MapNode.RADIUS - 26)  # the hero stands above the stop's plate
+const UNLOCK_KEY := KEY_F9
 
 var campaign: Campaign = preload("res://data/campaign.tres")
-## Level id -> its MapNode.
+## Stop id (a level id or an npc id) -> its MapNode or NpcNode.
 var nodes: Dictionary = {}
-## The level whose node the hero stands on.
+## The stop the hero stands on.
 var at: String = ""
+## Debug builds only: every level open, for walking around while testing; not saved.
+var unlock_all: bool = false
 
 var _moving := false
 
 @onready var hero: Node2D = $Hero
 @onready var camera: Camera2D = $Hero/Camera
 @onready var hud: CanvasLayer = $Hud
+@onready var dialogue: DialogueBox = $Hud/DialogueBox
 
 
 func _ready() -> void:
+	unlock_all = OS.is_debug_build() and "--unlock-all" in OS.get_cmdline_user_args()
 	$Hero/Sprite.texture = LookCatalog.unit("Hero")
 	$Hero/Sprite.position = HERO_LIFT
 	for chapter in campaign.chapters:
 		var heading := Label.new()
-		heading.text = "%s\n%s" % [chapter.title, chapter.idea]
 		var region := _region(chapter)
+		heading.text = "%s\n%s" % [chapter.title, chapter.idea]
 		heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # before the width, or the label keeps its one-line width
 		heading.position = region.position + Vector2(16, 12)
 		heading.size = Vector2(region.size.x - 32, 0)
@@ -49,11 +56,17 @@ func _ready() -> void:
 		node.position = stage.position
 		$Nodes.add_child(node)
 		nodes[stage.level] = node
+	for npc in campaign.npcs:
+		var node := NpcNode.create(npc)
+		node.position = npc.position
+		$Nodes.add_child(node)
+		nodes[npc.id] = node
+	dialogue.finished.connect(func() -> void: %Panel.show())
 	refresh()
 
 
 func _process(_delta: float) -> void:
-	if _moving:
+	if _moving or dialogue.active:
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if direction != Vector2.ZERO:
@@ -61,9 +74,16 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact") and not _moving:
+	if dialogue.active or _moving:
+		return
+	if event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		enter()
+	elif OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo \
+			and event.physical_keycode == UNLOCK_KEY:
+		get_viewport().set_input_as_handled()
+		unlock_all = not unlock_all
+		refresh()
 
 
 func _notification(what: int) -> void:
@@ -92,12 +112,12 @@ func step(direction: Vector2, animate: bool = true) -> bool:
 	return true
 
 
-## The open level joined to the hero's by a path that points most nearly along `direction`, or "".
+## The open stop joined to the hero's by a path that points most nearly along `direction`, or "".
 func neighbour_toward(direction: Vector2) -> String:
 	var best := ""
 	var best_aim := AIM
 	for other in campaign.neighbours(at):
-		if not nodes.has(other) or not is_open(other):
+		if not nodes.has(other) or not is_reachable(other):
 			continue
 		var aim := direction.normalized().dot((nodes[other].position - nodes[at].position).normalized())
 		if aim >= best_aim:
@@ -106,43 +126,76 @@ func neighbour_toward(direction: Vector2) -> String:
 	return best
 
 
-## Starts the level the hero stands on, if it is open; returns whether it did.
+## Talks to the npc the hero stands on, or starts its level (after the level's intro, the first time).
+## Returns false on a level that isn't open.
 func enter() -> bool:
+	var npc := campaign.npc(at)
+	if npc:
+		_say(npc.dialogue, "", func() -> void:
+			Progress.mark_seen(_heard_flag(npc.id))
+			refresh())
+		return true
 	if at.is_empty() or not is_open(at):
 		return false
-	level_chosen.emit(at)
+	var level := at
+	_say(campaign.stage(level).intro, "intro:" + level, func() -> void: level_chosen.emit(level))
 	return true
+
+
+## Plays the intro of the chapter the hero stands in, if the player hasn't seen it.
+func greet() -> void:
+	var chapter := campaign.chapter_of(at)
+	if chapter:
+		_say(chapter.intro, "chapter:" + chapter.id, Callable())
 
 
 # --- State ---
 
-## True when the campaign lets the player into this level.
+## True when the campaign lets the player into this level, or every level is open for testing.
 func is_open(level: String) -> bool:
-	return campaign.is_unlocked(level, Progress.is_cleared)
+	return unlock_all or campaign.is_unlocked(level, Progress.is_cleared)
 
 
-## Repaints every node and path from Progress, and puts the hero back where Progress says.
+## True when the hero may walk to this stop: an open level, or an npc near one.
+func is_reachable(stop_id: String) -> bool:
+	var npc := campaign.npc(stop_id)
+	return is_open(npc.near if npc else stop_id)
+
+
+## Repaints every stop and path from Progress, and puts the hero back where Progress says.
 func refresh() -> void:
-	for level: String in nodes:
-		var node: MapNode = nodes[level]
-		if Progress.is_cleared(level):
-			node.set_state(MapNode.State.CLEARED, Progress.best_turns(level))
-		elif is_open(level):
+	for stop: String in nodes:
+		var node: Node2D = nodes[stop]
+		if node is NpcNode:
+			node.set_state(is_reachable(stop), Progress.has_seen(_heard_flag(stop)))
+		elif Progress.is_cleared(stop):
+			node.set_state(MapNode.State.CLEARED, Progress.best_turns(stop))
+		elif is_open(stop):
 			node.set_state(MapNode.State.OPEN, 0)
 		else:
 			node.set_state(MapNode.State.LOCKED, 0)
 	var saved := Progress.location()
-	_place(saved if nodes.has(saved) and is_open(saved) else campaign.stages[0].level)
+	_place(saved if nodes.has(saved) and is_reachable(saved) else campaign.stages[0].level)
 	queue_redraw()
 
 
 ## What the panel at the bottom says about where the hero stands.
 func describe() -> String:
 	var chapter := campaign.chapter_of(at)
-	var node: MapNode = nodes[at]
-	var status := "best %d turns" % node.best_turns if node.state == MapNode.State.CLEARED else "not cleared yet"
-	return "%s: %s\n%s, %s\nArrows or WASD walk along a path. E or Enter starts the fight." % [
-		chapter.title if chapter else "", chapter.idea if chapter else "", node.title, status]
+	var heading := "%s: %s" % [chapter.title, chapter.idea] if chapter else ""
+	var npc := campaign.npc(at)
+	var lines: Array[String] = [heading]
+	if npc:
+		lines.append(npc.name)
+		lines.append("Arrows or WASD walk along a path. E or Enter talks.")
+	else:
+		var node: MapNode = nodes[at]
+		var status := "best %d turns" % node.best_turns if node.state == MapNode.State.CLEARED else "not cleared yet"
+		lines.append("%s, %s" % [node.title, status])
+		lines.append("Arrows or WASD walk along a path. E or Enter starts the fight.")
+	if unlock_all:
+		lines.append("[dev] every level open (F9)")
+	return "\n".join(lines)
 
 
 # --- Drawing ---
@@ -153,6 +206,10 @@ func _draw() -> void:
 		box.bg_color = chapter.color
 		box.set_corner_radius_all(REGION_CORNER)
 		box.draw(get_canvas_item(), _region(chapter))
+	for npc in campaign.npcs:
+		if nodes.has(npc.near):
+			var color := PATH_OPEN if is_reachable(npc.id) else PATH_CLOSED
+			draw_dashed_line(nodes[npc.near].position, npc.position, color, NPC_PATH_WIDTH, 6.0)
 	for stage in campaign.stages:
 		for required in stage.requires:
 			if not nodes.has(required):
@@ -167,28 +224,54 @@ func _draw() -> void:
 
 # --- Pieces ---
 
-func _arrive(level: String) -> void:
-	_place(level)
-	moved.emit(level)
+func _arrive(stop: String) -> void:
+	_place(stop)
+	moved.emit(stop)
+	greet()
 
 
-func _place(level: String) -> void:
-	at = level
-	hero.position = nodes[level].position
+func _place(stop: String) -> void:
+	at = stop
+	hero.position = nodes[stop].position
 	camera.reset_smoothing()
-	Progress.set_location(level)
+	Progress.set_location(stop)
 	%Info.text = describe()
 
 
-## The rectangle a chapter's region covers: its nodes, padded.
+## Plays `lines` unless `flag` is set and already seen, then calls `then` (if valid); the flag is marked
+## once the last line is dismissed, so a dialogue cut short plays again.
+func _say(lines: Dialogue, flag: String, then: Callable) -> void:
+	if lines == null or lines.lines.is_empty() or (not flag.is_empty() and Progress.has_seen(flag)):
+		if then.is_valid():
+			then.call()
+		return
+	%Panel.hide()
+	dialogue.finished.connect(func() -> void:
+		if not flag.is_empty():
+			Progress.mark_seen(flag)
+		if then.is_valid():
+			then.call(), CONNECT_ONE_SHOT)
+	dialogue.play(lines)
+
+
+func _heard_flag(npc_id: String) -> String:
+	return "talked:" + npc_id
+
+
+## The rectangle a chapter's region covers: its levels and the npcs near them, padded.
 func _region(chapter: Chapter) -> Rect2:
-	var box := Rect2()
-	var first := true
+	var points: Array[Vector2] = []
 	for stage in campaign.stages:
-		if stage.chapter != chapter.id:
-			continue
-		box = Rect2(stage.position, Vector2.ZERO) if first else box.expand(stage.position)
-		first = false
+		if stage.chapter == chapter.id:
+			points.append(stage.position)
+	for npc in campaign.npcs:
+		if campaign.chapter_of(npc.id) == chapter:
+			points.append(npc.position)
+	if points.is_empty():
+		return Rect2()
+	var box := Rect2(points[0], Vector2.ZERO)
+	for point in points:
+		box = box.expand(point)
 	return box.grow_individual(REGION_PADDING, REGION_TOP, REGION_PADDING, REGION_PADDING)
 
 

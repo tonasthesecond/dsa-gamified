@@ -1,9 +1,10 @@
 class_name Campaign
 extends Resource
-## The campaign's chapters and levels in order, which levels are open, and how they join up on the map.
+## The campaign's chapters, levels in order and the people on the map; which levels are open, and how they join up.
 
 @export var chapters: Array[Chapter] = []
 @export var stages: Array[CampaignStage] = []
+@export var npcs: Array[MapNpc] = []
 
 
 ## True when every level `level_id` requires is cleared; a level outside the campaign is always open.
@@ -22,9 +23,10 @@ func stage(level_id: String) -> CampaignStage:
 	return null
 
 
-## The chapter a level belongs to, or null.
-func chapter_of(level_id: String) -> Chapter:
-	var found := stage(level_id)
+## The chapter a level, or the level an npc stands near, belongs to; or null.
+func chapter_of(stop_id: String) -> Chapter:
+	var near := npc(stop_id)
+	var found := stage(near.near if near else stop_id)
 	if found == null:
 		return null
 	for chapter in chapters:
@@ -33,12 +35,26 @@ func chapter_of(level_id: String) -> Chapter:
 	return null
 
 
-## The levels joined to this one by a path: the ones it requires and the ones that require it.
-func neighbours(level_id: String) -> Array[String]:
+## The stops joined to this one by a path: for a level, the levels it requires, the levels that require it
+## and the npcs near it; for an npc, the level it stands near.
+func neighbours(stop_id: String) -> Array[String]:
 	var found: Array[String] = []
+	for npc in npcs:
+		if npc.id == stop_id:
+			found.append(npc.near)
+		elif npc.near == stop_id:
+			found.append(npc.id)
 	for other in stages:
-		if other.level == level_id:
+		if other.level == stop_id:
 			found.append_array(other.requires)
-		elif other.requires.has(level_id):
+		elif other.requires.has(stop_id):
 			found.append(other.level)
 	return found
+
+
+## The npc with this id, or null.
+func npc(npc_id: String) -> MapNpc:
+	for found in npcs:
+		if found.id == npc_id:
+			return found
+	return null

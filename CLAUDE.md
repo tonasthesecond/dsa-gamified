@@ -28,18 +28,21 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
   thread, `/decide` per student unit per turn) → envelope → `ReplaySystem` →
   `BattleDisplay`.
 - `client/globals/`: autoloads `Config`, `BattleRunner`, `HoverUI`, `Progress`
-  (save file: clears, drafts, the map node stood on). `data/campaign.tres`: chapters, and
-  each level's chapter, map position and `requires` (its locks and paths).
+  (save file: clears, drafts, the map stop stood on, seen flags). `data/campaign.tres`:
+  chapters (with intros), each level's chapter, map position, `requires` (its locks
+  and paths) and intro, and the npcs on the map.
 - `client/resources/`: Resource classes — `Stats`, `UnitDef`, `Move`,
   `Level`, `LevelSide`, `LevelUnit`, `LevelRule`, `Campaign`,
-  `CampaignStage`, `effects/`, `controllers/`,
+  `CampaignStage`, `Chapter`, `MapNpc`, `Dialogue`, `effects/`, `controllers/`,
   `bodies/`, `problems/`.
 - `client/systems/`: `battle/` (Battle, BattleLog, Combatant...),
   `student_code/` (`StudentCode` on the server or scripted for tests),
   `ReplaySystem`.
 - `client/world/`: `WorldMap` (the node map built from `campaign.tres`: hero walks
-  node to node along open paths, camera centred on it), `MapNode` (one level).
-- `client/ui/`: `TitleScreen`, `BattleScreen` (wires a battle together), `CodePanel` (editor,
+  stop to stop along open paths, camera centred on it), `MapNode` (a level),
+  `NpcNode` (someone to talk to). Debug builds: F9 (or `-- --unlock-all`) opens
+  every level for walking around.
+- `client/ui/`: `TitleScreen`, `DialogueBox`, `BattleScreen` (wires a battle together), `CodePanel` (editor,
   buttons), `BattleDisplay` (the stage: one `UnitCard` per unit), `UnitCard`
   (sprite, `HealthBar`, intent, body, a `UnitPopup` on hover), `UnitSprite`
   (its hit and answer effects),

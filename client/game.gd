@@ -24,10 +24,11 @@ func show_title() -> void:
 	title.refresh()
 
 
-## Shows the world map, freshly painted from Progress.
+## Shows the world map, freshly painted from Progress, and the chapter's intro if it is new.
 func show_world() -> void:
 	world.refresh()
 	_show(world)
+	world.greet()
 
 
 ## Opens a level's battle over the paused world.

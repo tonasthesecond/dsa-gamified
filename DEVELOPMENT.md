@@ -452,9 +452,9 @@ world stops moving while it isn't the one showing. The window stretches a
 Game                 (game.gd)  ← title → world → battle and back
 ├── WorldMap         (world/world_map.tscn) ← built from data/campaign.tres
 │   ├── Regions      one coloured region and heading per Chapter (drawn by WorldMap)
-│   ├── Nodes        one MapNode per CampaignStage, at its `position`; paths follow `requires`
+│   ├── Nodes        a MapNode per CampaignStage and an NpcNode per MapNpc; paths follow `requires`
 │   ├── Hero         its sprite, and the Camera that keeps it centred
-│   └── Hud          the panel about the node the hero stands on
+│   └── Hud          the panel about the stop the hero stands on, and the DialogueBox
 └── Screens          CanvasLayer
     ├── BattleScreen       (ui/battle_screen.tscn)  ← wires everything together
     │   ├── ReplaySystem   (systems/replay_system.gd)
@@ -471,6 +471,23 @@ requirement is also a path. The hero stands on a node and walks to the open
 neighbour that lies closest to the direction pressed (within about 60°), so lay
 nodes out so each path points a clear way. `interact` starts the level it
 stands on, and `Progress` remembers the node.
+
+**Words on the map** are `Dialogue` resources: `lines`, each `"Speaker: text"`
+(no speaker is narration), played by the `DialogueBox` (interact finishes the
+line being typed, then goes on). Three places use them, all in
+`data/campaign.tres`:
+
+- a `Chapter`'s `intro`, the first time the hero stands in the chapter;
+- a `CampaignStage`'s `intro`, before the level's first fight;
+- a `MapNpc` (`id`, `name`, `look` = a sprite in `art/units/`, `color`,
+  `near` = the level it is joined to, `position`, `dialogue`): a stop off that
+  level, open whenever it is, that says its dialogue every time; it shows a "!"
+  until heard once.
+
+Intros play once per save (`Progress.has_seen("chapter:<id>")`,
+`"intro:<level>"`, and `"talked:<npc>"` for the "!"); a dialogue cut short plays
+again. In a debug build, F9 on the map (or `-- --unlock-all` on the command
+line) opens every level, unsaved, for walking around.
 `BattleScreen.open(level)` shows an empty screen for it; once a battle
 loads it plays itself one event every `step_seconds`, and CodePanel's Leave emits
 `closed` to go back.

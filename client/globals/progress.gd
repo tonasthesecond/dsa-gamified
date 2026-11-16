@@ -1,8 +1,8 @@
 extends Node
-## The save file: cleared levels, code drafts and where the player stands on the map, in user://
+## The save file: cleared levels, code drafts, where the player stands on the map and what they have seen, in user://
 ## (IndexedDB on web). An older version is migrated forward; an unreadable file is kept as .bak.
 
-const VERSION := 2
+const VERSION := 3
 const DEFAULT_PATH := "user://progress.json"
 
 var path: String = DEFAULT_PATH
@@ -63,6 +63,19 @@ func set_location(level_id: String) -> void:
 	_save()
 
 
+## True once something marked with this flag has happened, such as a dialogue played to its end.
+func has_seen(flag: String) -> bool:
+	return _data.flags.has(flag)
+
+
+## Remembers that something happened, so it isn't repeated.
+func mark_seen(flag: String) -> void:
+	if has_seen(flag):
+		return
+	_data.flags[flag] = true
+	_save()
+
+
 ## The player's last code for this level, or `fallback` if there is none.
 func draft(level_id: String, fallback: String) -> String:
 	return _data.drafts.get(level_id, fallback)
@@ -79,7 +92,7 @@ func save_draft(level_id: String, source: String) -> void:
 # --- File ---
 
 func _fresh() -> Dictionary:
-	return {"version": VERSION, "cleared": {}, "drafts": {}, "at": ""}
+	return {"version": VERSION, "cleared": {}, "drafts": {}, "at": "", "flags": {}}
 
 
 func _read(file_path: String) -> Dictionary:
@@ -87,7 +100,8 @@ func _read(file_path: String) -> Dictionary:
 		return _fresh()
 	var parsed: Variant = _migrated(JSON.parse_string(FileAccess.get_file_as_string(file_path)))
 	if parsed is Dictionary and parsed.get("version") == float(VERSION) \
-			and parsed.get("cleared") is Dictionary and parsed.get("drafts") is Dictionary and parsed.get("at") is String:
+			and parsed.get("cleared") is Dictionary and parsed.get("drafts") is Dictionary and parsed.get("at") is String \
+			and parsed.get("flags") is Dictionary:
 		return parsed
 	# Unreadable or from another version: keep it aside rather than lose it.
 	DirAccess.rename_absolute(file_path, file_path + ".bak")
@@ -102,6 +116,9 @@ static func _migrated(parsed: Variant) -> Variant:
 	if parsed.get("version") == 1.0:  # v2 added where the player stands
 		parsed.version = 2.0
 		parsed.at = ""
+	if parsed.get("version") == 2.0:  # v3 added what the player has seen
+		parsed.version = 3.0
+		parsed.flags = {}
 	return parsed
 
 
