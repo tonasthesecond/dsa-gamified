@@ -1,3 +1,4 @@
+import dsagame.api.Command;
 import dsagame.api.Strategy;
 import java.util.ArrayList;
 import java.util.List;
@@ -5,19 +6,24 @@ import java.util.Map;
 
 /**
  * 3-3 Gatehouse. Every attack needs the median of every value in every enemy
- * body, or it bounces: "attack e1 | median 21.5". Bodies change after a crit,
+ * body, or it bounces: .rule("median", 21.5). Bodies change after a crit,
  * so compute it every turn. Write median(); add crits from earlier levels if
- * you like: "attack e1 | crit 4 | median 21.5".
+ * you like: .crit(4).rule("median", 21.5).
  */
 public class Submission implements Strategy {
+    /** Who fights: up to 3 ids from scouting.get("roster"). null: the level's own party. */
+    public List<String> party(Map<String, Object> scouting) {
+        return null;
+    }
+
     @SuppressWarnings("unchecked")
-    public String decide(Map<String, Object> state) {
+    public Map<String, Object> decide(Map<String, Object> state) {
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
         List<Integer> all = new ArrayList<>();
         for (Map<String, Object> enemy : enemies) {
             all.addAll(values((Map<String, Object>) enemy.get("body")));
         }
-        return "attack " + enemies.get(0).get("id") + " | median " + median(all);
+        return Command.use("attack").at((String) enemies.get(0).get("id")).rule("median", median(all));
     }
 
     /** The middle value once sorted; with an even count, the mean of the two middles. */

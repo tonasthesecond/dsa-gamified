@@ -1,3 +1,4 @@
+import dsagame.api.Command;
 import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
@@ -5,16 +6,21 @@ import java.util.Map;
 /**
  * 2-2 Ouroboros Pit. Each ouroboros's "body" is a linked list whose tail
  * usually links back to an earlier node. Send the id of the node where it
- * loops back as the crit, or null if the list ends: "attack e1 | crit n4".
+ * loops back as the crit, or null if the list ends: Command.use("attack").at("e1").crit("n4").
  * The wiring is done; write cycleStart().
  */
 public class Submission implements Strategy {
+    /** Who fights: up to 3 ids from scouting.get("roster"). null: the level's own party. */
+    public List<String> party(Map<String, Object> scouting) {
+        return null;
+    }
+
     @SuppressWarnings("unchecked")
-    public String decide(Map<String, Object> state) {
+    public Map<String, Object> decide(Map<String, Object> state) {
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
         Map<String, Object> target = enemies.get(0);
         Map<String, Object> body = (Map<String, Object>) target.get("body");
-        return "attack " + target.get("id") + " | crit " + cycleStart(body);
+        return Command.use("attack").at((String) target.get("id")).crit(cycleStart(body));
     }
 
     /**

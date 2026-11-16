@@ -1,9 +1,10 @@
 {
   "title": "2-1 Worm Burrow",
-  "briefing": "Worms are tough, and plain attacks only chip at them. Each worm's \"body\" is a linked list: {\"head\": \"n2\", \"nodes\": {\"n2\": {\"value\": 4, \"next\": \"n5\"}, ...}}. The table is not in list order, so follow next from head. Send the middle value after the command, \"attack e1 | crit 4\", for 50% more damage. A crit grows the worm a new body.",
+  "briefing": "Worms are tough, and plain attacks only chip at them. Each worm's \"body\" is a linked list: {\"head\": \"n2\", \"nodes\": {\"n2\": {\"value\": 4, \"next\": \"n5\"}, ...}}. The table is not in list order, so follow next from head. Send the middle value as the crit, `Command.use(\"attack\").at(\"e1\").crit(4)`, for 50% more damage. A crit grows the worm a new body.",
   "starter_code": "starters/burrow.java",
   "rng_seed": 102,
   "max_turns": 50,
+  "pick_party": true,
   "shared_moves": ["pass", "block"],
   "sides": [
     {

@@ -48,7 +48,7 @@ Balance by stats, never by raw numbers in moves.
 
 `client/content/levels/<id>.json` (keys are the `Level` properties; see DEVELOPMENT.md 3.4):
 - `title` "N. Name" and a `briefing`: the goal, what is new, an example
-  command with its answer (`"attack e1 | crit 4"`).
+  command with its answer (`` `Command.use("attack").at("e1").crit(4)` ``, in backticks so the briefing shows it as code).
 - `starter_code` = `starters/<id>.java` (in `client/content/starters/`): the Goblin Camp code plus
   this level's wiring, with the idea left as **one TODO function** whose
   placeholder returns a wrong-but-legal answer. It must compile and play as
@@ -62,6 +62,8 @@ Balance by stats, never by raw numbers in moves.
   (`TelegraphController` or a custom one).
 - `rules`: `LevelRule`s; a gate uses `BounceEffect` in `when_wrong`, a bonus
   a `DamageEffect` in `when_right`.
+- `"pick_party": true` for a campaign level (the student's `party()` may swap in
+  recruits); `"budget"` from chapter 3 on. Test the level with the default party.
 
 Then a stage in `client/content/campaign.json`: `level`, `chapter`
 (a `Chapter` there; add one for a new chapter), `position` on the map, and the

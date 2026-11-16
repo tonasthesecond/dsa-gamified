@@ -1,0 +1,21 @@
+{
+  "name": "Pull",
+  "description": "Command.use(\"pull\").args(k): pull the knot k places from your rope's head (0 is the head). Hits whoever it's tied to for 300% of your strength and cuts the knot out. A crit adds 50%.",
+  "max_targets": 0,
+  "args": [
+    "index"
+  ],
+  "skill": "pull",
+  "effects": [
+    {
+      "type": "damage",
+      "percent": 300
+    }
+  ],
+  "crit_effects": [
+    {
+      "type": "damage",
+      "percent": 50
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end: starts the service and drives /build, /start, /decide and /close
+# End-to-end: starts the service and drives /build, /start, /party, /decide and /close
 # with every examples/ case, through the real javac -> TeaVM -> node pipeline.
 set -uo pipefail
 
@@ -26,7 +26,7 @@ import json, sys
 cur = json.load(open(sys.argv[1]))
 for part in sys.argv[2].split('.'):
     cur = cur[int(part)] if part.isdigit() else cur[part]
-print('' if cur is None else cur)
+print('' if cur is None else json.dumps(cur, separators=(',', ':')) if isinstance(cur, (dict, list)) else cur)
 PY
 }
 
@@ -72,6 +72,10 @@ decide() { # decide <instance> <out> [state file]
     curl -s --data-binary @"${3:-$STATE}" "$ROOT/decide?instance=$1" -o "$TMP/$2"
 }
 
+party() { # party <instance> <out> [scouting file]
+    curl -s --data-binary @"${3:-tests/scouting.json}" "$ROOT/party?instance=$1" -o "$TMP/$2"
+}
+
 close_build() { # close_build <build> <out>
     curl -s -X POST "$ROOT/close?build=$1" -o "$TMP/$2"
 }
@@ -83,12 +87,16 @@ expect "first enemy: start status" "$(get "$TMP/first_enemy.start.json" status)"
 expect "first enemy: start has no error" "$(get "$TMP/first_enemy.start.json" error)" ""
 decide "$i" first_enemy.decide.json
 expect "first enemy: decide status" "$(get "$TMP/first_enemy.decide.json" status)" "ok"
-expect "first enemy: the command comes back as it is" "$(get "$TMP/first_enemy.decide.json" action)" "attack e3"
+expect "first enemy: the command comes back as a Map" "$(get "$TMP/first_enemy.decide.json" action)" '{"move":"attack","targets":["e3"]}'
+party "$i" first_enemy.party.json
+expect "no party(): status" "$(get "$TMP/first_enemy.party.json" status)" "ok"
+expect "no party(): null, the level's own party" "$(get "$TMP/first_enemy.party.json" party)" ""
+expect "no party(): no error" "$(get "$TMP/first_enemy.party.json" error)" ""
 decide "$i" first_enemy.bad_state.json <(echo 'not json')
 expect "a state that is not JSON: status" "$(get "$TMP/first_enemy.bad_state.json" status)" "bad_request"
 expect_contains "a state that is not JSON: message" "$(get "$TMP/first_enemy.bad_state.json" message)" "not JSON"
 decide "$i" first_enemy.after_bad.json
-expect "a bad state does not end the battle" "$(get "$TMP/first_enemy.after_bad.json" action)" "attack e3"
+expect "a bad state does not end the battle" "$(get "$TMP/first_enemy.after_bad.json" action)" '{"move":"attack","targets":["e3"]}'
 close_build "$b" first_enemy.close.json
 expect "close: status" "$(get "$TMP/first_enemy.close.json" status)" "ok"
 close_build "$b" first_enemy.close_again.json
@@ -100,11 +108,11 @@ b=$(build persists)
 i=$(start "$b" persists.start.json)
 decide "$i" persists.1.json
 decide "$i" persists.2.json
-expect "fields persist within a battle: first call" "$(get "$TMP/persists.1.json" action)" "pass 1"
-expect "fields persist within a battle: second call" "$(get "$TMP/persists.2.json" action)" "pass 2"
+expect "fields persist within a battle: first call" "$(get "$TMP/persists.1.json" action.args.0)" "1"
+expect "fields persist within a battle: second call" "$(get "$TMP/persists.2.json" action.args.0)" "2"
 i2=$(start "$b" persists.restart.json)
 decide "$i2" persists.3.json
-expect "a new /start is a fresh Submission" "$(get "$TMP/persists.3.json" action)" "pass 1"
+expect "a new /start is a fresh Submission" "$(get "$TMP/persists.3.json" action.args.0)" "1"
 decide "$i" persists.old.json
 expect "the replaced battle is gone" "$(get "$TMP/persists.old.json" status)" "unknown_instance"
 close_build "$b" persists.close.json
@@ -114,6 +122,33 @@ expect "missing semicolon: status" "$(get "$TMP/missing_semicolon.build.json" st
 expect_matches "missing semicolon: message points at a line" \
     "$(get "$TMP/missing_semicolon.build.json" message)" "Submission\.java:[0-9]+"
 expect "missing semicolon: no build" "$(get "$TMP/missing_semicolon.build.json" build)" ""
+
+build old_string > /dev/null
+expect "decide returning a String: status" "$(get "$TMP/old_string.build.json" status)" "compile_error"
+expect_contains "decide returning a String: javac says why" "$(get "$TMP/old_string.build.json" message)" "String"
+
+b=$(build command)
+i=$(start "$b" command.start.json)
+party "$i" command.party.json
+expect "party(): status" "$(get "$TMP/command.party.json" status)" "ok"
+expect "party(): the ids it picked" "$(get "$TMP/command.party.json" party)" '["knight","mira"]'
+decide "$i" command.decide.json
+expect "Command: every part, in order" "$(get "$TMP/command.decide.json" action)" \
+    '{"move":"volley","targets":["e3","e1"],"crit":4,"rules":{"median":21.5,"lowest":null},"args":[0,3,"LRL"]}'
+curl -s --data-binary 'not json' "$ROOT/party?instance=$i" -o "$TMP/command.bad_party.json"
+expect "party with bad scouting: status" "$(get "$TMP/command.bad_party.json" status)" "bad_request"
+close_build "$b" command.close.json
+
+b=$(build bad_return)
+i=$(start "$b" bad_return.start.json)
+decide "$i" bad_return.decide.json
+expect "a command holding an Object: error kind" "$(get "$TMP/bad_return.decide.json" error.kind)" "bad_return"
+expect_contains "a command holding an Object: names it" "$(get "$TMP/bad_return.decide.json" error.message)" "java.lang.Object"
+expect "a command holding an Object: no action" "$(get "$TMP/bad_return.decide.json" action)" ""
+party "$i" bad_return.party.json
+expect "a party that contains itself: error kind" "$(get "$TMP/bad_return.party.json" error.kind)" "bad_return"
+expect_contains "a party that contains itself: says so" "$(get "$TMP/bad_return.party.json" error.message)" "contain itself"
+close_build "$b" bad_return.close.json
 
 build package_line > /dev/null
 expect "package line: status" "$(get "$TMP/package_line.build.json" status)" "compile_error"
@@ -180,11 +215,11 @@ close_build "$b" missing_key.close.json
 b=$(build fake_marker)
 i=$(start "$b" fake_marker.start.json)
 decide "$i" fake_marker.decide.json
-expect "fake reply line: the real action wins" "$(get "$TMP/fake_marker.decide.json" action)" "pass"
+expect "fake reply line: the real action wins" "$(get "$TMP/fake_marker.decide.json" action)" '{"move":"pass"}'
 expect_contains "fake reply line: console has the printed text" \
     "$(get "$TMP/fake_marker.decide.json" console)" "thinking about my move"
 expect_contains "fake reply line: console has the fake line" \
-    "$(get "$TMP/fake_marker.decide.json" console)" '"action":"win"'
+    "$(get "$TMP/fake_marker.decide.json" console)" '"action":{"move":"win"}'
 expect_contains "fake reply line: console has an unfinished line" \
     "$(get "$TMP/fake_marker.decide.json" console)" "no newline at the end"
 close_build "$b" fake_marker.close.json

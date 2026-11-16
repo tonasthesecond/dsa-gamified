@@ -11,6 +11,8 @@ extends Dialogue
 @export var conditions: Array[Dictionary] = []
 ## The scene to run straight into after this one ("" for none), if its conditions hold then.
 @export var next: String = ""
+## The level to start once it has played ("" for none), such as a recruit's trial; on the map only.
+@export var fight: String = ""
 ## Where it was written, for error messages: "story/lists.dlg:12".
 @export var source: String = ""
 

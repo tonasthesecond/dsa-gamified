@@ -1,18 +1,24 @@
+import dsagame.api.Command;
 import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
 
 /**
  * 2-1 Worm Burrow. Each worm's "body" is a linked list. Send its middle value
- * as the crit: "attack e1 | crit 4". The wiring is done; write middle().
+ * as the crit: Command.use("attack").at("e1").crit(4). The wiring is done; write middle().
  */
 public class Submission implements Strategy {
+    /** Who fights: up to 3 ids from scouting.get("roster"). null: the level's own party. */
+    public List<String> party(Map<String, Object> scouting) {
+        return null;
+    }
+
     @SuppressWarnings("unchecked")
-    public String decide(Map<String, Object> state) {
+    public Map<String, Object> decide(Map<String, Object> state) {
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
         Map<String, Object> target = enemies.get(0);
         Map<String, Object> body = (Map<String, Object>) target.get("body");
-        return "attack " + target.get("id") + " | crit " + middle(body);
+        return Command.use("attack").at((String) target.get("id")).crit(middle(body));
     }
 
     /**

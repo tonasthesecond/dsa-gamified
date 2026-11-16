@@ -13,6 +13,8 @@ const FLOAT_FONT_SIZE := 20
 const DAMAGE_COLOR := Color(1.0, 0.95, 0.85)
 const HEAL_COLOR := Color(0.45, 1.0, 0.55)
 const GUARD_COLOR := Color(0.7, 0.85, 1.0)
+## A skill's colour everywhere (BattleScreen.SKILL_TAG): a fizzle floats in it.
+const FIZZLE_COLOR := Color(0.55, 0.75, 1.0)
 const BLOCKED_COLOR := Color(0.7, 0.7, 0.7)
 const CRIT_COLOR := Color(1.0, 0.85, 0.2)
 const RIGHT_COLOR := Color(0.45, 1.0, 0.55)
@@ -77,6 +79,11 @@ func guard(amount: int) -> void:
 ## A move a level rule bounced off this unit.
 func blocked() -> void:
 	_float("blocked", BLOCKED_COLOR)
+
+
+## A move of this unit's that did nothing (or landed short, when `partial`).
+func fizzled(partial: bool) -> void:
+	_float("stopped" if partial else "fizzle", FIZZLE_COLOR)
 
 
 ## An answer about a move on this unit: a right crit pulses gold and floats "CRIT!",

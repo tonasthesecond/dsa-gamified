@@ -25,6 +25,13 @@ func start() -> Dictionary:
 	return {"error": reply.error}
 
 
+func party(scouting: Dictionary) -> Dictionary:
+	var reply := _call("/party?instance=%s" % _instance.uri_encode(), JSON.stringify(scouting, "", false))
+	if reply.has("abort"):
+		return reply
+	return {"party": reply.get("party"), "error": reply.error}
+
+
 func decide(state: Dictionary) -> Dictionary:
 	var reply := _call("/decide?instance=%s" % _instance.uri_encode(), JSON.stringify(state, "", false))
 	if reply.has("abort"):

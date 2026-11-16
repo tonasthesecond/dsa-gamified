@@ -21,7 +21,7 @@ Ada: Arrows or WASD walk the paths. You're standing on the training yard; press 
 Ada: Right. This is where orders get written.
 -> editor
 Ada: This is your code. Every turn, the game calls decide() for each of your units, and does whatever it returns.
-Ada: Right now it returns "pass". Pass means: do nothing at all.
+Ada: Right now it returns Command.use("pass"). Pass means: do nothing at all.
 Knight: I am very good at doing nothing, commander.
 -> briefing
 Ada: What each fight wants is written here. Read it before you write anything; reading is cheaper than losing.
@@ -46,14 +46,14 @@ Ada: Five turns on the clock. Let's see how your orders do.
 Knight: Commander! Five turns, five passes. Exactly as ordered!
 Cleric: The dummy is unharmed. I think it's laughing at us.
 -> editor
-Ada: Code does what you wrote, not what you meant. Change "pass" to "attack e1" and submit again.
+Ada: Code does what you wrote, not what you meant. Make it Command.use("attack").at("e1") and submit again.
 
 === yard.lost.again
 @ lost yard
 ? outcome out_of_turns
 Knight: Passed again, commander. {losses} fights, not one swing.
 -> editor
-Ada: Make decide() return "attack e1", space and all. That's the whole job.
+Ada: Make decide() return Command.use("attack").at("e1"). The move, then who it's aimed at. That's the whole job.
 
 === yard.won.first
 @ won yard
@@ -97,7 +97,7 @@ Knight: Victory, commander! Three for three.
 Ada: {turns} turns. That goes in the ledger.
 Ada: Now. In that starter, the cleric spent the whole fight hitting goblins with a stick.
 Cleric: A mace. And I'm terrible with it.
-Ada: She can "heal knight" instead. Try it. You'll need the habit at the ford.
+Ada: She can Command.use("heal").at("knight") instead. Try it. You'll need the habit at the ford.
 
 === camp.won
 @ won camp

@@ -1,0 +1,12 @@
+{
+  "name": "Wren",
+  "stats": {
+    "hp": 26,
+    "strength": 6,
+    "speed": 7
+  },
+  "moves": [
+    "attack",
+    "volley"
+  ]
+}

@@ -16,6 +16,20 @@ func _ready() -> void:
 
 	battle_screen.open("gatehouse")
 	print("briefing:\n", battle_screen.get_node("%Briefing").text)
+
+	# A draft from before commands were Maps: kept, with an offer to take the new starter.
+	var old := "public class Submission implements Strategy {\n    public String decide(Map<String, Object> s) { return \"pass\"; }\n}\n"
+	Progress.save_draft("camp", old)
+	battle_screen.open("camp")
+	var kept := code_panel.source() == old and code_panel._notice.visible
+	code_panel._notice.get_child(0).get_child(1).pressed.emit()
+	var reset := code_panel.source() == battle_screen.starter_for(Content.level("camp")) and not code_panel._notice.visible
+	Progress.save_draft("camp", code_panel.source())  # as leaving would
+	print("old draft: kept with a notice %s, reset to the starter %s" % [kept, reset])
+	if not (kept and reset):
+		push_error("the old-draft notice did not work")
+		get_tree().quit(1)
+		return
 	battle_screen.open(Config.settings.default_level)
 
 	var turns: Array[int] = []

@@ -1,0 +1,153 @@
+# Recruits: Mira (by the ford) and Wren (by the pecking order) wait on the map; Pip's offer is in lists.dlg.
+# Talking offers a trial ("=> trial_<id>"); winning it puts them on the roster, for party() to pick.
+
+# --- Mira ---
+
+=== mira.hello
+@ talk mira
+? once
+? not recruited mira
+Mira: Mira. Hedge-mage, freelance, very reasonably priced.
+Mira: I've watched your knight. He does exactly what he's told. I like that in a party: it means the orders are the interesting part.
+Knight: Thank you!
+Mira: Here's my trick. I count before I cast. A fireball costs three mana, and I have never once run dry, because I check.
+Mira: Want me on your side? Show me you can count too.
+>> mira.offer
+
+=== mira.offer
+@ talk mira
+? not recruited mira
+Mira: Just me and a golem. It won't hit back. It'll just stand there being sixty-four hit points for ten turns.
+Mira: Check, then cast.
+=> trial_mira
+
+=== mira.joined
+@ talk mira
+? recruited mira
+Mira: Check, then cast. And pick me in party(). In that order.
+
+=== trial_mira.open
+@ open trial_mira
+? once
+-> mira
+Mira: My kit. Every unit with a skill has one: self.get("kit"). Mine says mana, two of six.
+Mira: Fireball costs three. I get one back at the start of every turn, and Meditate gets me two.
+-> editor
+Mira: Your code can read the mana before it picks. If there isn't enough for a fireball, meditate. That's the whole trick.
+
+=== trial_mira.fizzle
+@ replay fizzle
+? level trial_mira
+? once
+-> mira
+Mira: Fizzle. Not enough mana, so the turn's gone. Nothing broke. I just stood there waving my hands.
+Mira: That's what a skill does when you get it wrong: nothing, and it costs you the turn.
+
+=== trial_mira.lost
+@ lost trial_mira
+? once
+-> editor
+Mira: Count first. If mana is at least three, fireball. Otherwise, meditate. I'll wait; I'm good at waiting.
+
+=== trial_mira.won
+@ won trial_mira
+? once
+Mira: Sixty-four and down. You count. I'm in.
+-> editor
+Mira: Now, getting me into a fight. Your Submission can have a second method, party(). The game asks it once, before the first turn.
+Mira: It gets your roster, the enemies and the rules, and returns who goes: up to three ids, like List.of("knight", "mira").
+Mira: Return null and you get whoever the level brought. Your starters have a party() from here on; it returns null until you change it.
+
+=== trial_mira.won.again
+@ won trial_mira
+Mira: {turns} turns. Best {best}. Still counting.
+
+# --- Wren ---
+
+=== wren.hello
+@ talk wren
+? once
+? not recruited wren
+Wren: Wren. Bea's lookout.
+Wren: Three things I can't stand. Waste. Noise. Arrows out of order.
+Wren: I loose four at once, lowest first. Show me you can rank a field, and I'll shoot for you.
+>> wren.offer
+
+=== wren.offer
+@ talk wren
+? not recruited wren
+Wren: Four slimes, five turns, just me. Lowest hp first, every volley.
+=> trial_wren
+
+=== wren.joined
+@ talk wren
+? recruited wren
+Wren: Lowest first. I cost three, out here. Worth it.
+
+=== trial_wren.open
+@ open trial_wren
+? once
+-> briefing
+Wren: Volley. Up to four arrows, at the ids you name, in that order.
+Wren: Each one has to have at least the hp of the one before. The first that doesn't stops the volley. No exceptions.
+-> editor
+Wren: So sort them by hp, lowest first, then name them. Again every turn: hp changes.
+
+=== trial_wren.partial
+@ replay fizzle
+? level trial_wren
+? once
+-> wren
+Wren: Stopped. That one had less hp than the one before it. Out of order, out of arrows.
+
+=== trial_wren.lost
+@ lost trial_wren
+? once
+-> editor
+Wren: Sort by hp, lowest first. Then take the first four. Then shoot.
+
+=== trial_wren.won
+@ won trial_wren
+? once
+Wren: Lowest first. Every time. Good.
+Wren: I'll come. One thing: out here, Bea counts wages. Each of us has one, and a level has a budget.
+-> editor
+Wren: Your party() gets both in its scouting: "wage" on each of us, "budget" on the level. Pick a party that fits.
+
+=== trial_wren.won.again
+@ won trial_wren
+Wren: {turns}. Best {best}.
+
+# --- Pip's trial (his offer is in lists.dlg) ---
+
+=== trial_pip.open
+@ open trial_pip
+? once
+-> pip
+Pip: My new rope! Already tied to all of them, look. It's in my kit: self.get("kit").get("rope").
+Pip: It's a linked list. Head, then next, next, next, until null. The table's in id order, not rope order. Like a worm!
+-> editor
+Pip: Pull k and I yank the knot k places from the head. Zero is the head! And the ogre hits hard, so find its knot first.
+
+=== trial_pip.fizzle
+@ replay fizzle
+? level trial_pip
+? once
+-> pip
+Pip: Nothing there! Either the rope's shorter than that, or whoever's on that knot is already down. Count from the head, zero first.
+
+=== trial_pip.lost
+@ lost trial_pip
+? once
+-> editor
+Pip: Walk it like a worm. Start at head, follow next, count as you go, and stop when the knot's target is the ogre. That count is k.
+
+=== trial_pip.won
+@ won trial_pip
+? once
+Pip: You pulled it! First try! Well. A try!
+Pip: I'm coming with you. Put "pip" in your party() and I'll bring the rope.
+
+=== trial_pip.won.again
+@ won trial_pip
+Pip: {turns} turns! Best {best}! On the wall it goes.

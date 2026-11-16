@@ -35,17 +35,18 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
   `.problem`, `.character`, `.campaign`, `.scenes()`, `.errors`).
 - `client/content/`: everything the game is made of, as plain files (DEVELOPMENT 3.4):
   `campaign.json` (chapters, stages with position and `requires`, npcs),
-  `characters.json`, `problems.json`, `levels/` `units/` `moves/` `*.json`,
+  `characters.json`, `recruits.json` (who can fight: unit, starts or trial, wage),
+  `problems.json`, `levels/` `units/` `moves/` `*.json`,
   `starters/*.java`, `story/*.dlg` (every line anyone says: triggers, conditions,
-  `-> focus`, `>> next`), `art/units/*.txt` 16×16 and `art/icons/*.txt` 8×8 sprites
+  `-> focus`, `>> next`, `=> level` to start a fight from the map), `art/units/*.txt` 16×16 and `art/icons/*.txt` 8×8 sprites
   (`#` ink). Later roots override file by file: `user://content`, `-- --content <dir>`;
   Ctrl+R reloads in debug builds. JSON keys are the Resource's exported properties;
   mechanics are named by `ResourceBuilder.TYPES`.
 - `client/resources/`: Resource classes — `Stats`, `UnitDef`, `Move`,
   `Level`, `LevelSide`, `LevelUnit`, `LevelRule`, `Campaign`,
-  `CampaignStage`, `Chapter`, `MapNpc`, `Character`, `Dialogue`, `StoryScene`,
+  `CampaignStage`, `Chapter`, `MapNpc`, `Character`, `Recruit`, `Dialogue`, `StoryScene`,
   `effects/`, `controllers/`,
-  `bodies/`, `problems/`.
+  `bodies/`, `problems/`, `kits/` (a unit's own resources), `skills/` (a move's own question).
 - `client/systems/`: `battle/` (Battle, BattleLog, Combatant...), `content/`
   (`ResourceBuilder`, `StoryParser`), `story/` (`Story`: which scene plays),
   `student_code/` (`StudentCode` on the server or scripted for tests),
@@ -86,13 +87,19 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
   user `Stats` stat by `percent` and change the battle only through `Battle`'s
   primitives (`deal_damage`, `heal`, `block`, `guard`), which log the events.
 - **Controllers** decide for a side: `TelegraphController` (AI),
-  `StudentController` (parses the command string). No `if enemy` anywhere.
-- **Commands**: students return `"move id id"`; `Battle.use_error` is the one
+  `StudentController` (reads the command Map). No `if enemy` anywhere.
+- **Commands**: students return a Map built with `Command`
+  (`Command.use("attack").at("e1").crit(4).rule("median", 5.5)`); tests may write
+  `"attack e1 | crit 4"`, which `ScriptedStudentCode` turns into one. `Battle.use_error` is the one
   legality check, `Battle.turn_order` (speed) the one turn order.
 - Student mistakes are a lost battle with `error` set, never a server error.
-- **Questions**: a unit's `body` (a data structure) and `crit` (a `Problem`),
-  and a level's `rules`, are answered after `|` in the command. Godot judges
-  them in `Battle.use`; a wrong answer only misses its reward, never an error.
+- **Questions**, by owner (`docs/recruits.md`): a monster kind's `crit` (about its
+  `body`), a level's `rules` (the whole field), a recruit's move `skill` (its own
+  `kit`, via `.args(...)`). Godot judges them in `Battle.use`; a wrong crit or rule
+  only misses its reward, a wrong skill fizzles (the turn is spent); never an error.
+- **Party**: levels with `pick_party` ask the student's `party(scouting)` once; the
+  roster (`Progress.roster()`) comes in the battle context; a trial (`"recruits"`)
+  adds a recruit when won. DEVELOPMENT 2.12.
 
 ## Common Tasks
 - New move: `content/moves/<id>.json` with effects, add to a unit's `moves`, icon in `content/art/icons/`.
@@ -136,4 +143,6 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
 - Student code is untrusted: never relax a server limit, never log source.
   javac must not see the server's classpath (`teavm-jso` = raw JS in node).
 - Each `/decide` is a network round trip in production: keep a winning run
-  under ~30 calls and `max_turns` × student units ≤ 100.
+  under ~30 calls and `max_turns` ≤ 50 (a party is at most 3, so ≤ 151 calls).
+- Kits change only through `Battle.spend`/`set_kit`, and generate only from
+  `battle.rng`, after the party is picked.

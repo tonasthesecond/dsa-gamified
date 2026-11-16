@@ -1,0 +1,46 @@
+{
+  "title": "Trial: Pip",
+  "briefing": "Pip fights alone. His rope starts tied to every enemy, as a linked list in his kit: `self.get(\"kit\").get(\"rope\")`, with a \"head\" and \"nodes\" like a worm's body, each knot with a \"target\" and a \"next\". `Command.use(\"pull\").args(k)` pulls the knot k places from the head (0 is the head): 300% of his strength to whoever it's tied to, and the knot is cut out. The ogre hits for 9. Pull it first, wherever it is on the rope.",
+  "starter_code": "starters/trial_pip.java",
+  "rng_seed": 202,
+  "max_turns": 8,
+  "recruits": "pip",
+  "shared_moves": [
+    "pass",
+    "block"
+  ],
+  "sides": [
+    {
+      "team": "hero",
+      "controller": "student",
+      "units": [
+        {
+          "id": "pip",
+          "unit": "pathfinder"
+        }
+      ]
+    },
+    {
+      "team": "enemy",
+      "controller": "telegraph",
+      "units": [
+        {
+          "id": "e1",
+          "unit": "slime"
+        },
+        {
+          "id": "e2",
+          "unit": "slime"
+        },
+        {
+          "id": "e3",
+          "unit": "slime"
+        },
+        {
+          "id": "e4",
+          "unit": "ogre"
+        }
+      ]
+    }
+  ]
+}

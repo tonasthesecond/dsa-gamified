@@ -1,0 +1,14 @@
+{
+  "name": "Pip",
+  "stats": {
+    "hp": 26,
+    "strength": 5,
+    "speed": 6
+  },
+  "moves": [
+    "attack",
+    "pull",
+    "tag"
+  ],
+  "kit": "rope"
+}

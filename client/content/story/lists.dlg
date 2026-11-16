@@ -119,6 +119,20 @@ Pip: A pointer is just "where to go next". That's all a list is: a lot of "where
 Pip: Never trust the order of the nodes table. It's shuffled. The only order is next, next, next.
 Knight: Next, next, next. Understood!
 
+=== pip.offer
+@ talk pip
+? cleared burrow
+? not recruited pip
+Pip: I've got a new rope. A good one. And I've been thinking: what if I came with you?
+Pip: Just me, though, first. Three slimes and an ogre, and my rope already tied to all of them. You tell me which knot to pull.
+=> trial_pip
+
+=== pip.joined
+@ talk pip
+? recruited pip
+? once
+Pip: I'm on your roster! Your party() can pick me: "pip". The rope's packed.
+
 === pip.again
 @ talk pip
 Pip: Slow moves one, fast moves two. When fast runs out, slow's in the middle. When fast meets slow, it loops.

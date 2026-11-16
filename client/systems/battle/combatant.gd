@@ -16,6 +16,8 @@ var guard: int = 0
 var intent: Dictionary = {}
 ## What the UnitDef's body generated for this fight; empty without a body. Re-rolled after each crit.
 var body_value: Dictionary = {}
+## What the UnitDef's kit generated for this fight, changed only through Battle.spend and set_kit; empty without one.
+var kit: Dictionary = {}
 
 
 func _init(p_id: String, p_unit: UnitDef, p_side: int, p_max_hp: int, shared_moves: Array[Move]) -> void:

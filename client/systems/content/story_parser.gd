@@ -9,11 +9,12 @@ extends RefCounted
 ##   Ada: Hello.             a line; one without "Name: " is narration; {turns}, {best}, {wins} and
 ##                           {losses} in a line are filled in with this level's numbers
 ##   >> other.scene          after the last line, run straight into that scene (if its conditions hold)
+##   => trial_mira           after the last line, start that level (on the map: a recruit's trial)
 ## Mistakes go to `errors` as "<file>:<line>: <what>".
 
 const TRIGGERS := ["talk", "enter", "before", "open", "replay", "won", "lost"]
 ## Condition name -> how many words follow it (-1: one or two).
-const CONDITIONS := {"once": 0, "cleared": 1, "seen": 1, "level": 1, "outcome": 1,
+const CONDITIONS := {"once": 0, "cleared": 1, "seen": 1, "recruited": 1, "level": 1, "outcome": 1,
 	"losses": 2, "wins": 2, "turns": 2, "event": -1}
 const OPERATORS := ["<", "<=", "==", "!=", ">=", ">"]
 const OUTCOMES := ["won", "lost", "out_of_turns", "error", "compile_error"]
@@ -58,6 +59,8 @@ func parse(text: String, file: String) -> Array[StoryScene]:
 				scene.conditions.append(condition)
 		elif line.begins_with(">>"):
 			scene.next = line.substr(2).strip_edges()
+		elif line.begins_with("=>"):
+			scene.fight = line.substr(2).strip_edges()
 		elif line.begins_with("->"):
 			pointing = line.substr(2).strip_edges()
 			if pointing == "none":

@@ -1,0 +1,11 @@
+{
+  "name": "Ogre",
+  "stats": {
+    "hp": 15,
+    "strength": 9,
+    "speed": 3
+  },
+  "moves": [
+    "attack"
+  ]
+}

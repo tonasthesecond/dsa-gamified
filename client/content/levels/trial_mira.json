@@ -1,0 +1,34 @@
+{
+  "title": "Trial: Mira",
+  "briefing": "Mira fights alone, against a golem that never hits back but takes a lot of hitting: 64 hp in 10 turns. Fireball does 220% of her magic and costs 3 mana. She starts with 2, gets 1 back every turn, up to 6, and Meditate gets 2 more. A Fireball without the mana for it fizzles: the turn is gone and nothing happens. Read `self.get(\"kit\")` and choose: `Command.use(\"fireball\").at(\"e1\")` or `Command.use(\"meditate\")`.",
+  "starter_code": "starters/trial_mira.java",
+  "rng_seed": 201,
+  "max_turns": 10,
+  "recruits": "mira",
+  "shared_moves": [
+    "pass",
+    "block"
+  ],
+  "sides": [
+    {
+      "team": "hero",
+      "controller": "student",
+      "units": [
+        {
+          "id": "mira",
+          "unit": "mage"
+        }
+      ]
+    },
+    {
+      "team": "enemy",
+      "controller": "telegraph",
+      "units": [
+        {
+          "id": "e1",
+          "unit": "golem"
+        }
+      ]
+    }
+  ]
+}

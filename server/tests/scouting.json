@@ -1,0 +1,3 @@
+{"level": "smoke", "slots": 3, "budget": null,
+ "roster": [{"id": "knight", "name": "Knight"}, {"id": "mira", "name": "Mira"}],
+ "enemies": [{"id": "e1", "name": "Goblin"}], "rules": []}

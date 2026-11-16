@@ -9,7 +9,7 @@
 Ada: A word about crits, since you'll be seeing them from here on.
 -> briefing
 Ada: Some monsters carry a data structure, their "body". The briefing gives each one's crit question.
-Ada: Answer it after a bar in your order, "attack e1 | crit 4", and the hit lands half again as hard.
+Ada: Add the answer to your order with .crit, as in Command.use("attack").at("e1").crit(4), and the hit lands half again as hard.
 Ada: A wrong answer costs you the bonus and nothing more. No error, no penalty. It's always worth a try.
 -> editor
 Ada: The starter wires all of that up. One function is left for you to write, and that's the level.

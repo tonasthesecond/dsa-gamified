@@ -1,0 +1,12 @@
+{
+  "name": "Meditate",
+  "description": "Get 2 mana back, up to your maxMana.",
+  "target": "self",
+  "effects": [
+    {
+      "type": "restore",
+      "key": "mana",
+      "amount": 2
+    }
+  ]
+}

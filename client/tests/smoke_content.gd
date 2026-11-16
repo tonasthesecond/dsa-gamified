@@ -47,10 +47,10 @@ func _builder() -> void:
 	_check("enums by name", [move.target, (move.effects[0] as DamageEffect).stat], [Move.Target.ALLY, Stats.Stat.MAGIC])
 	_check("a type written as just its name", move.effects[1] is GuardEffect, true)
 	_check("a good file: no errors", builder.errors, [] as Array[String])
-	builder.build("UnitDef", {"name": "Oops", "hp": 3, "moves": ["attack", "fireball"], "stats": {"speed": 1.5},
+	builder.build("UnitDef", {"name": "Oops", "hp": 3, "moves": ["attack", "meteor"], "stats": {"speed": 1.5},
 		"body": {"type": "tree"}}, "units/oops.json")
 	_check_has("an unknown key names the class and lists its keys", builder.errors, "units/oops.json: hp: UnitDef has no \"hp\"")
-	_check_has("a missing reference names the id", builder.errors, "units/oops.json: moves[1]: no Move \"fireball\"")
+	_check_has("a missing reference names the id", builder.errors, "units/oops.json: moves[1]: no Move \"meteor\"")
 	_check_has("a wrong number type", builder.errors, "units/oops.json: stats.speed: expected a whole number")
 	_check_has("an unknown type lists the known ones", builder.errors, "units/oops.json: body: \"type\" must be one of array, linked_list, cyclic_list")
 

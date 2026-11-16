@@ -1,3 +1,4 @@
+import dsagame.api.Command;
 import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
@@ -7,10 +8,15 @@ import java.util.Map;
  * lands 50% harder. "enemies" is ordered by speed, not hp. Write weakest().
  */
 public class Submission implements Strategy {
+    /** Who fights: up to 3 ids from scouting.get("roster"). null: the level's own party. */
+    public List<String> party(Map<String, Object> scouting) {
+        return null;
+    }
+
     @SuppressWarnings("unchecked")
-    public String decide(Map<String, Object> state) {
+    public Map<String, Object> decide(Map<String, Object> state) {
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        return "attack " + weakest(enemies).get("id");
+        return Command.use("attack").at((String) weakest(enemies).get("id"));
     }
 
     /** The living enemy with the least "hp". */

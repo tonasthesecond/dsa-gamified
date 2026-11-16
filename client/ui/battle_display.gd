@@ -58,8 +58,13 @@ func _on_spawned(event: Dictionary) -> void:
 		_left_team = event.team
 	var left: bool = event.team == _left_team
 	var new_card := UnitCard.create(event, left, LEFT_COLOR if left else RIGHT_COLOR)
-	stage.get_node("%HeroColumn" if left else "%EnemyColumn").add_child(new_card)
+	var column: BoxContainer = stage.get_node("%HeroColumn" if left else "%EnemyColumn")
+	column.add_child(new_card)
 	_cards[event.unit] = new_card
+	var crowded := column.get_child_count() > UnitCard.ROOMY_COUNT
+	column.add_theme_constant_override("separation", 0 if crowded else 12)
+	for each in column.get_children():
+		(each as UnitCard).set_compact(crowded)
 
 
 func _on_intent(event: Dictionary) -> void:
@@ -103,6 +108,8 @@ func _on_effect_applied(event: Dictionary) -> void:
 			target.sprite.blocked()
 		"answer":
 			target.sprite.answered(event.question, event.right)
+		"fizzle":
+			target.sprite.fizzled(event.get("partial", false))
 
 
 func _on_died(event: Dictionary) -> void:

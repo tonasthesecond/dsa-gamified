@@ -70,27 +70,29 @@ final class Instance {
         if (dead) {
             return null;
         }
-        boolean decide = !request.equals("start");
+        int tab = request.indexOf('\t');
+        String op = tab < 0 ? request : request.substring(0, tab);
+        String field = op.equals("decide") ? "action" : op.equals("party") ? "party" : null;
         try {
             toNode.write(request);
             toNode.write('\n');
             toNode.flush();
         } catch (IOException e) {
-            return fail("crashed", "the Java process stopped before it could be asked", decide);
+            return fail("crashed", "the Java process stopped before it could be asked", field);
         }
         String line;
         try {
             line = fromNode.poll(timeoutMillis, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return fail("crashed", "the server was interrupted", decide);
+            return fail("crashed", "the server was interrupted", field);
         }
         if (line == null) {
             return fail("timeout", "did not return within " + timeoutMillis
-                    + " ms; is there an infinite loop?", decide);
+                    + " ms; is there an infinite loop?", field);
         }
         if (line.equals(EOF)) {
-            return fail("crashed", "the Java process stopped without answering", decide);
+            return fail("crashed", "the Java process stopped without answering", field);
         }
         // After an output_limit or crashed reply host.js exits, so a further call
         // finds EOF at once instead of waiting out the timeout.
@@ -106,10 +108,10 @@ final class Instance {
         process.destroyForcibly();
     }
 
-    /** Shaped like host.js's replies: a decide reply has "action", a start reply does not. */
-    private String fail(String kind, String message, boolean decide) {
+    /** Shaped like host.js's replies: decide's has "action", party's "party", start's neither. */
+    private String fail(String kind, String message, String field) {
         kill();
-        return "{\"console\":\"\"," + (decide ? "\"action\":null," : "")
+        return "{\"console\":\"\"," + (field != null ? "\"" + field + "\":null," : "")
                 + "\"error\":{\"kind\":" + Server.quote(kind)
                 + ",\"message\":" + Server.quote(message) + "}}";
     }

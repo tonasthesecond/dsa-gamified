@@ -25,7 +25,7 @@
   },
   "pip": {
     "name": "Pip",
-    "look": "Guide",
+    "look": "Pip",
     "color": "#99f2a6",
     "about": "A young tunnel-runner who maps the burrows. Talks fast, jumps between thoughts, loves anything with a pointer in it. Terrified of the Ouroboros, which swallowed his best rope: it just kept going round. Wants to finish a map of a list that never ends."
   },
@@ -40,5 +40,17 @@
     "look": "Wraith",
     "color": "#ff8a7a",
     "about": "The voice of the Gatehouse. Speaks in capitals, loves rules for their own sake, and takes a toll on every blow: the median of all things."
+  },
+  "mira": {
+    "name": "Mira",
+    "look": "Mira",
+    "color": "#d9a3ff",
+    "about": "A hedge-mage who counts her mana out loud like change. Practical, cheerful, a little smug: she has never once run dry, because she checks first. Says 'check, then cast' the way other people say good morning. Thinks the knight's 'do exactly as told' is adorable and slightly terrifying."
+  },
+  "wren": {
+    "name": "Wren",
+    "look": "Wren",
+    "color": "#a3e6c8",
+    "about": "An archer from the stores' watchtower, Bea's lookout. Quiet, exact and impatient with waste: an arrow loosed out of order is an arrow wasted. Talks in short lists. Ranks everything, from targets to breakfasts."
   }
 }

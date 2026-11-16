@@ -4,6 +4,9 @@ extends HBoxContainer
 ## and its BodyView when it has a body; hovering it shows a UnitPopup.
 
 const ICON_SIZE := Vector2(24, 24)  # an 8×8 move icon at 3×
+const COMPACT_SPRITE := Vector2(44, 44)
+## More units than this on one side and its cards go compact.
+const ROOMY_COUNT := 3
 const ACTING_COLOR := Color(1.0, 0.85, 0.2)
 const DEAD_COLOR := Color(0.35, 0.35, 0.35)
 const INTENT_ALPHA := 0.55  # a telegraphed move is drawn fainter than one in use
@@ -22,12 +25,17 @@ var bar: HealthBar
 var body_view: BodyView
 ## The last `answer` event about a move on this unit, per question ("crit", "median").
 var answers: Dictionary = {}
+## The unit's kit as the replay stands, such as {"mana": 2, "maxMana": 6}; empty without one.
+var kit: Dictionary = {}
+## Why this unit's last move fizzled or stopped short, until its next one.
+var last_fizzle: String = ""
 
 var _base_color: Color
 var _hp_label: Label
 var _name_label: Label
 var _move_icon: TextureRect
 var _move_label: Label
+var _kit_label: Label
 
 
 ## A card for a `spawn` event; a left-side card puts its sprite on the left, a right-side one on the right.
@@ -38,6 +46,8 @@ static func create(spawn: Dictionary, left: bool, color: Color) -> UnitCard:
 	card.hp = spawn.hp
 	card.max_hp = spawn.maxHp
 	card._base_color = color
+	if spawn.get("kit") is Dictionary:
+		card.kit = spawn.kit
 	card.add_theme_constant_override("separation", 8)
 	card.alignment = BoxContainer.ALIGNMENT_BEGIN if left else BoxContainer.ALIGNMENT_END  # sprites line up on the outer edge
 	card.sprite = UnitSprite.create(spawn.name, not left, color)
@@ -72,6 +82,7 @@ func show_intent(event: Dictionary) -> void:
 func act(event: Dictionary) -> void:
 	sprite.tint(ACTING_COLOR)
 	guard = 0
+	last_fizzle = ""
 	_show_move(event, 1.0)
 	_refresh(false)
 
@@ -93,6 +104,10 @@ func clear_move() -> void:
 func apply(event: Dictionary, animate: bool) -> void:
 	if event.type == "body" and body_view:
 		body_view.show_body(event.body, animate)
+	if event.type == "kit":
+		kit = event.kit
+	if event.type == "fizzle":
+		last_fizzle = event.why
 	if event.type == "answer":
 		answers[event.question] = event
 		if body_view and event.has("at"):
@@ -118,6 +133,15 @@ func die(animate: bool) -> void:
 		body_view.set_dead()
 	_refresh(animate)
 	_name_label.add_theme_color_override("font_color", MUTED_TEXT)
+
+
+## Smaller, for a side with more units than the stage has room for at full size: a smaller sprite and name.
+func set_compact(on: bool) -> void:
+	sprite.custom_minimum_size = COMPACT_SPRITE if on else UnitSprite.SIZE
+	if on:
+		_name_label.add_theme_font_size_override("font_size", 13)
+	else:
+		_name_label.remove_theme_font_size_override("font_size")
 
 
 ## Returns true while the move slot shows a move.
@@ -169,7 +193,33 @@ func _build_info(left: bool) -> VBoxContainer:
 	move_row.add_child(_move_icon)
 	move_row.add_child(_move_label)
 	info.add_child(move_row)
+
+	_kit_label = Label.new()
+	_kit_label.add_theme_font_size_override("font_size", 13)
+	_kit_label.add_theme_color_override("font_color", UnitSprite.FIZZLE_COLOR)
+	_kit_label.horizontal_alignment = align
+	_kit_label.visible = not kit.is_empty()
+	info.add_child(_kit_label)
 	return info
+
+
+## A kit as one short line: "mana 2/6", a rope as "rope e2 → e4 → e1", a list as "[3, 0, 7]".
+static func kit_text(value: Dictionary) -> String:
+	var parts: Array[String] = []
+	for key: String in value:
+		if key.begins_with("max"):
+			continue
+		var item: Variant = value[key]
+		var cap := "max" + key.capitalize().replace(" ", "")
+		if value.has(cap):
+			parts.append("%s %s/%s" % [key, item, value[cap]])
+		elif item is Dictionary and item.has("nodes"):
+			var order := RopeKit.order(item)
+			var targets := order.map(func(k: String) -> String: return str(item.nodes[k].get("target", k)))
+			parts.append("%s %s" % [key, " → ".join(targets) if not targets.is_empty() else "empty"])
+		else:
+			parts.append("%s %s" % [key, JSON.stringify(item)])
+	return "  ".join(parts)
 
 
 func _show_move(event: Dictionary, alpha: float) -> void:
@@ -188,6 +238,7 @@ func _show_move(event: Dictionary, alpha: float) -> void:
 
 func _refresh(animate: bool) -> void:
 	bar.set_hp(hp, max_hp, guard, animate)
+	_kit_label.text = kit_text(kit)
 	_hp_label.text = "%d/%d" % [hp, max_hp]
 	if guard > 0:
 		_hp_label.text += " +%d" % guard

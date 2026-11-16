@@ -1,3 +1,4 @@
+import dsagame.api.Command;
 import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
@@ -8,18 +9,23 @@ import java.util.Map;
  * The wiring is done; write hurtAlly().
  */
 public class Submission implements Strategy {
+    /** Who fights: up to 3 ids from scouting.get("roster"). null: the level's own party. */
+    public List<String> party(Map<String, Object> scouting) {
+        return null;
+    }
+
     @SuppressWarnings("unchecked")
-    public String decide(Map<String, Object> state) {
+    public Map<String, Object> decide(Map<String, Object> state) {
         Map<String, Object> self = (Map<String, Object>) state.get("self");
         List<Map<String, Object>> allies = (List<Map<String, Object>>) state.get("allies");
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
         if (self.get("id").equals("cleric")) {
             String hurt = hurtAlly(self, allies);
             if (hurt != null) {
-                return "heal " + hurt;
+                return Command.use("heal").at(hurt);
             }
         }
-        return "attack " + enemies.get(0).get("id");
+        return Command.use("attack").at((String) enemies.get(0).get("id"));
     }
 
     /**

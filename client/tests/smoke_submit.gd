@@ -13,11 +13,19 @@ const CASES := [
 	["pecking_order", "res://tests/fixtures/campaign.java", "res://tests/fixtures/pecking_order.json"],
 	["gatehouse", "res://tests/fixtures/campaign.java", "res://tests/fixtures/gatehouse.json"],
 	["ouroboros", "res://tests/fixtures/campaign.java", "res://tests/fixtures/ouroboros.json"],
+	["trial_mira", "res://tests/fixtures/recruits.java", "res://tests/fixtures/trial_mira.json"],
+	["trial_pip", "res://tests/fixtures/recruits.java", "res://tests/fixtures/trial_pip.json"],
+	["trial_wren", "res://tests/fixtures/recruits.java", "res://tests/fixtures/trial_wren.json"],
+	["party_test", "res://tests/fixtures/recruits.java", "res://tests/fixtures/party_test.json"],
 ]
+## Its own save file, so the roster is the starting one and no draft or recruit is the player's.
+const PROGRESS_FILE := "user://smoke_submit_progress.json"
 
 
 func _ready() -> void:
 	Content.add_root("res://tests/content")  # the "smoke" level
+	DirAccess.remove_absolute(PROGRESS_FILE)
+	Progress.use_file(PROGRESS_FILE)
 	var record := "--record" in OS.get_cmdline_user_args()
 	for case: Array in CASES:
 		var started := Time.get_ticks_msec()
@@ -37,22 +45,28 @@ func _ready() -> void:
 			file.store_string(JSON.stringify(envelope, "", false) + "\n")
 			print("  recorded ", case[2])
 	var failures := await _starters()
+	DirAccess.remove_absolute(PROGRESS_FILE)
+	Progress.use_file(Progress.DEFAULT_PATH)
 	get_tree().quit(1 if failures > 0 else 0)
 
 
-## Every campaign starter compiles and plays with no error; Goblin Camp's wins as its briefing says, and
-## the Training Yard's ("pass") loses, as its scenes expect.
+## Every campaign and trial starter compiles and plays with no error; Goblin Camp's wins as its briefing says,
+## and the Training Yard's ("pass") and every trial's lose until their TODO is written.
 func _starters() -> int:
 	var failures := 0
-	var campaign: Campaign = Content.campaign
-	for stage in campaign.stages:
+	var levels: Array = Content.campaign.stages.map(func(s: CampaignStage) -> String: return s.level)
+	levels.append_array(Content.recruits().filter(func(r: Recruit) -> bool: return not r.starts).map(
+		func(r: Recruit) -> String: return r.trial))
+	for level_id: String in levels:
+		var stage := {"level": level_id}
 		var spec: Level = Content.level(stage.level)
 		BattleRunner.submit(FileAccess.get_file_as_string(spec.starter_code), stage.level)
 		var outcome: Array = await _next_outcome()
 		var envelope: Dictionary = outcome[1] if outcome[0] == "ok" else {}
 		var result: Variant = envelope.get("result")
 		var fine: bool = envelope.get("status") == "ok" and result != null and result.error == "" \
-			and (stage.level != "camp" or result.won) and (stage.level != "yard" or not result.won)
+			and (stage.level != "camp" or result.won) and (stage.level != "yard" or not result.won) \
+			and (not stage.level.begins_with("trial_") or not result.won)
 		print("%s starter: %s" % [stage.level, "ok, won=%s in %s" % [result.won, result.reason] if fine
 			else "FAIL: %s" % (outcome[1] if outcome[0] == "failed" else envelope)])
 		if not fine:

@@ -154,9 +154,14 @@ Rules that are data (moves, units, levels, AIs) are Resources in
 
 ### 2.2 What happens in `Battle.run`
 
-1. A `spawn` event for every combatant, side by side.
-2. Every side's controller `begin`s once. For the student that is `/start`;
+1. Every side's controller `begin`s once. For the student that is `/start`;
    a constructor that throws ends the battle on turn 1.
+2. On a level with `pick_party`, the player side's controller `pick_party`s
+   from `Battle.scouting()` (for the student, `/party`): null keeps the side's
+   own units, a legal list of roster ids replaces them (`Battle.party_error`
+   says what is illegal). A `deploy` event says who. Then every unit with a
+   `kit` generates it from `battle.rng`, and a `spawn` event is logged for every
+   combatant, side by side.
 3. Each turn:
    1. Every living unit's controller may `plan` an intent. The
       TelegraphController does; the student's does not. Intents are logged and
@@ -165,15 +170,19 @@ Rules that are data (moves, units, levels, AIs) are Resources in
       speed goes by side order, then position on the side. Anyone who died
       earlier in the turn is skipped.
       Its guard from last turn drops first. The controller's `act` returns an
-      action, `{"move": id, "targets": [ids]}`; for the student that is their
-      command `"attack e1"` split on spaces.
+      action, `{"move": id, "targets": [ids], "args": [...], "answers": {...}}`;
+      for the student that is their command Map, checked by
+      `StudentController.parse`.
+   0. From turn 2, every living unit's kit `tick`s (mana back); a change is a `kit` event.
    3. `use_error` checks it: the move is known, the target exists, is alive and
-      is the right kind. If not, the controller's `refuse` decides: the student
+      is the right kind, and the args match the move's `args` in count and kind. If not, the controller's `refuse` decides: the student
       loses with that message; the AI's move fizzles (its target died first)
       and the battle goes on.
-   4. `use` runs the move's effects. The effects call the primitives, and the
-      primitives log the events. With answers or rules in play, the order per
-      target is in 2.11.
+   4. `use` pays the move's `cost` from the kit and asks its `skill` what it
+      lands on; too little to pay, or a skill's `fizzle`, logs a `fizzle` and
+      ends the move (2.12). Then it runs the move's effects. The effects call
+      the primitives, and the primitives log the events. With answers or rules
+      in play, the order per target is in 2.11.
    5. After every action: if every other side is wiped out the player's side
       won; if the player's side is, it lost.
 4. Out of turns is a loss: "Turn limit reached".
@@ -408,10 +417,13 @@ up with no change to ReplaySystem. Add it to the event table in
  "enemies": [ ...the living on every other side, fastest first, each with its "intent"... ]}
 ```
 
-The student answers with a **command**, a String: the move id, then up to
-`targets` ids, separated by spaces. `"smite e1"`, `"cleave e1 e2"`, `"block"`.
-An intent in the state is the same kind of String: `"attack knight"`.
-`StudentController.parse` splits it; `Battle.use_error` checks it. A new field is one more key
+The student answers with a **command**, a Map built with `Command`:
+`Command.use("smite").at("e1")`, `.at("e1", "e2")`, `Command.use("block")`
+(`docs/runner.md` has every key). An intent in the state is still text, the
+command written out: `"attack knight"`. `StudentController.parse` reads the Map
+(an unknown key is an error); `Battle.use_error` checks it. Tests may write
+commands as text: `ScriptedStudentCode` turns `"attack e1 | crit 4 | median 5.5"`
+into the Map. A new field is one more key
 in `_view` or `state_for` plus a line in `docs/runner.md`; students read it
 with `get`. Removing or renaming one breaks every submission that reads it.
 
@@ -422,16 +434,15 @@ with `get`. Removing or renaming one breaks every submission that reads it.
 A kind of unit can carry a data structure (its **body**) and a question about
 it (its **crit**), set on the UnitDef. Every unit of that kind asks the same
 question; only the generated data differs. A level can add its own **rules**
-on top. The student answers in the same command, after `|`:
-`"attack e1 | crit 4 | median 5.5"` (`docs/runner.md`). Java passes it through
-as a String and never knows a question exists.
+on top. The student answers in the same command:
+`Command.use("attack").at("e1").crit(4).rule("median", 5.5)` (`docs/runner.md`).
+Java passes the Map through as JSON and never knows a question exists.
 
 - `Level.create_battle` rolls each body from the level's rng, only for units
   that have one, so levels without bodies draw exactly what they did before.
   The value lives on `Combatant.body_value`, never on the Resource.
-- `StudentController.parse` splits off the `|` sections into
-  `action.answers`. An answer that isn't JSON is kept as text, so a bad answer
-  is only wrong, never an error.
+- `StudentController.parse` gathers `crit` and each `rules` entry into
+  `action.answers`, kept as sent, so a bad answer is only wrong, never an error.
 - `Battle.use`, per target: judge every rule and the crit first (on the body
   the student saw), then run the wrong rules' `when_wrong`, the move's
   `effects`, the move's `crit_effects` if the crit was right (then re-roll the
@@ -463,6 +474,39 @@ and `lowest_first_test.json` are one of each:
 "rules": [{"id": "median", "description": "...", "problem": "median_of_all",
            "when_wrong": [{"type": "bounce", "why": "The median was wrong."}]}]
 ```
+
+### 2.12 Recruits, parties, kits and skills
+
+Three kinds of question, by owner (`docs/recruits.md` has the design): a
+monster kind's **crit** (its body), a level's **rule** (the whole field) and a
+recruit's **skill** (its own kit). A wrong crit or rule only misses its reward
+or bounces; a wrong skill **fizzles**: the turn is spent and nothing happens.
+
+- **Recruits** (`content/recruits.json` → `Recruit`): a character id, its
+  `unit`, `starts` (on the roster from the beginning) or a `trial` level whose
+  `"recruits": "<id>"` adds them when won, a `wage` and a `skill` line for the
+  briefing and scouting. `Progress.roster()` is who may be picked.
+- **Party**: a level with `"pick_party": true` asks the student's `party()`
+  once; `"budget"` caps the wages (-1, the default, is none). The roster comes
+  in the battle context under `"roster"`. Recruits picked spawn with no bonus hp
+  and the level's shared moves. Battles that keep the level's party draw from
+  the rng exactly as before.
+- **Kit** (`resources/kits/`, `UnitDef.kit`): a unit's own resources, as
+  JSON-like data on `Combatant.kit`, shown to the student as `kit`. `generate`
+  draws only from `battle.rng`; `tick` runs at the start of each turn from turn 2.
+  Change it only through `Battle.spend` and `Battle.set_kit`, which log `kit`.
+- **Moves**: `args` (`"index"`, `"int"`, `"id"`) are checked by `use_error`
+  for count and kind only; `cost` (`{"mana": 3}`) is paid from the kit;
+  `skill` (`resources/skills/`, a `MoveSkill`) `resolve`s what the move lands
+  on, or `{"fizzle": why}`, and runs `after` it (to change the kit). A skill may
+  land on fewer targets than named, with a `why`: a partial fizzle.
+- A new kit or skill is a subclass registered in `ResourceBuilder.TYPES`
+  (`"Kit"`, `"MoveSkill"`), with its `id` and `description` set in `_init`, a
+  row in `docs/runner.md`, and tests for a right, a wrong and a malformed use
+  in `smoke_battle` (`_mana`, `_rope`, `_volley` are the models).
+- A trial is a level fought by the recruit alone, started from a scene on the
+  map with `=> trial_<id>`; `? recruited <id>` tells the scenes apart once they
+  have joined.
 
 ---
 
@@ -587,6 +631,7 @@ files name by type.
 content/
   campaign.json      chapters, stages (level, chapter, position, requires), npcs
   characters.json    who speaks: name, look (a sprite), color, about (notes for writers)
+  recruits.json      who can fight: unit, starts or trial, wage, skill line
   problems.json      crit and rule questions by id: {"type": ..., "description": ...}
   levels/<id>.json   moves/<id>.json   units/<id>.json
   starters/<id>.java the editor's starting code per level
@@ -698,7 +743,7 @@ scripts/build-api-jar.sh   # dsagame-api.jar, what students compile against
 | **Server** | `src/main/java/compileservice/Server.java` | The endpoints: `/build` (javac + TeaVM, keeps the build), `/start`, `/decide`, `/close`. Always HTTP 200 with a `status`. |
 | **Builds** | `Builds.java` | Compiled submissions by id, each with at most one running battle. Closes builds idle for 60 s. |
 | **Instance** | `Instance.java` | One node process for one battle. Sends a request, waits for the reply with the per-call timeout, kills the process on a timeout. |
-| **Strategy** | `api/dsagame/api/Strategy.java` | What students implement: `String decide(Map<String, Object> state)`, returning a command such as `"attack e1"`. The only named package. |
+| **Strategy** | `api/dsagame/api/Strategy.java` | What students implement: `Map<String, Object> decide(Map<String, Object> state)`, returning a command built with `Command` (same package), and `party(scouting)`, which defaults to null. The only named package. |
 | **Runner** | `runner/Runner.java` | The TeaVM main class. Makes the `Submission`, turns the state JSON into Maps, calls `decide`, turns the answer back into JSON, and reports anything that went wrong as an error `kind`. |
 | **Json, StrictMap** | `runner/Json.java`, `runner/StrictMap.java` | Hand-rolled JSON to Map/List and back. Every JSON object becomes a StrictMap, whose `get` throws, naming the key, for a key that isn't there. |
 | **host.js** | `runner/host.js` | The node side: loads the compiled program once, calls `main` once per request, captures everything the student prints. |

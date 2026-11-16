@@ -4,6 +4,8 @@
   "starter_code": "starters/pecking_order.java",
   "rng_seed": 104,
   "max_turns": 50,
+  "pick_party": true,
+  "budget": 6,
   "shared_moves": ["pass", "block"],
   "sides": [
     {

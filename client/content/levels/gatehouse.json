@@ -1,9 +1,11 @@
 {
   "title": "3-3 Gatehouse",
-  "briefing": "The gate takes a toll: every attack needs the median of every value in every enemy body, or it bounces off. Send it as \"attack e1 | median 21.5\", next to a crit if you have one: \"attack e1 | crit 4 | median 21.5\". Bodies change after each crit, so compute it fresh every turn.",
+  "briefing": "The gate takes a toll: every attack needs the median of every value in every enemy body, or it bounces off. Send it as `.rule(\"median\", 21.5)`, next to a crit if you have one: `Command.use(\"attack\").at(\"e1\").crit(4).rule(\"median\", 21.5)`. Bodies change after each crit, so compute it fresh every turn.",
   "starter_code": "starters/gatehouse.java",
   "rng_seed": 105,
   "max_turns": 50,
+  "pick_party": true,
+  "budget": 6,
   "shared_moves": ["pass", "block"],
   "sides": [
     {

@@ -1,9 +1,10 @@
 {
   "title": "1-3 Wraith Ford",
-  "briefing": "Three wraiths guard the ford. Each drains your knight, healing itself by what it takes, so attacking alone loses the knight before the wraiths fall. On the cleric's turn, heal anyone under half their hp: \"heal knight\". Your unit is state.get(\"self\"), the rest of your side is state.get(\"allies\"), and each has an \"hp\" and a \"maxHp\".",
+  "briefing": "Three wraiths guard the ford. Each drains your knight, healing itself by what it takes, so attacking alone loses the knight before the wraiths fall. On the cleric's turn, heal anyone under half their hp: `Command.use(\"heal\").at(\"knight\")`. Your unit is state.get(\"self\"), the rest of your side is state.get(\"allies\"), and each has an \"hp\" and a \"maxHp\".",
   "starter_code": "starters/ford.java",
   "rng_seed": 107,
   "max_turns": 20,
+  "pick_party": true,
   "shared_moves": ["pass", "block"],
   "sides": [
     {

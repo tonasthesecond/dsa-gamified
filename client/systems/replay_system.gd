@@ -62,6 +62,7 @@ func step() -> bool:
 				"name": event.name, "team": event.team,
 				"hp": event.hp, "max_hp": event.maxHp, "alive": true,
 				"body": event.get("body"),
+				"kit": event.get("kit"),
 			}
 			_unit_order.append(event.unit)
 			spawned.emit(event)
@@ -74,6 +75,12 @@ func step() -> bool:
 			died.emit(event)
 		"end":
 			ended.emit(event.won, event.reason)
+		"deploy":
+			pass  # who fights; the spawns that follow put them on the stage
+		"kit", "fizzle":
+			if event.type == "kit":
+				_units[event.unit].kit = event.kit
+			effect_applied.emit(event)
 		_ when event.has("move"):
 			if event.has("hp"):
 				_units[event.unit].hp = event.hp

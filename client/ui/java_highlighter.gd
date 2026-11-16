@@ -17,7 +17,7 @@ const KEYWORDS := ["abstract", "break", "case", "catch", "class", "continue", "d
 	"throws", "try", "var", "while", "true", "false", "null"]
 const TYPES := ["boolean", "byte", "char", "double", "float", "int", "long", "short", "void", "String",
 	"Object", "Integer", "Long", "Double", "Boolean", "List", "ArrayList", "LinkedList", "Map", "HashMap",
-	"Set", "HashSet", "Deque", "ArrayDeque", "Queue", "PriorityQueue", "Math", "Strategy", "Arrays", "Collections"]
+	"Set", "HashSet", "Deque", "ArrayDeque", "Queue", "PriorityQueue", "Math", "Strategy", "Command", "Arrays", "Collections"]
 
 
 func _init() -> void:

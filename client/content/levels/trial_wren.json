@@ -1,0 +1,50 @@
+{
+  "title": "Trial: Wren",
+  "briefing": "Wren fights alone against four slimes, in 5 turns. `Command.use(\"volley\").at(\"e3\", \"e1\", \"e2\", \"e4\")` looses an arrow at each, 70% of her strength apiece, in the order named, but only while each target has at least the hp of the one before. The first one out of order stops the volley. Sort them by hp, lowest first, every turn.",
+  "starter_code": "starters/trial_wren.java",
+  "rng_seed": 214,
+  "max_turns": 5,
+  "recruits": "wren",
+  "shared_moves": [
+    "pass",
+    "block"
+  ],
+  "sides": [
+    {
+      "team": "hero",
+      "controller": "student",
+      "units": [
+        {
+          "id": "wren",
+          "unit": "archer"
+        }
+      ]
+    },
+    {
+      "team": "enemy",
+      "controller": "telegraph",
+      "units": [
+        {
+          "id": "e1",
+          "unit": "slime",
+          "bonus_max_hp": 6
+        },
+        {
+          "id": "e2",
+          "unit": "slime",
+          "bonus_max_hp": 6
+        },
+        {
+          "id": "e3",
+          "unit": "slime",
+          "bonus_max_hp": 6
+        },
+        {
+          "id": "e4",
+          "unit": "slime",
+          "bonus_max_hp": 6
+        }
+      ]
+    }
+  ]
+}

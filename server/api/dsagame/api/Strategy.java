@@ -1,5 +1,6 @@
 package dsagame.api;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -25,14 +26,22 @@ public interface Strategy {
      * the key, instead of returning null. Use {@code containsKey} to check for
      * a key that may be missing.
      *
-     * <p>Answers to the game's questions ride after the command, each after a
-     * {@code |}: {@code "attack e1 | crit 7"}. The game judges them; a wrong
-     * one only misses its reward.
-     *
      * @param state the battle as the game describes it to you
-     * @return a command: the move's id, then the id of each target, separated
-     *     by spaces, such as {@code "attack e1"}, {@code "cleave e1 e2"} or
-     *     {@code "block"}; returning null loses the battle
+     * @return a command, most easily built with {@link Command}:
+     *     {@code Command.use("attack").at("e1").crit(4)}. Any Map of plain
+     *     JSON-like values works; returning null loses the battle
      */
-    String decide(Map<String, Object> state);
+    Map<String, Object> decide(Map<String, Object> state);
+
+    /**
+     * Pick who fights this battle, once, before the first turn.
+     *
+     * @param scouting the level, your roster, the enemies and the rules, as the
+     *     game describes them before the fight
+     * @return up to three ids from {@code scouting.get("roster")}, or null for
+     *     the level's own party
+     */
+    default List<String> party(Map<String, Object> scouting) {
+        return null;
+    }
 }

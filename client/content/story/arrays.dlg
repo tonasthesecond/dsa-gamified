@@ -15,6 +15,9 @@ Knight: Zero, commander. I have made a note.
 @ open nest
 ? once
 Bea: Swarms. A swarm's body is a plain array, "values", in order. Its crit wants where the smallest value is: its index, not the value.
+-> briefing
+Bea: And out here, everyone gets paid. Each of your people has a wage, and every level this side of the map has a budget.
+Bea: If your party() picks people, their wages have to fit it. Pick null and you get the knight and the cleric, who fit.
 >> tutorial.crits
 
 === nest.first_look
@@ -93,10 +96,10 @@ Warden: THE TOLL IS THE MEDIAN OF ALL THINGS. EVERY VALUE IN EVERY BODY BEFORE M
 Cleric: Does he always talk like that?
 Bea: Always.
 -> briefing
-Bea: It's a rule, like the pecking order, but it's a gate: with the wrong median your attack bounces off. "attack e1 | median 21.5".
+Bea: It's a rule, like the pecking order, but it's a gate: with the wrong median your attack bounces off. Pay it with .rule("median", 21.5).
 Bea: Gather every value from every body, worms and swarms alike, sort them and take the middle. With an even count, it's the mean of the two middles.
 -> editor
-Bea: Crits still count alongside it: "attack e1 | crit 4 | median 21.5". A crit changes a body, so work out the toll fresh every turn.
+Bea: Crits still count alongside it: .crit(4).rule("median", 21.5), both on the one order. A crit changes a body, so work out the toll fresh every turn.
 
 === gatehouse.bounce
 @ replay blocked

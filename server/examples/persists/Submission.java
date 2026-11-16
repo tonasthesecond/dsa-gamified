@@ -1,3 +1,4 @@
+import dsagame.api.Command;
 import dsagame.api.Strategy;
 import java.util.Map;
 
@@ -5,8 +6,8 @@ import java.util.Map;
 public class Submission implements Strategy {
     private int calls;
 
-    public String decide(Map<String, Object> state) {
+    public Map<String, Object> decide(Map<String, Object> state) {
         calls++;
-        return "pass " + calls;
+        return Command.use("pass").args(calls);
     }
 }

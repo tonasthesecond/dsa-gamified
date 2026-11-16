@@ -17,6 +17,8 @@
   "npcs": [
     {"id": "ada", "near": "camp", "position": [-260, 170]},
     {"id": "pip", "near": "burrow", "position": [260, -330]},
-    {"id": "bea", "near": "nest", "position": [260, 330]}
+    {"id": "bea", "near": "nest", "position": [260, 330]},
+    {"id": "mira", "near": "ford", "position": [0, 170]},
+    {"id": "wren", "near": "pecking_order", "position": [520, 330]}
   ]
 }

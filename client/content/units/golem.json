@@ -1,0 +1,10 @@
+{
+  "name": "Golem",
+  "stats": {
+    "hp": 64,
+    "speed": 0
+  },
+  "moves": [
+    "pass"
+  ]
+}

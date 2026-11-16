@@ -62,6 +62,8 @@ static func _holds(scene: StoryScene, condition: Dictionary, context: Dictionary
 			return Progress.is_cleared(args[0])
 		"seen":
 			return Progress.has_seen("scene:" + args[0])
+		"recruited":
+			return Progress.has_recruited(args[0])
 		"level":
 			return level == args[0]
 		"outcome":

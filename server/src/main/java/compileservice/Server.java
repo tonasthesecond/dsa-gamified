@@ -16,8 +16,9 @@ import java.io.ByteArrayOutputStream;
 
 /**
  * Runs student code for the Godot client and knows nothing about the game:
- * /build compiles a Submission, /start makes a fresh one, /decide hands it a
- * state and returns its command, /close throws the build away. See ../docs/runner.md.
+ * /build compiles a Submission, /start makes a fresh one, /party hands it the
+ * scouting report and returns who it picks, /decide hands it a state and
+ * returns its command, /close throws the build away. See ../docs/runner.md.
  */
 public class Server {
     private static final int MAX_BODY_BYTES = 50_000;
@@ -34,7 +35,8 @@ public class Server {
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
         server.createContext("/build", exchange -> respond(exchange, Server::handleBuild));
         server.createContext("/start", exchange -> respond(exchange, Server::handleStart));
-        server.createContext("/decide", exchange -> respond(exchange, Server::handleDecide));
+        server.createContext("/party", exchange -> respond(exchange, ex -> handleCall(ex, "party")));
+        server.createContext("/decide", exchange -> respond(exchange, ex -> handleCall(ex, "decide")));
         server.createContext("/close", exchange -> respond(exchange, Server::handleClose));
         // The default executor is one thread, which would make every battle wait
         // on whichever /decide is sitting out its timeout.
@@ -123,10 +125,13 @@ public class Server {
         return spliceReply(line, "\"instance\":" + quote(instance.id) + ",", none);
     }
 
-    /** POST /decide?instance=, body the state JSON: the student's action for it. */
-    private static String handleDecide(HttpExchange exchange) throws Exception {
+    /**
+     * POST /decide?instance= (body the state JSON: the student's action for it) or
+     * /party?instance= (body the scouting JSON: who the student picks).
+     */
+    private static String handleCall(HttpExchange exchange, String op) throws Exception {
         Map<String, String> query = parseQuery(exchange.getRequestURI().getRawQuery());
-        String none = "\"console\":\"\",\"action\":null,\"error\":null";
+        String none = "\"console\":\"\",\"" + (op.equals("decide") ? "action" : "party") + "\":null,\"error\":null";
         String instanceId = query.get("instance");
         Builds.Build build = BUILDS.forInstance(instanceId);
         Instance instance = build == null ? null : build.instance(instanceId);
@@ -142,7 +147,7 @@ public class Server {
         // whitespace between JSON tokens, never inside a string, so this keeps
         // the JSON the same.
         String state = new String(raw, StandardCharsets.UTF_8).replace('\r', ' ').replace('\n', ' ');
-        return spliceReply(instance.call("decide\t" + state), "", none);
+        return spliceReply(instance.call(op + "\t" + state), "", none);
     }
 
     /** POST /close?build=: stops its battle and deletes it. */

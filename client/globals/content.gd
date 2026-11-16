@@ -11,7 +11,8 @@ const SHIPPED := "res://content"
 const USER := "user://content"
 const RELOAD_KEY := KEY_R  # with Ctrl
 ## Event types a "@ replay" trigger may name (docs/events.md).
-const EVENT_TYPES := ["spawn", "intent", "action", "damage", "heal", "guard", "blocked", "answer", "body", "death", "end"]
+const EVENT_TYPES := ["deploy", "spawn", "intent", "action", "damage", "heal", "guard", "blocked", "answer", "body",
+	"kit", "fizzle", "death", "end"]
 
 ## Folders searched, first to last; a file in a later one replaces the same path in an earlier one.
 var roots: PackedStringArray = []
@@ -25,6 +26,7 @@ var _units: Dictionary = {}  # id -> UnitDef
 var _moves: Dictionary = {}  # id -> Move
 var _problems: Dictionary = {}  # id -> Problem
 var _characters: Dictionary = {}  # id -> Character
+var _recruits: Dictionary = {}  # id -> Recruit, in file order
 var _scenes: Array[StoryScene] = []
 
 
@@ -117,6 +119,24 @@ func character(who: String) -> Character:
 	return null
 
 
+## The recruit with this id (recruits.json), or null.
+func recruit(id: String) -> Recruit:
+	return _recruits.get(id)
+
+
+## Every recruit, in recruits.json's order.
+func recruits() -> Array:
+	return _recruits.values()
+
+
+## The recruit whose trial is this level, or null.
+func recruit_for_trial(level_id: String) -> Recruit:
+	for found: Recruit in _recruits.values():
+		if found.trial == level_id:
+			return found
+	return null
+
+
 ## Every story scene, in file order (files sorted by path).
 func scenes() -> Array[StoryScene]:
 	return _scenes
@@ -170,6 +190,7 @@ func _load_all() -> void:
 	_moves.clear()
 	_problems.clear()
 	_characters.clear()
+	_recruits.clear()
 	_scenes.clear()
 	var builder := ResourceBuilder.new()
 	builder.lookup = func(type_name: String, id: String) -> Resource:
@@ -195,6 +216,12 @@ func _load_all() -> void:
 		if made:
 			made.id = id
 			_characters[id] = made
+	var recruits: Dictionary = _json("recruits.json", {})
+	for id: String in recruits:
+		var made := builder.build("Recruit", recruits[id], "recruits.json") as Recruit
+		if made:
+			made.id = id
+			_recruits[id] = made
 	var built := builder.build("Campaign", _json("campaign.json", {}), "campaign.json") as Campaign
 	campaign = built if built else Campaign.new()
 	errors.append_array(builder.errors)
@@ -213,8 +240,8 @@ func _folder(builder: ResourceBuilder, folder: String, type_name: String, into: 
 		var made := builder.build(type_name, _json(relative, null), relative)
 		if made == null:
 			continue
-		if made is Move:
-			if made.id.is_empty():
+		if "id" in made:
+			if str(made.id).is_empty():
 				made.id = id
 			elif made.id != id:
 				errors.append("%s: its id \"%s\" must match the file name" % [relative, made.id])
@@ -251,6 +278,21 @@ func _check() -> void:
 			errors.append("campaign.json: npc \"%s\" is not in characters.json" % npc.id)
 		if campaign.stage(npc.near) == null:
 			errors.append("campaign.json: npc \"%s\" stands near \"%s\", which is not a stage" % [npc.id, npc.near])
+	for found: Recruit in _recruits.values():
+		if character(found.id) == null:
+			errors.append("recruits.json: \"%s\" is not in characters.json" % found.id)
+		if found.unit == null:
+			errors.append("recruits.json: \"%s\" has no unit" % found.id)
+		if not found.starts:
+			var trial: Level = _levels.get(found.trial)
+			if trial == null:
+				errors.append("recruits.json: \"%s\" joins by trial \"%s\", which is not in levels/" % [found.id, found.trial])
+			elif trial.recruits != found.id:
+				errors.append("levels/%s.json: a trial for \"%s\" needs \"recruits\": \"%s\"" % [found.trial, found.id, found.id])
+	for id: String in _levels:
+		var found: Level = _levels[id]
+		if not found.recruits.is_empty() and recruit(found.recruits) == null:
+			errors.append("levels/%s.json: \"recruits\": \"%s\" is not in recruits.json" % [id, found.recruits])
 	var seen_ids: Dictionary = {}
 	for found in _scenes:
 		if seen_ids.has(found.id):
@@ -263,6 +305,12 @@ func _check() -> void:
 		_check_scene(found, chapter_ids, seen_ids)
 		if found.triggers.is_empty() and not reached.has(found.id):
 			errors.append("%s: scene \"%s\" has no \"@ trigger\" and no \">>\" leads to it, so it never plays" % [found.source, found.id])
+
+
+## True when a "? recruited <id>" condition names no recruit.
+func condition_needs_recruit(found: StoryScene) -> bool:
+	return found.conditions.any(func(c: Dictionary) -> bool:
+		return c.name == "recruited" and recruit(c.args[0]) == null)
 
 
 func _check_scene(found: StoryScene, chapter_ids: Array, scene_ids: Dictionary) -> void:
@@ -286,6 +334,13 @@ func _check_scene(found: StoryScene, chapter_ids: Array, scene_ids: Dictionary) 
 			errors.append("%s: \"? %s %s\": no such level" % [found.source, condition.name, arg])
 		if condition.name == "seen" and not scene_ids.has(arg):
 			errors.append("%s: \"? seen %s\": no such scene" % [found.source, arg])
+	if not found.fight.is_empty() and not _levels.has(found.fight):
+		errors.append("%s: \"=> %s\": no such level" % [found.source, found.fight])
+	var off_map := Array(found.triggers).any(func(t: String) -> bool: return not t.get_slice(" ", 0) in ["talk", "enter", "before"])
+	if not found.fight.is_empty() and off_map:
+		errors.append("%s: scene \"%s\" starts a fight, so it can only play on the map (talk, enter, before)" % [found.source, found.id])
+	if condition_needs_recruit(found):
+		errors.append("%s: scene \"%s\": \"? recruited\" names someone not in recruits.json" % [found.source, found.id])
 	if not found.next.is_empty() and not scene_ids.has(found.next):
 		errors.append("%s: \">> %s\": no such scene" % [found.source, found.next])
 	for i in found.lines.size():

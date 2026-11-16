@@ -43,6 +43,18 @@ func _save_file() -> void:
 	Progress.use_file(FILE)
 	_check("wins and losses are counted per level", [Progress.wins("camp"), Progress.losses("camp"), Progress.losses("burrow")], [1, 2, 0])
 
+	_check("the roster starts with the knight and the cleric", Progress.roster().map(func(r: Recruit) -> String: return r.id),
+		["knight", "cleric"])
+	Progress.recruit("wren")
+	Progress.use_file(FILE)
+	_check("a recruit stays recruited, in recruits.json's order", Progress.roster().map(func(r: Recruit) -> String: return r.id),
+		["knight", "cleric", "wren"])
+	var v4 := FileAccess.open(FILE, FileAccess.WRITE)
+	v4.store_string(JSON.stringify({"version": 4, "cleared": {"camp": {"turns": 3}}, "drafts": {}, "at": "", "flags": {}, "results": {}}))
+	v4.close()
+	Progress.use_file(FILE)
+	_check("a v4 save moves to v5: kept, with nobody recruited", [Progress.best_turns("camp"), Progress.has_recruited("wren")], [3, false])
+
 
 ## A corrupt or foreign file starts fresh and is kept as .bak, never lost.
 func _broken_files() -> void:

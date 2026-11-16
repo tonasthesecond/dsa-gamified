@@ -1,3 +1,4 @@
+import dsagame.api.Command;
 import dsagame.api.Strategy;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -12,7 +13,7 @@ import java.util.Map;
  */
 public class Submission implements Strategy {
     @SuppressWarnings("unchecked")
-    public String decide(Map<String, Object> state) {
+    public Map<String, Object> decide(Map<String, Object> state) {
         Map<String, Object> me = (Map<String, Object>) state.get("self");
         List<Map<String, Object>> allies = (List<Map<String, Object>>) state.get("allies");
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
@@ -22,7 +23,7 @@ public class Submission implements Strategy {
             party.add(me);
             for (Map<String, Object> ally : party) {
                 if (num(ally, "hp") * 2 < num(ally, "maxHp")) {
-                    return "heal " + ally.get("id");
+                    return Command.use("heal").at((String) ally.get("id"));
                 }
             }
         }
@@ -33,18 +34,18 @@ public class Submission implements Strategy {
                 target = enemy;
             }
         }
-        String command = "attack " + target.get("id");
+        Command command = Command.use("attack").at((String) target.get("id"));
 
         Map<String, Object> crit = (Map<String, Object>) target.get("crit");
         if (crit != null) {
             Map<String, Object> body = (Map<String, Object>) target.get("body");
             List<Integer> found = values(body);
             if (crit.get("id").equals("middle")) {
-                command += " | crit " + found.get(found.size() / 2);
+                command.crit(found.get(found.size() / 2));
             } else if (crit.get("id").equals("cycle_start")) {
-                command += " | crit " + cycleStart(body);
+                command.crit(cycleStart(body));
             } else {
-                command += " | crit " + found.indexOf(Collections.min(found));
+                command.crit(found.indexOf(Collections.min(found)));
             }
         }
 
@@ -57,7 +58,7 @@ public class Submission implements Strategy {
                 Collections.sort(all);
                 int half = all.size() / 2;
                 double median = all.size() % 2 == 1 ? all.get(half) : (all.get(half - 1) + all.get(half)) / 2.0;
-                command += " | median " + median;
+                command.rule("median", median);
             }
         }
         return command;

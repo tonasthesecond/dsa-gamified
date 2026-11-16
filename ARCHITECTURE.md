@@ -72,7 +72,7 @@ different game without changing.
    thread.
 3. `Battle.run()` calls `/start` once (a fresh `Submission`), then `/decide`
    once per student unit per turn. Enemies follow their `Controller`.
-4. Each command (`"attack e1 | crit 4"`) is parsed by `StudentController`,
+4. Each command (a Map: `Command.use("attack").at("e1").crit(4)`) is read by `StudentController`,
    checked by `Battle.use_error`, and run by `Battle.use`. Effects change the
    battle only through `Battle`'s primitives, and the primitives write the log.
 5. The battle ends with a win, a loss, the turn limit, or a student error.

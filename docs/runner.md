@@ -7,15 +7,31 @@ student's code sees. The service knows nothing about the game.
 
 ```java
 public interface Strategy {
-    String decide(Map<String, Object> state);
+    Map<String, Object> decide(Map<String, Object> state);
+    default List<String> party(Map<String, Object> scouting) { return null; }
 }
 ```
 
 - `Submission` is public, in the default package, with a no-arg constructor.
   One is made per battle, so fields last for that battle only.
-- `decide` returns a **command**: the move id, then each target id, space
-  separated. `"attack e1"`, `"cleave e1 e2"`, `"heal cleric"`, `"block"`.
-  The service returns it untouched; the client splits and checks it.
+- `decide` returns a **command**, a Map, most easily built with
+  `dsagame.api.Command` (which is a `LinkedHashMap`):
+
+  | key | value | builder |
+  |---|---|---|
+  | `move` | the move id, required | `Command.use("attack")` |
+  | `targets` | a list of unit ids | `.at("e1")`, `.at("e1", "e2")` |
+  | `crit` | the answer to the target's crit | `.crit(4)` |
+  | `rules` | rule id → answer | `.rule("median", 5.5)` |
+  | `args` | the move's own input (skills) | `.args(0, 3)` |
+
+  The service writes it as JSON without looking inside; the client checks it.
+  A value that isn't a Map, List, String, number, Boolean or null (or a Map
+  that contains itself) is a `bad_return` error. A key the client doesn't know
+  is an error that names it.
+- `party` picks who fights, once, before the first `decide`: up to three ids
+  from `scouting.get("roster")`, or null for the level's own party. Without a
+  `party` method the default returns null.
 - The state is Maps, Lists, Strings, Numbers (whole → `Integer`/`Long`,
   else `Double`), Booleans and null, keys in the order sent. Reading a missing
   key throws, naming it; use `containsKey` for optional keys.
@@ -66,14 +82,13 @@ without one have `"body": null, "crit": null`.
 where `answer` is false for a rule judged from the move alone (such as "hit the
 enemy with the least hp").
 
-**Answers** go after the command, each in a section after a `|`: its label,
-then the answer, read as JSON, else as plain text. The label is `crit` for the
-target's crit, or a rule's `id`:
+**Answers** go in the command: the crit under `crit`, each rule's under its `id`
+in `rules`. They are JSON values, judged as sent (2 and 2.0 are the same):
 
-```
-attack e1 | crit 4
-attack e1 | crit 4 | median 5.5
-attack e1 | crit [1, 3, 4]
+```java
+Command.use("attack").at("e1").crit(4)
+Command.use("attack").at("e1").crit(4).rule("median", 5.5)
+Command.use("attack").at("e1").crit(List.of(1, 3, 4))
 ```
 
 A right crit answer on a move aimed at an enemy runs the move's crit (for
@@ -81,6 +96,43 @@ A right crit answer on a move aimed at an enemy runs the move's crit (for
 A rule can bounce the move when its answer is wrong, or add to it when right;
 its `description` says which. A wrong, missing or unreadable answer only misses
 its reward: it is never an error.
+
+## Kits and skills
+
+A recruit's unit may have a **kit**, its own resources, in every view of it as
+`kit` (null without one); `unit` is its kind. Its moves may take **args** after
+the targets, `.args(0, 3)`, listed in the move's view as `"args": ["index"]`,
+and may have a `cost` (`{"mana": 3}`) and a `skill` (`{"id", "description"}`).
+Wrong args of the right kind, or too little to pay, **fizzle** the move: the
+turn is spent and nothing happens, never an error. The wrong number or kind of
+args is an error, like a bad target.
+
+| kit `id` | fields | changes |
+|---|---|---|
+| `mana` | `mana`, `maxMana` | +1 at the start of each turn, up to `maxMana`; moves spend it |
+| `rope` | `rope`: `{head, nodes: id → {target, next}}`, table in id order, `next` null at the tail | `tag` ties a knot at the tail; `pull` cuts one out |
+
+| skill `id` | move | args | lands on | fizzles when |
+|---|---|---|---|---|
+| `tag` | `tag` | | its target, and ties a knot to it | the target is already on the rope |
+| `pull` | `pull` | `index` k | whoever the k-th knot from the head is tied to (0 is the head) | k is past the end, or that enemy is down |
+| `volley` | `volley` | | each target in order while its hp ≥ the one before | (partly) the first out of order stops it |
+
+## Party
+
+`party(scouting)` runs once, before the first `decide`, on levels that ask:
+
+```json
+{"level": "nest", "slots": 3, "budget": 6,
+ "roster":  [{"id": "knight", "name": "Knight", "unit": "knight", "wage": 2, "hp": 34, "maxHp": 34,
+              "strength": 6, "magic": 0, "speed": 4, "moves": [...], "kit": null, "skill": null}, ...],
+ "enemies": [ ...as in decide's state, intent null... ],
+ "rules":   [ ...as in decide's state... ]}
+```
+
+`budget` is null when there is none. Return up to `slots` distinct roster ids
+whose `wage`s fit the budget, or null for the level's own party. Anything else
+loses the battle with an error that says why.
 
 ## Endpoints
 
@@ -91,6 +143,7 @@ All `POST` with a plain-text body; always HTTP 200 with `status` and `message`.
 | `/build` | `Submission.java`, ≤ 50,000 bytes | `build` |
 | `/start?build=<id>&timeout_ms=<n>` | | `instance`, `console`, `error` |
 | `/decide?instance=<id>` | state JSON, ≤ 1,000,000 bytes | `console`, `action`, `error` |
+| `/party?instance=<id>` | scouting JSON, ≤ 1,000,000 bytes | `console`, `party`, `error` |
 | `/close?build=<id>` | | |
 
 - `/build` compiles against `api/` and `runner/`, javac then TeaVM. A failure,
@@ -113,7 +166,8 @@ The student's mistakes are `status: ok` with `error` = `{kind, message}`:
 
 | kind | when | afterwards |
 |---|---|---|
-| `threw` | constructor or `decide` threw; adds `exception`, `in` | battle can go on |
+| `threw` | constructor, `decide` or `party` threw; adds `exception`, `in` | battle can go on |
+| `bad_return` | returned something that isn't JSON-like, or contains itself | battle can go on |
 | `returned_null` | `decide` returned null | battle can go on |
 | `timeout` | took longer than `timeout_ms` | process killed |
 | `output_limit` | printed over 2,000,000 chars this battle | process gone |

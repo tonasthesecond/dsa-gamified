@@ -274,6 +274,9 @@ func _say(scene: StoryScene, then: Callable) -> void:
 	%Panel.hide()
 	dialogue.finished.connect(func() -> void:
 		Progress.mark_seen(Story.flag(scene))
+		if not scene.fight.is_empty():
+			level_chosen.emit(scene.fight)
+			return
 		_say(Story.follow(scene, _context()), then), CONNECT_ONE_SHOT)
 	dialogue.play(Story.fill(scene, _context()))
 

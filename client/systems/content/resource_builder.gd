@@ -14,6 +14,7 @@ const TYPES := {
 		"guard": preload("res://resources/effects/guard_effect.gd"),
 		"immunity": preload("res://resources/effects/immunity_effect.gd"),
 		"bounce": preload("res://resources/effects/bounce_effect.gd"),
+		"restore": preload("res://resources/effects/restore_effect.gd"),
 	},
 	"Controller": {
 		"student": preload("res://resources/controllers/student_controller.gd"),
@@ -30,6 +31,15 @@ const TYPES := {
 		"cycle_start": preload("res://resources/problems/cycle_start_problem.gd"),
 		"lowest_hp_target": preload("res://resources/problems/lowest_hp_target_problem.gd"),
 		"median_of_all": preload("res://resources/problems/median_of_all_problem.gd"),
+	},
+	"Kit": {
+		"mana": preload("res://resources/kits/mana_kit.gd"),
+		"rope": preload("res://resources/kits/rope_kit.gd"),
+	},
+	"MoveSkill": {
+		"volley": preload("res://resources/skills/volley_skill.gd"),
+		"tag": preload("res://resources/skills/tag_skill.gd"),
+		"pull": preload("res://resources/skills/pull_skill.gd"),
 	},
 }
 ## Classes a file names by id instead of writing inline.
@@ -151,6 +161,10 @@ func _value(property: Dictionary, data: Variant, where: String, current: Variant
 				if item != null:
 					list.append(item)
 			return list
+		TYPE_DICTIONARY:
+			if not data is Dictionary:
+				return _fail(where, "expected an object, like {\"mana\": 3}")
+			return Problem.normalized(data)
 	return _fail(where, "can't be set from a file")
 
 

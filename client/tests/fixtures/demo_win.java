@@ -1,3 +1,4 @@
+import dsagame.api.Command;
 import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
@@ -8,19 +9,19 @@ import java.util.Map;
  */
 public class Submission implements Strategy {
     @SuppressWarnings("unchecked")
-    public String decide(Map<String, Object> state) {
+    public Map<String, Object> decide(Map<String, Object> state) {
         Map<String, Object> self = (Map<String, Object>) state.get("self");
 
         if (knows(self, "heal")) {
             Map<String, Object> hurt = mostHurt((List<Map<String, Object>>) state.get("allies"));
             if (hurt != null && (Integer) hurt.get("hp") * 5 < (Integer) hurt.get("maxHp") * 3) {
-                return "heal " + hurt.get("id");
+                return Command.use("heal").at((String) hurt.get("id"));
             }
         }
 
         // Everyone piles onto the same enemy, so it stops hitting back sooner.
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        return (knows(self, "smite") ? "smite " : "attack ") + enemies.get(0).get("id");
+        return Command.use(knows(self, "smite") ? "smite" : "attack").at((String) enemies.get(0).get("id"));
     }
 
     @SuppressWarnings("unchecked")

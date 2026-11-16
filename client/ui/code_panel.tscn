@@ -48,19 +48,20 @@ gutters_draw_line_numbers = true
 indent_automatic = true
 auto_brace_completion_enabled = true
 auto_brace_completion_highlight_matching = true
-text = "import dsagame.api.Strategy;
+text = "import dsagame.api.Command;
+import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Return a command: the move, then who it hits.
- *   \"attack e1\"   \"cleave e1 e2\"   \"heal cleric\"   \"block\"   \"pass\"
+ *   Command.use(\"attack\").at(\"e1\")   Command.use(\"heal\").at(\"cleric\")   Command.use(\"pass\")
  */
 public class Submission implements Strategy {
     @SuppressWarnings(\"unchecked\")
-    public String decide(Map<String, Object> state) {
+    public Map<String, Object> decide(Map<String, Object> state) {
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get(\"enemies\");
-        return \"attack \" + enemies.get(0).get(\"id\");
+        return Command.use(\"attack\").at((String) enemies.get(0).get(\"id\"));
     }
 }
 "

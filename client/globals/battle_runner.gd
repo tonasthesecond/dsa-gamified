@@ -23,20 +23,22 @@ func submit(source: String, level_id: String) -> void:
 		return
 	var settings := Config.settings
 	_thread = Thread.new()
-	_thread.start(_play.bind(source, level, settings.server_url,
+	# Read on the main thread: the roster comes from the save file.
+	var roster := Progress.roster()
+	_thread.start(_play.bind(source, level, roster, settings.server_url,
 		int(settings.timeout_sec * 1000), settings.decide_timeout_ms))
 
 
 # Worker thread.
-func _play(source: String, level: Level, server_url: String,
+func _play(source: String, level: Level, roster: Array[Recruit], server_url: String,
 		build_timeout_ms: int, decide_timeout_ms: int) -> void:
 	var connection := ServerConnection.new(server_url)
-	var outcome := _build_and_run(connection, source, level, build_timeout_ms, decide_timeout_ms)
+	var outcome := _build_and_run(connection, source, level, roster, build_timeout_ms, decide_timeout_ms)
 	connection.close()
 	_finish.call_deferred(outcome)
 
 
-func _build_and_run(connection: ServerConnection, source: String, level: Level,
+func _build_and_run(connection: ServerConnection, source: String, level: Level, roster: Array[Recruit],
 		build_timeout_ms: int, decide_timeout_ms: int) -> Dictionary:
 	var built := connection.post("/build", source, build_timeout_ms)
 	if built.has("transport"):
@@ -45,7 +47,7 @@ func _build_and_run(connection: ServerConnection, source: String, level: Level,
 		return {"envelope": _envelope(built.get("status"), built.get("message", ""), "", null)}
 
 	var student_code := ServerStudentCode.new(connection, built.build, decide_timeout_ms)
-	var battle := level.create_battle({StudentController.CONTEXT_KEY: student_code})
+	var battle := level.create_battle({StudentController.CONTEXT_KEY: student_code, "roster": roster})
 	battle.on_turn = func(turn: int, max_turns: int) -> void:
 		progress.emit.call_deferred(turn, max_turns)
 	var result := battle.run()

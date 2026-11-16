@@ -12,12 +12,18 @@ signal reset_pressed
 signal state_changed(state: State)
 
 const ERROR_LINE := Color(0.6, 0.12, 0.1, 0.45)
+## A decide() written before commands were Maps: it no longer compiles.
+const OLD_DECIDE := "public\\s+String\\s+decide\\s*\\("
 
 var state: State = State.IDLE
 ## The code the editor starts with, for a level with no draft yet.
 var starter: String = ""
 
 var _error_line: int = -1
+## Above the editor while the code is an old draft: what changed, and a button to take the new starter.
+var _notice: PanelContainer
+var _notice_text: Label
+var _notice_starter: String = ""
 
 @onready var _editor: CodeEdit = %Editor
 @onready var _submit: Button = %Submit
@@ -36,6 +42,7 @@ func _ready() -> void:
 	%Step.pressed.connect(step_pressed.emit)
 	%Skip.pressed.connect(skip_pressed.emit)
 	%Reset.pressed.connect(reset_pressed.emit)
+	_build_notice()
 	_set_state(State.IDLE)
 
 
@@ -57,6 +64,40 @@ func source() -> String:
 func set_source(text: String) -> void:
 	_editor.text = text
 	_editor.clear_undo_history()
+	_notice.hide()
+
+
+## Returns true for code whose decide() still returns a String, from before commands were Maps.
+static func is_old_draft(text: String) -> bool:
+	return RegEx.create_from_string(OLD_DECIDE).search(text) != null
+
+
+## Shows `message` above the editor with a button that swaps the code for `new_starter`; the old code
+## stays until the player presses it.
+func offer_starter(message: String, new_starter: String) -> void:
+	_notice_text.text = message
+	_notice_starter = new_starter
+	_notice.show()
+
+
+func _build_notice() -> void:
+	_notice = PanelContainer.new()
+	_notice.theme_type_variation = &"BarPanel"
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	_notice_text = Label.new()
+	_notice_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_notice_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var button := Button.new()
+	button.text = "Reset to starter"
+	button.theme_type_variation = &"AccentButton"
+	button.pressed.connect(func() -> void: set_source(_notice_starter))
+	row.add_child(_notice_text)
+	row.add_child(button)
+	_notice.add_child(row)
+	_notice.hide()
+	_editor.get_parent().add_child(_notice)
+	_editor.get_parent().move_child(_notice, _editor.get_index())
 
 
 ## Shows how far the battle being played has got.

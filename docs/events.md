@@ -11,20 +11,23 @@ The battle log `Battle` writes and `ReplaySystem` replays, inside the envelope
 `status` is `ok`, `compile_error`, `bad_request` or `runtime_error`; `result`
 is null unless `ok`. When `error` is set, `reason` repeats it.
 
-Every event has `turn` (0 for spawns) and `type`. `unit` and `target` are
+Every event has `turn` (0 for deploys and spawns) and `type`. `unit` and `target` are
 unit ids from `spawn`. `move` names the move an event came from.
 
 | type | fields | ReplaySystem signal |
 |---|---|---|
-| `spawn` | `unit`, `name`, `team`, `hp`, `maxHp`, `body?` | `spawned` |
+| `deploy` | `party` (ids), `picked` (false: the level's own), `wages`, `budget?` | none (`stepped`) |
+| `spawn` | `unit`, `name`, `team`, `hp`, `maxHp`, `body?`, `kit?` | `spawned` |
 | `intent` | `unit`, `action`, `target?`, `targets?`, `move` | `intent` |
-| `action` | `unit`, `action`, `target?`, `targets?`, `move` | `action` |
+| `action` | `unit`, `action`, `target?`, `targets?`, `args?`, `move` | `action` |
 | `damage` | `unit`, `amount`, `hp`, `absorbed?`, `move` | `effect_applied` |
 | `heal` | `unit`, `amount`, `hp`, `move` | `effect_applied` |
 | `guard` | `unit`, `amount`, `move` | `effect_applied` |
 | `blocked` | `unit`, `reason`, `move` | `effect_applied` |
 | `body` | `unit`, `body`, `move` | `effect_applied` |
 | `answer` | `unit`, `question`, `problem`, `right`, `sent`, `expected`, `at?`, `move` | `effect_applied` |
+| `kit` | `unit`, `kit` (the whole kit after the change), `move?` (none at a turn's start) | `effect_applied` |
+| `fizzle` | `unit` (the user), `why`, `partial?` (it landed on fewer targets), `move` | `effect_applied` |
 | `death` | `unit` | `died` |
 | `end` | `won`, `reason` | `ended` |
 | new type with `move` | | `effect_applied` |

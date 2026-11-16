@@ -17,6 +17,10 @@ func _ready() -> void:
 	_cycles()
 	_level_rules()
 	_campaign()
+	_party()
+	_mana()
+	_rope()
+	_volley()
 	_progress()
 	print("ALL BATTLE CHECKS PASSED" if _failures == 0 else "%d BATTLE CHECK(S) FAILED" % _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -27,6 +31,8 @@ func _pipeline_recordings() -> void:
 	var students := {"smoke": _first_enemy, "demo": _demo_win, "worm_test": _worm_crit}
 	for level_id: String in ["yard", "camp", "ford", "burrow", "nest", "pecking_order", "gatehouse", "ouroboros"]:
 		students[level_id] = _campaign_student.bind("lowest")
+	for level_id: String in ["trial_mira", "trial_pip", "trial_wren"]:
+		students[level_id] = _recruit_student
 	for level_id: String in students:
 		var path := "res://tests/fixtures/%s.json" % level_id
 		if not FileAccess.file_exists(path):
@@ -36,6 +42,15 @@ func _pipeline_recordings() -> void:
 			JSON.parse_string(FileAccess.get_file_as_string(path)))
 		var result := _battle(level_id, students[level_id]).run()
 		_check_events("%s, recorded through the server" % level_id, result.events, recorded.result.events)
+	var party_path := "res://tests/fixtures/party_test.json"
+	if FileAccess.file_exists(party_path):
+		var code := ScriptedStudentCode.new(_first_enemy)
+		code.party_fn = func(_s: Dictionary) -> Dictionary: return {"party": ["cleric", "knight"]}
+		var roster: Array[Recruit] = [Content.recruit("knight"), Content.recruit("cleric")]
+		var picked := Content.level("party_test").create_battle({StudentController.CONTEXT_KEY: code, "roster": roster}).run()
+		var recorded_party: Dictionary = ReplaySystem._whole_numbers_to_int(
+			JSON.parse_string(FileAccess.get_file_as_string(party_path)))
+		_check_events("party_test, party() picked through the server", picked.events, recorded_party.result.events)
 
 
 func _rules() -> void:
@@ -74,14 +89,28 @@ func _commands() -> void:
 		var result := _battle("smoke", func(_s: Dictionary) -> Dictionary: return {"action": command}).run()
 		_check("\"%s\": error" % command, result.error, errors[command])
 
-	var not_string := _battle("smoke", func(_s: Dictionary) -> Dictionary:
-		return {"action": {"move": "pass"}}).run()
-	_check("a command that is not a String: error", not_string.error,
-		"Your decide() for Hero returned something that is not a String.")
-
-	var spaced := _battle("smoke", func(s: Dictionary) -> Dictionary:
-		return {"action": "  attack \t " + s.enemies[0].id + " "}).run()
-	_check("extra spaces in a command are fine", spaced.won, true)
+	var as_map := _battle("smoke", func(s: Dictionary) -> Dictionary:
+		return {"action": {"move": "attack", "targets": [s.enemies[0].id]}}).run()
+	_check("a command is a Map: move and targets", as_map.won, true)
+	var bare := _battle("smoke", func(_s: Dictionary) -> Dictionary: return {"action": {"move": "block"}}).run()
+	_check("a command with no targets: none", bare.reason, Battle.OUT_OF_TURNS)
+	var map_errors := {
+		"returned a String (\"attack e1\"), not a command. Build one with Command.use(\"attack\").at(\"e1\").": "attack e1",
+		"returned a command with \"crti\", which a command does not have. It has: move, targets, crit, rules, args.":
+			{"move": "attack", "targets": ["e1"], "crti": 4},
+		"returned a command with no \"move\". Use Command.use(\"pass\") to do nothing.": {"targets": ["e1"]},
+		"returned \"targets\" that are not a list of ids, such as [\"e1\"].": {"move": "attack", "targets": "e1"},
+		"returned \"rules\" that are not a Map of rule id to answer.": {"move": "pass", "rules": [1]},
+		"returned \"args\" that are not a list.": {"move": "pass", "args": 3},
+	}
+	for message: String in map_errors:
+		var sent: Variant = map_errors[message]
+		var result := _battle("smoke", func(_s: Dictionary) -> Dictionary: return {"action": sent, "raw": true}).run()
+		_check("a bad command Map: " + message.get_slice(".", 0), result.error, "Your decide() for Hero " + message)
+	var parsed := StudentController.parse({"move": "attack", "targets": ["e1"], "crit": 4,
+		"rules": {"median": 5.5}, "args": [0, 3]}, "x")
+	_check("a whole command: answers hold the crit and each rule", parsed.action,
+		{"move": "attack", "targets": ["e1"], "args": [0, 3], "answers": {"median": 5.5, "crit": 4}})
 
 	# The knight cleaves both goblins; the cleric blocks.
 	var cleaved := _battle("demo", func(s: Dictionary) -> Dictionary:
@@ -161,9 +190,9 @@ func _student_errors() -> void:
 		"Your decide() for Hero did not return within 1000 ms; is there an infinite loop?")
 
 	var empty := _battle("smoke", func(_s: Dictionary) -> Dictionary:
-		return {"action": "   "}).run()
-	_check("empty command: error", empty.error,
-		"Your decide() for Hero returned an empty command. Return \"pass\" to do nothing.")
+		return {"action": {"move": "  "}}).run()
+	_check("empty move: error", empty.error,
+		"Your decide() for Hero returned a command with no \"move\". Use Command.use(\"pass\") to do nothing.")
 
 	var level: Level = Content.level("smoke")
 	var client := ScriptedStudentCode.new(_first_enemy, {"error": {"kind": "threw",
@@ -440,12 +469,181 @@ func _damage_on(result: BattleResult, unit_id: String, at_turn: int) -> int:
 	return total
 
 
+## party(): null keeps the level's party; a legal pick replaces it; every illegal pick is an error naming why.
+func _party() -> void:
+	var roster: Array[Recruit] = [Content.recruit("knight"), Content.recruit("cleric"), Content.recruit("mira")]
+	var run_with := func(party: Variant, decide: Callable = _first_enemy) -> Battle:
+		var code := ScriptedStudentCode.new(decide)
+		code.party_fn = func(_s: Dictionary) -> Dictionary: return {"party": party}
+		var battle: Battle = Content.level("party_test").create_battle({StudentController.CONTEXT_KEY: code, "roster": roster})
+		battle.run()
+		return battle
+	var seen: Array = []
+	var scouted := ScriptedStudentCode.new(_first_enemy)
+	scouted.party_fn = func(s: Dictionary) -> Dictionary:
+		seen.append(s)
+		return {"party": null}
+	var kept := Content.level("party_test").create_battle({StudentController.CONTEXT_KEY: scouted, "roster": roster})
+	var kept_result := kept.run()
+	var scouting: Dictionary = seen[0]
+	_check("scouting: level, slots, budget", [scouting.level, scouting.slots, scouting.budget], ["party_test", 3, 5])
+	_check("scouting: the roster with wages", scouting.roster.map(func(r: Dictionary) -> Array: return [r.id, r.wage]),
+		[["knight", 2], ["cleric", 2], ["mira", 2]])
+	_check("scouting: a recruit's skill line and kit", [scouting.roster[2].skill != null, scouting.roster[2].kit.id], [true, "mana"])
+	_check("scouting: the enemies, as decide() will see them", scouting.enemies.map(func(e: Dictionary) -> String: return e.id), ["e1", "e2"])
+	var deploy: Dictionary = kept_result.events[0]
+	_check("null: the level's party, logged first", [deploy.type, deploy.party, deploy.picked, deploy.wages, deploy.budget],
+		["deploy", ["knight", "cleric"], false, 4, 5])
+
+	var picked: Battle = run_with.call(["mira", "knight"])
+	var spawns: Array = picked.battle_log.events.filter(func(e: Dictionary) -> bool: return e.type == "spawn" and e.team == "hero")
+	_check("a pick: who spawns, in the order picked", spawns.map(func(e: Dictionary) -> String: return e.unit), ["mira", "knight"])
+	_check("a pick: logged as picked", [picked.battle_log.events[0].party, picked.battle_log.events[0].picked], [["mira", "knight"], true])
+	_check("a pick: a recruit spawns with their kit", spawns[0].kit, {"mana": 2, "maxMana": 6})
+	_check("a pick: recruits get the shared moves", picked.find("mira").find_move("block") != null, true)
+
+	var errors := {
+		"Your party() picked \"bob\", who is not on your roster. It has: knight, cleric, mira.": ["bob"],
+		"Your party() picked knight twice.": ["knight", "knight"],
+		"Your party() picked nobody. Return null to take the level's own party.": [],
+		"Your party() costs 6 in wages, but this level's budget is 5.": ["knight", "cleric", "mira"],
+		"Your party() returned something that is not a List of ids.": "knight",
+	}
+	for message: String in errors:
+		var bad: Battle = run_with.call(errors[message])
+		_check("an illegal party: " + message.get_slice(".", 0), bad.battle_log.events[-1].get("reason"), message)
+	var too_many := Content.level("party_test").create_battle({StudentController.CONTEXT_KEY: ScriptedStudentCode.new(_first_enemy)})
+	too_many.budget = -1
+	too_many.roster.assign([Content.recruit("knight"), Content.recruit("cleric"), Content.recruit("mira"), Content.recruit("pip")])
+	_check("more than three", too_many.party_error(["knight", "cleric", "mira", "pip"]), "Your party() picked 4, but a party has at most 3.")
+	var threw := ScriptedStudentCode.new(_first_enemy)
+	threw.party_fn = func(_s: Dictionary) -> Dictionary:
+		return {"party": null, "error": {"kind": "threw", "exception": "java.lang.RuntimeException", "message": "no", "in": "party"}}
+	var threw_result := Content.level("party_test").create_battle({StudentController.CONTEXT_KEY: threw, "roster": roster}).run()
+	_check("party() threw: error", threw_result.error, "Your party() threw java.lang.RuntimeException: no")
+	var plain := _battle("smoke", _first_enemy).run()
+	_check("a level that doesn't pick: no deploy, no party() call", plain.events[0].type, "spawn")
+
+
+## Mira's mana: a fireball without 3 mana fizzles; mana comes back each turn and with meditate.
+func _mana() -> void:
+	var always := _battle("trial_mira", func(_s: Dictionary) -> Dictionary: return {"action": "fireball e1"}).run()
+	var fizzles := always.events.filter(func(e: Dictionary) -> bool: return e.type == "fizzle")
+	_check("always fireball: loses", [always.won, always.reason], [false, Battle.OUT_OF_TURNS])
+	_check("a fizzle says why", fizzles[0].why, "Fireball needs 3 mana; Mira has 2.")
+	_check("a fizzle is the turn's only effect", always.events.filter(func(e: Dictionary) -> bool:
+		return e.turn == 1 and e.type == "damage").is_empty(), true)
+	var ticks := always.events.filter(func(e: Dictionary) -> bool: return e.type == "kit" and not e.has("move"))
+	_check("mana comes back at the start of a turn", [ticks[0].turn, ticks[0].kit.mana], [2, 3])
+	var spent := always.events.filter(func(e: Dictionary) -> bool: return e.type == "kit" and e.get("move") == "fireball")
+	_check("a fireball spends 3", spent[0].kit.mana, 0)
+	var weak := _battle("trial_mira", func(s: Dictionary) -> Dictionary:
+		return {"action": "fireball e1" if s.self.kit.mana >= 3 else "attack e1"}).run()
+	_check("fireball when there's mana, else attack: still loses", weak.won, false)
+	var wise := _battle("trial_mira", func(s: Dictionary) -> Dictionary:
+		return {"action": "fireball e1" if s.self.kit.mana >= 3 else "meditate"}).run()
+	_check("fireball when there's mana, else meditate: wins", [wise.won, wise.events[-1].turn], [true, 8])
+	var meditated: Array = wise.events.filter(func(e: Dictionary) -> bool: return e.type == "kit" and e.get("move") == "meditate")
+	_check("meditate: 2 back", meditated[0].kit.mana, 4)
+	var capped := _battle("trial_mira", func(_s: Dictionary) -> Dictionary: return {"action": "meditate"}).run()
+	_check("mana stops at maxMana", capped.events.filter(func(e: Dictionary) -> bool: return e.type == "kit").map(
+		func(e: Dictionary) -> int: return e.kit.mana).max(), 6)
+
+
+## Pip's rope: pull k hits the k-th knot from the head; past the end and a downed enemy fizzle.
+func _rope() -> void:
+	var states: Array = []
+	var naive := _battle("trial_pip", func(s: Dictionary) -> Dictionary:
+		states.append(s)
+		return {"action": {"move": "pull", "args": [0]}, "raw": true}).run()
+	var rope: Dictionary = states[0].self.kit.rope
+	var order := RopeKit.order(rope)
+	_check("the rope starts tied to every enemy", order.map(func(k: String) -> String: return rope.nodes[k].target).size(), 4)
+	_check("the ogre is not at the head", rope.nodes[rope.head].target != "e4", true)
+	_check("always pulling the head: loses", naive.won, false)
+	var cut := naive.events.filter(func(e: Dictionary) -> bool: return e.type == "kit" and e.get("move") == "pull")
+	_check("a pull cuts the knot out", RopeKit.order(cut[0].kit.rope).size(), 3)
+	var smart := _battle("trial_pip", func(s: Dictionary) -> Dictionary:
+		var strongest: Dictionary = s.enemies[0]
+		for enemy: Dictionary in s.enemies:
+			if enemy.strength > strongest.strength:
+				strongest = enemy
+		var knots := RopeKit.order(s.self.kit.rope)
+		var k := -1
+		for i in knots.size():
+			if s.self.kit.rope.nodes[knots[i]].target == strongest.id:
+				k = i
+		if k < 0:
+			return {"action": "tag " + strongest.id}
+		return {"action": {"move": "pull", "args": [k]}, "raw": true}).run()
+	_check("pulling the strongest, wherever it is: wins", smart.won, true)
+	var past := _battle("trial_pip", func(_s: Dictionary) -> Dictionary:
+		return {"action": {"move": "pull", "args": [9]}, "raw": true}).run()
+	_check("a knot past the end fizzles", past.events.filter(func(e: Dictionary) -> bool: return e.type == "fizzle")[0].why,
+		"the rope has 4 knots, so there is no knot 9.")
+	var retag := _battle("trial_pip", func(_s: Dictionary) -> Dictionary: return {"action": "tag e1"}).run()
+	_check_contains("tagging someone on the rope fizzles", retag.events.filter(func(e: Dictionary) -> bool:
+		return e.type == "fizzle")[0].why, "e1 is already on the rope")
+	var no_args := _battle("trial_pip", func(_s: Dictionary) -> Dictionary: return {"action": "pull"}).run()
+	_check("pull without its arg: an error", no_args.error, "Pip tried to use Pull with 0 args, but it takes 1: index.")
+	var text_arg := _battle("trial_pip", func(_s: Dictionary) -> Dictionary:
+		return {"action": {"move": "pull", "args": ["e4"]}, "raw": true}).run()
+	_check("pull with an id: an error", text_arg.error, "Pip tried to use Pull with \"e4\" as arg 0, which should be a whole number.")
+	var extra := _battle("trial_pip", func(_s: Dictionary) -> Dictionary:
+		return {"action": {"move": "tag", "targets": ["e1"], "args": [1]}, "raw": true}).run()
+	_check("args on a move that takes none: an error", extra.error, "Pip tried to use Tag with args, but it takes none.")
+
+
+## Wren's volley: arrows land while the targets go up in hp; the first out of order stops it.
+func _volley() -> void:
+	var by_id := _battle("trial_wren", func(s: Dictionary) -> Dictionary:
+		return {"action": "volley " + " ".join(s.enemies.map(func(e: Dictionary) -> String: return e.id))}).run()
+	var attack := _battle("trial_wren", _first_enemy).run()
+	_check("attacking one at a time: loses", attack.won, false)
+	_check("a volley in the state's order: loses", by_id.won, false)
+	var partial: Array = by_id.events.filter(func(e: Dictionary) -> bool: return e.type == "fizzle")
+	_check("a volley out of order: logged as partial, with why", [partial[0].partial, partial[0].why.ends_with("the volley stops.")], [true, true])
+	var sorted := _battle("trial_wren", func(s: Dictionary) -> Dictionary:
+		var enemies: Array = s.enemies.duplicate()
+		enemies.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.hp < b.hp)
+		return {"action": "volley " + " ".join(enemies.slice(0, 4).map(func(e: Dictionary) -> String: return e.id))}).run()
+	_check("a volley sorted by hp: wins", sorted.won, true)
+	var turn_one: Array = sorted.events.filter(func(e: Dictionary) -> bool: return e.turn == 1 and e.type == "damage" and e.get("move") == "volley")
+	_check("a sorted volley lands all four arrows", turn_one.size(), 4)
+
+
+## A battle for `level_id` with `decide` as the student, and the roster a fresh save starts with.
 func _battle(level_id: String, decide: Callable) -> Battle:
 	var level: Level = Content.level(level_id)
-	return level.create_battle({StudentController.CONTEXT_KEY: ScriptedStudentCode.new(decide)})
+	var roster: Array[Recruit] = []
+	roster.assign(Content.recruits().filter(func(r: Recruit) -> bool: return r.starts))
+	return level.create_battle({StudentController.CONTEXT_KEY: ScriptedStudentCode.new(decide), "roster": roster})
 
 
 # --- Students ---
+
+## Wins every recruit's trial; tests/fixtures/recruits.java is the same in Java.
+func _recruit_student(s: Dictionary) -> Dictionary:
+	match s.self.id:
+		"mira":
+			return {"action": "fireball e1" if s.self.kit.mana >= 3 else "meditate"}
+		"pip":
+			var strongest: Dictionary = s.enemies[0]
+			for enemy: Dictionary in s.enemies:
+				if enemy.strength > strongest.strength:
+					strongest = enemy
+			var knots := RopeKit.order(s.self.kit.rope)
+			for k in knots.size():
+				if s.self.kit.rope.nodes[knots[k]].target == strongest.id:
+					return {"action": {"move": "pull", "args": [k]}, "raw": true}
+			return {"action": "tag " + strongest.id}
+		"wren":
+			var enemies: Array = s.enemies.duplicate()
+			enemies.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				return a.hp < b.hp or (a.hp == b.hp and a.id < b.id))
+			return {"action": "volley " + " ".join(enemies.slice(0, 4).map(func(e: Dictionary) -> String: return e.id))}
+	return _first_enemy(s)
+
 
 func _first_enemy(state: Dictionary) -> Dictionary:
 	return {"action": "attack " + state.enemies[0].id}

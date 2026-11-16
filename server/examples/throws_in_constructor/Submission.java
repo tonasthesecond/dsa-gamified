@@ -7,7 +7,7 @@ public class Submission implements Strategy {
         throw new IllegalStateException("not ready");
     }
 
-    public String decide(Map<String, Object> state) {
+    public Map<String, Object> decide(Map<String, Object> state) {
         return null;
     }
 }

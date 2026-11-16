@@ -11,6 +11,11 @@ signal cleared(level_id: String)
 const ACCENT := Color(1.0, 0.85, 0.3)
 const MUTED := Color(0.6, 0.6, 0.66)
 const CODE_COLOR := Color(0.75, 0.88, 1.0)
+## The three kinds of question, by owner, tagged the same colour everywhere: a monster's crit, a level's
+## rule, a recruit's skill.
+const CRIT_TAG := Color(1.0, 0.5, 0.45)
+const RULE_TAG := ACCENT
+const SKILL_TAG := UnitSprite.FIZZLE_COLOR
 
 ## What a story line can point at with "-> <name>"; a unit id points at its card, "body:<id>" at its body,
 ## and "target" / "body:target" at the unit of the replay event that started the scene.
@@ -84,6 +89,10 @@ func open(level_id: String) -> void:
 	var spec: Level = Content.level(level_id)
 	battle_display.max_turns = spec.max_turns
 	code_panel.set_source(Progress.draft(level_id, starter_for(spec)))
+	if CodePanel.is_old_draft(code_panel.source()):
+		code_panel.offer_starter("This code is from an older version: decide() now returns a Command, "
+			+ "like Command.use(\"attack\").at(\"e1\"), not a String, so it won't compile. "
+			+ "Your code stays here until you reset.", starter_for(spec))
 	code_panel.show_idle()
 	%LevelTitle.text = spec.title
 	%Briefing.text = briefing(spec)
@@ -142,6 +151,9 @@ func _on_stepped(event: Dictionary) -> void:
 func _on_ended(won: bool, reason: String) -> void:
 	if won:
 		Progress.mark_cleared(level, replay.turn)
+		var spec: Level = Content.level(level)
+		if spec != null and not spec.recruits.is_empty():
+			Progress.recruit(spec.recruits)
 		cleared.emit(level)
 	if _result_recorded:
 		return
@@ -211,25 +223,68 @@ static func briefing(spec: Level) -> String:
 				seen[slot.unit] = []
 			seen[slot.unit].append(slot.id)
 	var parts: Array[String] = [_rich(spec.briefing)]
+	parts.append_array(_party_lines(spec))
 	if not seen.is_empty():
 		parts.append(_heading("Enemies"))
 	for kind: UnitDef in seen:
 		var line := "[b]%s[/b] [color=#%s](%s)[/color]" % [kind.name, MUTED.to_html(false), ", ".join(seen[kind])]
 		if kind.crit != null:
-			line += "\nCrit [code]%s[/code]: %s" % [kind.crit.id, _rich(kind.crit.description)]
+			line += "\n%s [code]%s[/code]: %s" % [_tag("CRIT", CRIT_TAG), kind.crit.id, _rich(kind.crit.description)]
 		parts.append(line)
 	if not spec.rules.is_empty():
 		parts.append(_heading("Rules"))
 	for rule in spec.rules:
-		parts.append("[code]%s[/code]: %s" % [rule.id, _rich(rule.description)])
+		parts.append("%s [code]%s[/code]: %s" % [_tag("RULE", RULE_TAG), rule.id, _rich(rule.description)])
 	return "\n".join(parts).strip_edges()
+
+
+## YOUR PARTY: who may fight (the roster, when party() is asked) with each one's skill, wage and the budget.
+static func _party_lines(spec: Level) -> Array[String]:
+	var members: Array[Recruit] = []
+	if spec.pick_party:
+		members = Progress.roster()
+	else:
+		for slot in spec.sides[spec.player_side].units:
+			var found := Content.recruit(slot.id)
+			if found != null and not found.skill.is_empty():
+				members.append(found)
+	var lines: Array[String] = []
+	if members.is_empty():
+		return lines
+	lines.append(_heading("Your party"))
+	if spec.pick_party:
+		var own: Array = spec.sides[spec.player_side].units.map(func(u: LevelUnit) -> String: return u.id)
+		var rule := "party() picks up to %d; null brings %s." % [Battle.PARTY_SLOTS, ", ".join(own)]
+		if spec.budget >= 0:
+			rule += " Budget [b]%d[/b] in wages." % spec.budget
+		lines.append("[color=#%s]%s[/color]" % [MUTED.to_html(false), rule])
+	for member in members:
+		var line := "[b]%s[/b] [color=#%s](%s%s)[/color]" % [member.unit.name, MUTED.to_html(false), member.id,
+			", wage %d" % member.wage if spec.budget >= 0 else ""]
+		if not member.skill.is_empty():
+			line += "\n%s %s" % [_tag("SKILL", SKILL_TAG), _rich(member.skill)]
+		lines.append(line)
+	return lines
+
+
+static func _tag(text: String, color: Color) -> String:
+	return "[color=#%s][b]%s[/b][/color]" % [color.to_html(false), text]
 
 
 static func _heading(text: String) -> String:
 	return "\n[color=#%s][b]%s[/b][/color]" % [ACCENT.to_html(false), text.to_upper()]
 
 
-## Plain text as BBCode, with "quoted" words as code.
+## Plain text as BBCode: `backticked` code as it is, quotes and all, and "quoted" words as code.
 static func _rich(text: String) -> String:
+	var code := "[color=#%s][code]%s[/code][/color]"
 	var quoted := RegEx.create_from_string("\"([^\"\\n]+)\"")
-	return quoted.sub(text.replace("[", "[lb]"), "[color=#%s][code]$1[/code][/color]" % CODE_COLOR.to_html(false), true)
+	var out := ""
+	var pieces := text.split("`")
+	for i in pieces.size():
+		var piece := pieces[i].replace("[", "[lb]")
+		if i % 2 == 1:
+			out += code % [CODE_COLOR.to_html(false), piece]
+		else:
+			out += quoted.sub(piece, code % [CODE_COLOR.to_html(false), "$1"], true)
+	return out
