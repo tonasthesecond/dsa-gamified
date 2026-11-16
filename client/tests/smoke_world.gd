@@ -20,6 +20,7 @@ func _ready() -> void:
 	_layout(world)
 	_first_visit(game)
 	_walking(world)
+	await _camera(world)
 	_talking(world)
 	await _entering(game)
 	await _battle_story(game)
@@ -108,6 +109,19 @@ func _walking(world: WorldMap) -> void:
 	_check("right from nest: pecking order is still locked", [world.step(Vector2.RIGHT, false), world.at], [false, "nest"])
 	_check_contains("the panel names the chapter", world.describe(), "3. Arrays")
 	_check_contains("the panel names the level", world.describe(), "Swarm Nest")
+
+
+## Arriving at a stop never snaps the camera, even when the map repaints right after; it glides onto the hero.
+func _camera(world: WorldMap) -> void:
+	for i in 3:
+		await get_tree().process_frame
+	var before := world.camera.get_screen_center_position()
+	world.step(Vector2(-1, -1), false)  # nest -> ford
+	_check("arriving: the camera has not jumped yet", world.camera.get_screen_center_position().distance_to(before) < 1.0, true)
+	for i in 90:
+		await get_tree().process_frame
+	_check("then it glides onto the hero", world.camera.get_screen_center_position().distance_to(world.hero.global_position) < 4.0, true)
+	world.step(Vector2(1, 1), false)  # back to nest
 
 
 ## An npc is a stop off a level: down from nest is Bea. Her "!" shows while she has a one-time scene to

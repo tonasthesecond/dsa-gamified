@@ -185,7 +185,10 @@ func refresh() -> void:
 		else:
 			node.set_state(MapNode.State.LOCKED, 0)
 	var saved := Progress.location()
-	_place(saved if nodes.has(saved) and is_reachable(saved) else campaign.stages[0].level)
+	var stop := saved if nodes.has(saved) and is_reachable(saved) else campaign.stages[0].level
+	# Snap only when the hero lands somewhere new (the map opening); a repaint after a walk or a talk
+	# leaves the camera gliding.
+	_place(stop, stop != at)
 	queue_redraw()
 
 
