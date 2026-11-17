@@ -28,11 +28,17 @@ public class Server {
     private static final long MAX_CALL_TIMEOUT_MS = 10_000;
     private static final int MAX_STATE_BYTES = 1_000_000;
     private static final Pattern TIMEOUT_MS = Pattern.compile("[0-9]{1,6}");
-    private static final Builds BUILDS = new Builds();
+    /** Running battles at once (ARCHITECTURE.md 4.3: 8 fit 2.5 GB at 320 MB each); DSA_MAX_INSTANCES overrides. */
+    private static final int DEFAULT_MAX_INSTANCES = 8;
+    private static Builds BUILDS;
     private static final Pattern PACKAGE_LINE = Pattern.compile("(?m)^\\s*package\\s");
 
     public static void main(String[] args) throws IOException {
-        HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
+        int port = intFromEnvironment("PORT", 8080);
+        int maxInstances = intFromEnvironment("DSA_MAX_INSTANCES", DEFAULT_MAX_INSTANCES);
+        Sandbox sandbox = Sandbox.fromEnvironment();
+        BUILDS = new Builds(sandbox, maxInstances);
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/build", exchange -> respond(exchange, Server::handleBuild));
         server.createContext("/start", exchange -> respond(exchange, Server::handleStart));
         server.createContext("/party", exchange -> respond(exchange, ex -> handleCall(ex, "party")));
@@ -42,7 +48,20 @@ public class Server {
         // on whichever /decide is sitting out its timeout.
         server.setExecutor(java.util.concurrent.Executors.newCachedThreadPool());
         server.start();
-        System.out.println("Listening on :8080");
+        System.out.println(sandbox.describe() + ", at most " + maxInstances + " running battles");
+        System.out.println("Listening on :" + port);
+    }
+
+    private static int intFromEnvironment(String name, int fallback) {
+        String value = System.getenv(name);
+        if (value == null || value.isBlank()) {
+            return fallback;
+        }
+        int parsed = Integer.parseInt(value.trim());
+        if (parsed < 1) {
+            throw new IllegalArgumentException(name + " must be at least 1");
+        }
+        return parsed;
     }
 
     private interface Handler {
@@ -121,6 +140,9 @@ public class Server {
             timeout = Long.parseLong(timeoutParam);
         }
         Instance instance = BUILDS.start(build, Path.of("runner", "host.js").toAbsolutePath(), timeout);
+        if (instance == null) {
+            return reply("busy", "Every battle slot is in use; try again in a few seconds.", none);
+        }
         String line = instance.call("start");
         return spliceReply(line, "\"instance\":" + quote(instance.id) + ",", none);
     }

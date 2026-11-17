@@ -12,7 +12,7 @@
 ## Commands
 ```bash
 cd server && ./gradlew run                     # serve on :8080
-cd server && tests/e2e.sh                      # Java suite (own server on :8080)
+cd server && tests/e2e.sh                      # Java suite (own servers on :18080, :18081)
 godot --headless --path client res://tests/smoke_battle.tscn   # rules, no server
 godot --headless --path client res://tests/smoke_game.tscn     # whole client, needs server
 godot --headless --path client res://tests/smoke_submit.tscn -- --record   # re-record fixtures
@@ -74,7 +74,7 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
   security), `docs/runner.md` (HTTP + student state), `docs/events.md` (log),
   `DEVELOPMENT.md` (recipes).
 - Planned (see `ARCHITECTURE.md`; don't build unasked): `Codex`; on the server
-  `Sandbox` (bwrap + cgroup), compile slots, `busy`, `/health`; deploy as
+  compile slots, `/health`; deploy as
   Caddy + a systemd unit (no Docker: it blocks bwrap).
 
 ## Coding Style
@@ -141,6 +141,9 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
 - Content mistakes never crash: they land in `Content.errors` (shown on the title
   in debug builds); `smoke_content` and `smoke_world` fail on any.
 - Student code is untrusted: never relax a server limit, never log source.
+  The server runs node in bwrap and won't start without it (`DSA_SANDBOX=off`
+  only on a dev machine without bwrap); `PORT`, `DSA_MAX_INSTANCES`,
+  `DSA_CGROUP=delegate` are its other settings (ARCHITECTURE 4).
   javac must not see the server's classpath (`teavm-jso` = raw JS in node).
 - Each `/decide` is a network round trip in production: keep a winning run
   under ~30 calls and `max_turns` ≤ 50 (a party is at most 3, so ≤ 151 calls).

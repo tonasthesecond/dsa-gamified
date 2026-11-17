@@ -51,6 +51,18 @@ func _ready() -> void:
 	replay.submission_failed.connect(func(_message: String, _line: int) -> void:
 		_pick("lost", {"level": level, "outcome": "compile_error"}))
 
+	replay.submission_failed.connect(func(_message: String, _line: int) -> void:
+		_show_decision(replay.last_decision()))
+	replay.action.connect(func(event: Dictionary) -> void:
+		var entry := replay.decision(int(event.turn), str(event.unit))
+		if not entry.is_empty():
+			_show_decision(entry))
+	replay.battle_reset.connect(func() -> void: code_panel.show_decision({}, ""))
+	replay.ended.connect(func(_won: bool, _reason: String) -> void:
+		var result: Variant = replay.envelope.get("result")
+		if result is Dictionary and not str(result.get("error", "")).is_empty():
+			_show_decision(replay.last_decision()))
+
 	replay.battle_loaded.connect(code_panel.show_battle)
 	code_panel.step_pressed.connect(replay.step)
 	code_panel.skip_pressed.connect(func() -> void:
@@ -141,6 +153,13 @@ func _pick(kind: String, context: Dictionary, arg: String = "") -> void:
 	if scene:
 		_context = context
 		_say(scene)
+
+
+## Shows a decide() call in the code panel, naming its unit as the replay knows it.
+func _show_decision(entry: Dictionary) -> void:
+	var unit := str(entry.get("unit", ""))
+	var unit_name := str(replay.unit_state(unit).get("name", ""))
+	code_panel.show_decision(entry, unit if unit_name.is_empty() else "%s (%s)" % [unit_name, unit])
 
 
 func _on_stepped(event: Dictionary) -> void:

@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Everything the code printed so far.
 var console: String = ""
+## One entry per decide() call, {turn, unit, command, console}, in order; StudentController fills it.
+var decisions: Array[Dictionary] = []
 
 
 ## Makes a fresh Submission: {"error": ...} or {"abort": ...}.
@@ -16,6 +18,6 @@ func party(_scouting: Dictionary) -> Dictionary:
 	return {"party": null, "error": null}
 
 
-## Returns {"action": command, "error": ...} or {"abort": ...}.
+## Returns {"action": command, "error": ..., "console": what this call printed} or {"abort": ...}.
 func decide(_state: Dictionary) -> Dictionary:
 	return {"action": {"move": "pass"}, "error": null}

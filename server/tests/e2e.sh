@@ -8,13 +8,17 @@ cd "$(dirname "$0")/.."
 command -v node >/dev/null || { echo "node is required"; exit 1; }
 command -v python3 >/dev/null || { echo "python3 is required (used to read the responses)"; exit 1; }
 
-ROOT="http://localhost:8080"
+# Its own port, so a server you left running on 8080 is never the one tested.
+PORT="${E2E_PORT:-18080}"
+ROOT="http://localhost:$PORT"
 TMP=$(mktemp -d)
 SERVER_PID=""
+BUSY_PID=""
 fails=0
 
 cleanup() {
     [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null
+    [ -n "$BUSY_PID" ] && kill "$BUSY_PID" 2>/dev/null
     rm -rf "$TMP"
 }
 trap cleanup EXIT
@@ -45,14 +49,23 @@ expect_matches() { # expect_matches <label> <haystack> <regex>
     if echo "$2" | grep -Eq "$3"; then ok "$1"; else bad "$1 (got '$2', want /$3/)"; fi
 }
 
+# This checkout's host.js: every battle this suite starts names it (bwrap binds it), and a
+# server you left running from another checkout does not.
+HOST_JS="$PWD/runner/host.js"
+
 echo "== building and starting the server"
 ./gradlew -q installDist || { echo "build failed"; exit 1; }
-build/install/server/bin/server > "$TMP/server.log" 2>&1 &
+PORT="$PORT" build/install/server/bin/server > "$TMP/server.log" 2>&1 &
 SERVER_PID=$!
-for _ in $(seq 1 60); do
-    curl -s -o /dev/null -X POST "$ROOT/close" && break
-    sleep 1
-done
+wait_for() { # wait_for <root> <log>: stops the suite, with the log, if no server answers
+    for _ in $(seq 1 60); do
+        curl -s -o /dev/null -X POST "$1/close" && return
+        sleep 1
+    done
+    echo "FAIL: no server at $1; its log:"; cat "$2"; exit 1
+}
+wait_for "$ROOT" "$TMP/server.log"
+expect_contains "the server sandboxes battles with bwrap" "$(cat "$TMP/server.log")" "sandbox: bwrap"
 
 echo "== cases"
 
@@ -233,8 +246,33 @@ close_build "$b" floods_output.close.json
 curl -s -X POST "$ROOT/start?build=nope" -o "$TMP/unknown_build.json"
 expect "start an unknown build: status" "$(get "$TMP/unknown_build.json" status)" "unknown_build"
 
+echo "== sandbox and busy"
+b=$(build first_enemy)
+start "$b" sandbox.start.json > /dev/null
+# bwrap forks once into its own pid namespace, so a battle is two bwrap processes.
+expect "a running battle is inside bwrap" "$([ "$(pgrep -fc 'bwrap .*/runner/host.js')" -ge 1 ] && echo yes)" "yes"
+expect "no node runs host.js outside the sandbox" "$(pgrep -fc "^[^ ]*node[^ ]* .*$HOST_JS")" "0"
+close_build "$b" sandbox.close.json
+
+MAIN_ROOT="$ROOT"
+ROOT="http://localhost:$((PORT + 1))"
+PORT=$((PORT + 1)) DSA_MAX_INSTANCES=1 build/install/server/bin/server > "$TMP/busy.log" 2>&1 &
+BUSY_PID=$!
+wait_for "$ROOT" "$TMP/busy.log"
+b1=$(build first_enemy)
+b2=$(build first_enemy)
+start "$b1" busy.start1.json > /dev/null
+start "$b2" busy.start2.json > /dev/null
+expect "over the cap: busy" "$(get "$TMP/busy.start2.json" status)" "busy"
+close_build "$b1" busy.close1.json
+start "$b2" busy.start3.json > /dev/null
+expect "a slot freed: ok" "$(get "$TMP/busy.start3.json" status)" "ok"
+close_build "$b2" busy.close2.json
+kill "$BUSY_PID"; wait "$BUSY_PID" 2>/dev/null; BUSY_PID=""
+ROOT="$MAIN_ROOT"
+
 expect "no build dirs left behind" "$(ls -d /tmp/dsagame-build* 2>/dev/null | wc -l)" "0"
-expect "no node hosts left running" "$(pgrep -fc 'runner/host.js')" "0"
+expect "no node hosts left running" "$(pgrep -fc "$HOST_JS")" "0"
 
 if [ "$fails" -eq 0 ]; then
     echo "ALL TESTS PASSED"

@@ -27,9 +27,12 @@ func pick_party(battle: Battle, scouting: Dictionary) -> Dictionary:
 
 
 func act(battle: Battle, unit: Combatant) -> Dictionary:
-	var reply := _student_code(battle).decide(battle.state_for(unit))
+	var student_code := _student_code(battle)
+	var reply := student_code.decide(battle.state_for(unit))
 	if reply.has("abort"):
 		return reply
+	student_code.decisions.append({"turn": battle.turn, "unit": unit.id,
+		"command": reply.get("action"), "console": str(reply.get("console", ""))})
 	var who := "Your decide() for %s" % unit.display_name()
 	if reply.get("error") != null:
 		return {"error": describe(reply.error, who, unit)}

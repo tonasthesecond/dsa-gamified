@@ -11,6 +11,7 @@ func _ready() -> void:
 	_commands()
 	_stats()
 	_student_errors()
+	_decisions()
 	_seeded()
 	_swapped()
 	_crits()
@@ -216,6 +217,29 @@ func _seeded() -> void:
 	var client := ScriptedStudentCode.new(_demo_win)
 	var reseeded := JSON.stringify(other.create_battle({StudentController.CONTEXT_KEY: client}).run().to_dict(), "", false)
 	_check("demo: another seed gives another battle", first != reseeded, true)
+
+
+## Every decide() call is kept, {turn, unit, command, console}, one per student action, in order.
+func _decisions() -> void:
+	var code := ScriptedStudentCode.new(func(state: Dictionary) -> Dictionary:
+		return {"action": "attack " + state.enemies[0].id, "console": "me=%s" % state.self.id})
+	var result := Content.level("demo").create_battle({StudentController.CONTEXT_KEY: code}).run()
+	var heroes := _events_of(result, "spawn").filter(func(e: Dictionary) -> bool: return e.team == "hero") \
+		.map(func(e: Dictionary) -> String: return e.unit)
+	var actions := _events_of(result, "action").filter(func(e: Dictionary) -> bool: return e.unit in heroes)
+	_check("decisions: one per student action", code.decisions.size(), actions.size())
+	var lined_up := true
+	for i in mini(code.decisions.size(), actions.size()):
+		var entry: Dictionary = code.decisions[i]
+		lined_up = lined_up and entry.turn == actions[i].turn and entry.unit == actions[i].unit \
+			and entry.console == "me=" + entry.unit and entry.command.move == "attack"
+	_check("decisions: each matches its action's turn and unit, command and console", lined_up, true)
+	var threw := ScriptedStudentCode.new(func(_s: Dictionary) -> Dictionary:
+		return {"action": null, "error": {"kind": "threw", "exception": "java.lang.RuntimeException", "message": "boom", "in": "decide"},
+			"console": "before the throw"})
+	Content.level("demo").create_battle({StudentController.CONTEXT_KEY: threw}).run()
+	_check("decisions: the call that threw is kept, with what it printed",
+		threw.decisions.back().console if not threw.decisions.is_empty() else "", "before the throw")
 
 
 ## The same UnitDefs work on either side.

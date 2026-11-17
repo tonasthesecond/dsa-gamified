@@ -5,8 +5,13 @@ The battle log `Battle` writes and `ReplaySystem` replays, inside the envelope
 
 ```json
 {"status": "ok", "message": "", "console": "...",
+ "decisions": [{"turn": 1, "unit": "h1", "command": {"move": "attack", "targets": ["e1"]}, "console": "..."}],
  "result": {"won": true, "reason": "All enemies defeated", "error": "", "events": [...]}}
 ```
+
+`decisions` is one entry per `decide()` call, in order: the turn, the unit it
+decided for, the command it returned (null if it threw) and what it printed.
+Every student `action` event has the entry with the same `turn` and `unit`.
 
 `status` is `ok`, `compile_error`, `bad_request` or `runtime_error`; `result`
 is null unless `ok`. When `error` is set, `reason` repeats it.

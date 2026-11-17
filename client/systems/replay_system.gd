@@ -122,6 +122,20 @@ func unit_state(id: String) -> Dictionary:
 	return _units.get(id, {}).duplicate()
 
 
+## Returns the decide() call behind `unit`'s action on `at_turn`, {turn, unit, command, console}, or {}.
+func decision(at_turn: int, unit: String) -> Dictionary:
+	for entry: Variant in envelope.get("decisions", []):
+		if entry is Dictionary and int(entry.get("turn", -1)) == at_turn and str(entry.get("unit")) == unit:
+			return entry
+	return {}
+
+
+## Returns the last decide() call, or {}: the one that failed when the code threw or answered badly.
+func last_decision() -> Dictionary:
+	var decisions: Variant = envelope.get("decisions", [])
+	return decisions.back() if decisions is Array and not decisions.is_empty() else {}
+
+
 func _clear_state() -> void:
 	cursor = 0
 	turn = 0

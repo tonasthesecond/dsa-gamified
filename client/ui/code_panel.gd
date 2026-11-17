@@ -24,6 +24,10 @@ var _error_line: int = -1
 var _notice: PanelContainer
 var _notice_text: Label
 var _notice_starter: String = ""
+## Under the editor while a battle replays: the decide() call behind the action on screen.
+var _console: PanelContainer
+var _console_title: Label
+var _console_text: Label
 
 @onready var _editor: CodeEdit = %Editor
 @onready var _submit: Button = %Submit
@@ -43,6 +47,7 @@ func _ready() -> void:
 	%Skip.pressed.connect(skip_pressed.emit)
 	%Reset.pressed.connect(reset_pressed.emit)
 	_build_notice()
+	_build_console()
 	_set_state(State.IDLE)
 
 
@@ -100,6 +105,41 @@ func _build_notice() -> void:
 	_editor.get_parent().move_child(_notice, _editor.get_index())
 
 
+func _build_console() -> void:
+	_console = PanelContainer.new()
+	_console.theme_type_variation = &"BarPanel"
+	var column := VBoxContainer.new()
+	_console_title = Label.new()
+	_console_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_console_title.modulate = Color(0.75, 0.88, 1.0)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size.y = 72
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_console_text = Label.new()
+	_console_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_console_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_console_text)
+	column.add_child(_console_title)
+	column.add_child(scroll)
+	_console.add_child(column)
+	_console.hide()
+	_editor.get_parent().add_child(_console)
+	_editor.get_parent().move_child(_console, _editor.get_index() + 1)
+
+
+## Shows one decide() call, {turn, unit, command, console}, made for `who`; {} hides the box.
+func show_decision(entry: Dictionary, who: String) -> void:
+	if entry.is_empty():
+		_console.hide()
+		return
+	var command: Variant = entry.get("command")
+	_console_title.text = "Turn %d · decide() for %s returned %s" % [int(entry.get("turn", 0)), who,
+		"null" if command == null else JSON.stringify(command)]
+	var printed := str(entry.get("console", ""))
+	_console_text.text = printed if not printed.is_empty() else "(printed nothing)"
+	_console.show()
+
+
 ## Shows how far the battle being played has got.
 func show_progress(turn: int, max_turns: int) -> void:
 	_status.text = "Playing turn %d / %d…" % [turn, max_turns]
@@ -145,6 +185,8 @@ func _set_state(new_state: State) -> void:
 		_status.text = "Compiling…"
 	_replay.visible = state == State.REPLAYING
 	_error.visible = state == State.ERROR
+	if state == State.SUBMITTING or state == State.IDLE:
+		_console.hide()
 	state_changed.emit(state)
 
 

@@ -110,7 +110,7 @@ the rules.
 | `TitleScreen` | partial | Built: Continue (only with a save, showing levels cleared) and New game (asks first; the old save is kept as `.bak`). Planned: Settings, and whether the server is reachable (`GET /health`). |
 | `WorldMap` (`world/world_map.tscn`) | partial | A node map built from `content/campaign.json` (rebuilt when content reloads): a coloured region and heading per chapter, a `MapNode` per level (its monster's sprite, locked, open or cleared with its best turns), and paths along `requires`, dashed while closed. The hero stands on a node, walks along an open path in the direction pressed, and `interact` starts the level; the camera keeps it centred, a panel describes where it stands, and `Progress` remembers the node. NPCs (`MapNpc`, one guide per chapter, drawn as their `Character`) are stops off a level that talk on `interact`, with a "!" while they have a one-time scene to play. Story scenes play on arriving in a chapter, talking, and before a level, in a `DialogueBox` with the speaker's portrait. Debug builds: F9 opens every level. Planned: gates between chapters, a menu, mouse clicks on nodes. |
 | `BattleScreen` | built | The switchboard. It wires `CodePanel`, `BattleRunner`, `ReplaySystem` and `BattleDisplay` together and autoplays the replay. Layout: a header (Map button, level title, turn), the stage, then the editor beside the briefing (BBCode, quoted commands as code), so the briefing stays readable during a fight. Esc or Map saves the draft and goes back. |
-| `CodePanel` | partial | Editor, Submit, replay controls, errors. Built: the player's draft per level, saved on Submit and Leave and restored on open, the level's starter code when there is no draft, the progress line (2.1), a `CodeEdit` with line numbers and Java highlighting (`JavaHighlighter`), Ctrl+Enter to submit, and a compile error's line marked and scrolled to. Needed: the decision console (3.6). |
+| `CodePanel` | built | Editor, Submit, replay controls, errors. Built: the player's draft per level, saved on Submit and Leave and restored on open, the level's starter code when there is no draft, the progress line (2.1), a `CodeEdit` with line numbers and Java highlighting (`JavaHighlighter`), Ctrl+Enter to submit, a compile error's line marked and scrolled to, and the decision console (3.6). |
 | `BattleDisplay` | built | One `UnitCard` per unit (`UnitSprite`, name, `HealthBar` with hp, a drain ghost and guard, a move slot showing the telegraphed intent faint and the move in use solid, and a `UnitPopup` on hover with its hp and how each answer about it was last judged), the unit's `BodyView` when it has a body, and a turn counter; the sprite is a `LookCatalog` sprite (or a ColorRect when missing) tinted by side; effects play on the target (a hit stamps the move's icon then blinks and shakes, heal pulses green, guard stamps the shield, numbers float up, a right crit floats `CRIT!`, any other answer its question with ✓ or ✗). Later: the `BodyView`s still planned (3.5). |
 | `Story` (`systems/story/`) | built | Which `StoryScene` plays at a moment: the first, in file order, whose trigger matches (`enter`, `talk`, `before`, `open`, `replay <event>`, `won`, `lost`) and whose conditions hold (`once`, `cleared`, `seen`, `level`, `outcome`, `losses`/`wins`/`turns` compared, `event` fields). Scenes chain with `>>`, fill in `{turns}` and the like, and point at parts of the battle screen, which a `Spotlight` lights while the replay waits. Tutorials, level intros, reactions and npc talk are all scenes. |
 | `Codex` | planned | A reference that can be opened from any screen. It covers the `Strategy` API, the state shape, every move, what Java works under TeaVM, and a page per monster met (its body, its crit, a worked example). Meeting a monster for the first time opens its page. |
@@ -120,7 +120,7 @@ the rules.
 
 | component | status | role |
 |---|---|---|
-| `BattleRunner` | built | `submit(source, level_id)`: build, play on a worker thread, emit `result_ready(envelope)` or `submit_failed(reason)`. Built: the `progress` signal. Planned: a retry with backoff when the server answers `busy`. |
+| `BattleRunner` | built | `submit(source, level_id)`: build, play on a worker thread, emit `result_ready(envelope)` or `submit_failed(reason)`. Built: the `progress` signal, the envelope's `decisions` (3.6), and retrying `/start` with growing waits (~15 s in all, `ServerStudentCode`) while the server answers `busy`. |
 | `Config` | built | `ServerConfig` resource: `server_url`, timeouts, `default_level`. On web, the page's own origin + `web_path` (`/api`). |
 | `Progress` | partial | The save file `user://progress.json`: `{version, cleared: {level: {turns, at}}, drafts: {level: source}, at: stop, flags: {flag: true}, results: {level: {wins, losses}}}` (v4; `at` is the map stop stood on, `flags` the story scenes played, `scene:<id>`). Built: it keeps the fewest turns per level, writes through a `.tmp` file on every change, migrates an older version forward, keeps an unreadable or unknown-version file as `.bak`, and New game keeps the old save as `.bak`. On web, Godot keeps `user://` in IndexedDB. Planned: `met` (monsters seen, for the Codex), settings, and **Export code** / **Import code** (a `.java` file) as a backup, because browser storage can be cleared. |
 
@@ -185,10 +185,12 @@ show a right or wrong answer on the target and its body.
 ### 3.6 Debugging student code
 
 Students need to see why their code did what it did. The envelope gains
-`decisions`: one entry per `/decide`, `{turn, unit, command, console}`.
-`CodePanel` shows the entry for the action being replayed. Today the console
-is one block for the whole battle. The full state is not logged, because a
-student can print it.
+`decisions` (built): one entry per `/decide`, `{turn, unit, command,
+console}`, recorded by `StudentController` (also the call that threw or
+answered badly, so its prints show). `CodePanel` shows the entry for the
+action being replayed under the editor, and the last one when the battle
+ends in an error. `console` stays as the whole battle's output. The full
+state is not logged, because a student can print it.
 
 ### 3.7 Web export
 
@@ -210,9 +212,12 @@ student can print it.
   20–169 ms), of which the service took 11 ms; one call started every 69 ms
   (median). So a 30-call battle spends ~2 s on calls, plus the network's round
   trip per call, which is not measured yet. `/build` took 1.1–2.0 s, `/start`
-  0.4–0.6 s. A page in a background tab gets almost no frames, so its calls
-  stall: a battle started there did not finish (a student who switches tabs
-  mid-battle may lose it to the `decide_timeout_ms` timeout; untested).
+  0.4–0.6 s.
+- **Checked (2026-11-17, headless Chromium, a real background tab):** a battle
+  whose tab was hidden right after `/start`, for 10 s and for 70 s, played to
+  the end while hidden (calls ~60 ms apart) and replayed when the tab came
+  back, so switching tabs mid-battle is safe. Only a page that gets no
+  frames at all (the desktop app's hidden Browser pane) stalls.
   Fallback if calls are too slow: run `Battle` on the main thread as a step machine
   (`Battle.step()` per action) that waits on an async `HTTPRequest` between steps.
   The rules, the log and the tests stay the same; only `BattleRunner` and the loop
@@ -232,9 +237,9 @@ Knows nothing about the game. It compiles one Java file and runs `decide`.
 |---|---|---|
 | `Server` | built | `/build`, `/start`, `/decide`, `/close`. Always HTTP 200 with a `status`. Planned: `GET /health` (`{status, builds, instances}`). |
 | Compile step (`Server.javac`, `Server.teavm`) | partial | Built: javac then TeaVM, in-process, with the source in a temp directory. Needed: see 4.1. |
-| `Builds` | partial | Builds by id, one running instance each, closed after 60 s idle. Planned: a cap on running instances (`MAX_INSTANCES`, sized from memory in 4.3). Over the cap, `/start` answers a new status `busy`. Also planned: a compile cache keyed by the SHA-256 of the source. |
-| `Instance` | partial | One node process per battle, with a per-call timeout and an output cap. Planned: started through `Sandbox`. |
-| `Sandbox` | planned | Starts node with `bwrap --unshare-all --die-with-parent`: no network, read-only binds of node and the build's directory only, a fresh `tmpfs` `/tmp`. Each instance gets its own cgroup (`memory.max` 320 MB, `pids.max` 16), which the service can create because its systemd unit has `Delegate=yes`. No `RLIMIT_AS`: V8 reserves far more address space than it uses, so an address-space limit breaks node. |
+| `Builds` | partial | Builds by id, one running instance each, closed after 60 s idle. Built: a cap on running instances (`DSA_MAX_INSTANCES`, default 8, sized from memory in 4.3); over it, `/start` answers `busy`. Planned: a compile cache keyed by the SHA-256 of the source. |
+| `Instance` | built | One node process per battle, with a per-call timeout and an output cap, started through `Sandbox`. |
+| `Sandbox` | built | Starts node with `bwrap --unshare-all --die-with-parent --new-session --clearenv`: no network, a read-only root holding `/usr`, `host.js` and the build's `classes.js` only, a fresh `tmpfs` `/tmp`. `DSA_SANDBOX=off` runs node bare, for a machine without bwrap; the service refuses to start if bwrap was asked for and does not work. With `DSA_CGROUP=delegate` (the systemd unit sets it with `Delegate=yes`) each instance gets its own cgroup (`memory.max` 320 MB, no swap, `pids.max` 16), joined before node starts and killed with `cgroup.kill`; the service first moves itself into a `service` child, since cgroup v2 only hands controllers to children of a cgroup with no processes. Not yet run under a real delegated unit. No `RLIMIT_AS`: V8 reserves far more address space than it uses, so an address-space limit breaks node. |
 | `runner/` (`Runner`, `Json`, `StrictMap`, `host.js`) | built | Inside TeaVM, next to the student's code. Flat, default package, TeaVM subset only. |
 | `api/` (`Strategy`) | built | What students implement. `dsagame-api.jar` is for students who want to code in their own IDE. |
 
@@ -262,8 +267,9 @@ Student code is untrusted. The defences, from outside in:
 3. **Contract limits** (built): source ≤ 50 KB, state ≤ 1 MB, call timeout
    1–10,000 ms, output ≤ 2,000,000 chars a battle, node heap 256 MB.
 4. **Compile isolation** (4.1): no JS interop (built), limited compile slots and time (planned).
-5. **Sandbox** (planned): no network, nothing writable except `/tmp`, memory
-   and process count limited per battle, killed with the service.
+5. **Sandbox** (built; cgroups not yet run under the real unit): no network,
+   nothing writable except `/tmp`, memory and process count limited per
+   battle, killed with the service.
 
 Not defended: a student editing the client to report a win. That is
 acceptable while there is no grading (section 1).
@@ -299,8 +305,8 @@ acceptable while there is no grading (section 1).
 | Battle log + envelope | `docs/events.md` | Fields and event types are only added. Any new event caused by a move carries `move`. |
 | Save file | `globals/progress.gd` | Has a `version` and migrates forward. A broken file is renamed to `.bak` and a fresh one is started. |
 
-Built: `spawn.body`, the `body` event, the `answer` event. Planned additions, all additive:
-`envelope.decisions`, the `busy` status, `GET /health`.
+Built: `spawn.body`, the `body` event, the `answer` event, `envelope.decisions`, the `busy`
+status. Planned, additive: `GET /health`.
 
 ---
 
@@ -352,7 +358,7 @@ that show the idea wins and the naive approach loses or is slower
 | `smoke_progress` | nothing | save and reload, best turns, corrupt and other-version files, campaign locks, drafts in the editor, the title → world → battle flow |
 | `smoke_world` | nothing | a stop per stage and npc, chapter regions, walking stop to stop, locked paths, arrival scenes once, npc scenes and their "!", a level's before and open scenes, replay scenes pausing, won/lost/compile-error scenes with numbers filled in, the dev unlock, a content reload, the saved stop, v1–v3 saves migrating |
 | `smoke_content` | nothing | the shipped content loads clean; JSON and .dlg formats; mistakes reported with file and line; a later root overriding a file; Story's first-match, once, counts, events and placeholders |
-| `e2e.sh` hardening cases | bwrap | Built: `@JSBody` is a compile error. Planned: network, file write and fork attempts fail as student errors. `busy` appears over the cap. |
+| `e2e.sh` hardening cases | bwrap | Built: `@JSBody` is a compile error; the server says it sandboxes with bwrap and a running battle is inside it; `busy` appears over the cap and clears when a slot frees. Planned: network, file write and fork attempts fail as student errors. |
 | `scripts/load_test.sh` (planned) | server | N parallel battles. It reports p95 `/decide` latency and when `busy` appears. |
 | Web build check (planned) | browser | the exported page plays one battle against the live server (3.7) |
 

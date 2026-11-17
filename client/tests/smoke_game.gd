@@ -41,6 +41,14 @@ func _ready() -> void:
 	print("progress turns seen: ", turns, ", last status: ", status.text)
 	print("code panel state: ", CodePanel.State.keys()[code_panel.state])
 	if code_panel.state == CodePanel.State.REPLAYING:
+		# Stepping to the first student action shows its decide() call under the editor.
+		while not code_panel._console.visible and battle_screen.replay.step():
+			pass
+		print("decision console: ", code_panel._console_title.text if code_panel._console.visible else "<hidden>")
+		if not code_panel._console.visible or not code_panel._console_title.text.begins_with("Turn "):
+			push_error("the decision console did not show a decide() call")
+			get_tree().quit(1)
+			return
 		code_panel.get_node("%Skip").pressed.emit()
 		var editor: TextEdit = code_panel.get_node("%Editor")
 		editor.text = editor.text.replace("return", "return return")

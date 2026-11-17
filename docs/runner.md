@@ -157,6 +157,7 @@ All `POST` with a plain-text body; always HTTP 200 with `status` and `message`.
 | `ok` | the call worked; check `error` |
 | `compile_error` | `/build` failed |
 | `unknown_build` / `unknown_instance` | closed, expired, replaced, or never made |
+| `busy` | `/start` only: every battle slot (`DSA_MAX_INSTANCES`) is in use; try again in a few seconds |
 | `bad_request` | bad `timeout_ms`, body too large, state not a JSON object |
 | `runtime_error` | the service itself failed |
 

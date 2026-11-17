@@ -26,6 +26,8 @@ final class Instance {
     private final BlockingQueue<String> fromNode = new LinkedBlockingQueue<>();
     private final long timeoutMillis;
     private boolean dead;
+    /** Releases the instance's cgroup when it dies. */
+    private Sandbox sandbox;
 
     private Instance(String id, Process process, long timeoutMillis) {
         this.id = id;
@@ -50,13 +52,15 @@ final class Instance {
         reader.start();
     }
 
-    static Instance start(String id, Path classesJs, Path hostJs, long timeoutMillis) throws IOException {
-        ProcessBuilder pb = new ProcessBuilder(
-                "node", "--max-old-space-size=" + Server.NODE_HEAP_MB, hostJs.toString(), classesJs.toString());
+    static Instance start(String id, Sandbox sandbox, Path classesJs, Path hostJs, long timeoutMillis)
+            throws IOException {
+        ProcessBuilder pb = new ProcessBuilder(sandbox.command(id, hostJs, classesJs));
         // host.js writes only replies to stdout; anything on stderr is node itself
         // failing, which the reply already reports as crashed.
         pb.redirectError(ProcessBuilder.Redirect.DISCARD);
-        return new Instance(id, pb.start(), timeoutMillis);
+        Instance instance = new Instance(id, pb.start(), timeoutMillis);
+        instance.sandbox = sandbox;
+        return instance;
     }
 
     /**
@@ -106,6 +110,9 @@ final class Instance {
     synchronized void kill() {
         dead = true;
         process.destroyForcibly();
+        if (sandbox != null) {
+            sandbox.release(id);
+        }
     }
 
     /** Shaped like host.js's replies: decide's has "action", party's "party", start's neither. */
