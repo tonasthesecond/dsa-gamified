@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 command -v node >/dev/null || { echo "node is required"; exit 1; }
 command -v python3 >/dev/null || { echo "python3 is required (used to read the responses)"; exit 1; }
 
-# Its own port, so a server you left running on 8080 is never the one tested.
+# Its own ports (PORT to PORT+2), so a server you left running on 8080 is never the one tested.
 PORT="${E2E_PORT:-18080}"
 ROOT="http://localhost:$PORT"
 TMP=$(mktemp -d)
@@ -243,8 +243,43 @@ decide "$i" floods_output.decide.json
 expect "floods output: error kind" "$(get "$TMP/floods_output.decide.json" error.kind)" "output_limit"
 close_build "$b" floods_output.close.json
 
+build tries_network > /dev/null
+expect "opening a socket: status" "$(get "$TMP/tries_network.build.json" status)" "compile_error"
+expect_contains "opening a socket: names the class and line" \
+    "$(get "$TMP/tries_network.build.json" message)" "Submission.java:9: Class java.net.Socket was not found"
+build tries_process > /dev/null
+expect "starting a process: status" "$(get "$TMP/tries_process.build.json" status)" "compile_error"
+expect_contains "starting a process: names the class" \
+    "$(get "$TMP/tries_process.build.json" message)" "java.lang.ProcessBuilder was not found"
+rm -f /tmp/escaped.txt
+b=$(build tries_file)
+i=$(start "$b" tries_file.start.json)
+decide "$i" tries_file.decide.json
+expect_contains "writing a file: it fails inside the student's code" \
+    "$(get "$TMP/tries_file.decide.json" action.args.0)" "FileNotFoundException"
+expect "writing a file: nothing lands on disk" "$([ -e /tmp/escaped.txt ] && echo written || echo none)" "none"
+close_build "$b" tries_file.close.json
+
 curl -s -X POST "$ROOT/start?build=nope" -o "$TMP/unknown_build.json"
 expect "start an unknown build: status" "$(get "$TMP/unknown_build.json" status)" "unknown_build"
+
+echo "== cache and health"
+close_build "$(build first_enemy)" uncached.close.json
+started=$(date +%s%N)
+b=$(build first_enemy)
+elapsed_ms=$((($(date +%s%N) - started) / 1000000))
+if [ "$elapsed_ms" -le 300 ]; then ok "the same source again comes from the cache (${elapsed_ms} ms)"; \
+    else bad "the same source again took ${elapsed_ms} ms; want the cache"; fi
+i=$(start "$b" cached.start.json)
+decide "$i" cached.decide.json
+expect "a cached build plays" "$(get "$TMP/cached.decide.json" action)" '{"move":"attack","targets":["e3"]}'
+curl -s "$ROOT/health" -o "$TMP/health.json"
+expect "health: status" "$(get "$TMP/health.json" status)" "ok"
+expect "health: counts the running battle" "$(get "$TMP/health.json" instances)" "1"
+expect "health: nothing compiling" "$(get "$TMP/health.json" compiling)" "0"
+close_build "$b" cached.close.json
+expect_contains "the log has one line per request" "$(cat "$TMP/server.log")" '{"endpoint":"/health","status":"ok"'
+expect "the log never holds source" "$(grep -c 'implements Strategy' "$TMP/server.log")" "0"
 
 echo "== sandbox and busy"
 b=$(build first_enemy)
@@ -268,6 +303,16 @@ close_build "$b1" busy.close1.json
 start "$b2" busy.start3.json > /dev/null
 expect "a slot freed: ok" "$(get "$TMP/busy.start3.json" status)" "ok"
 close_build "$b2" busy.close2.json
+kill "$BUSY_PID"; wait "$BUSY_PID" 2>/dev/null; BUSY_PID=""
+
+echo "== compile time limit"
+ROOT="http://localhost:$((PORT + 2))"
+PORT=$((PORT + 2)) DSA_COMPILE_TIMEOUT_MS=50 build/install/server/bin/server > "$TMP/slow.log" 2>&1 &
+BUSY_PID=$!
+wait_for "$ROOT" "$TMP/slow.log"
+build first_enemy > /dev/null
+expect "too slow to compile: status" "$(get "$TMP/first_enemy.build.json" status)" "compile_error"
+expect_contains "too slow to compile: says so" "$(get "$TMP/first_enemy.build.json" message)" "longer than 50 ms"
 kill "$BUSY_PID"; wait "$BUSY_PID" 2>/dev/null; BUSY_PID=""
 ROOT="$MAIN_ROOT"
 

@@ -38,6 +38,14 @@ final class Builds {
             return t;
         });
         janitor.scheduleAtFixedRate(this::expire, 10, 10, TimeUnit.SECONDS);
+        // A stopped service (systemd restart, Ctrl+C) leaves no build dirs or battles behind.
+        Runtime.getRuntime().addShutdownHook(new Thread(this::closeAll, "builds-shutdown"));
+    }
+
+    private void closeAll() {
+        for (String id : new ArrayList<>(builds.keySet())) {
+            close(id);
+        }
     }
 
     /** Takes ownership of workDir, which holds out/classes.js. */
@@ -79,6 +87,15 @@ final class Builds {
                 return startInstance(build, hostJs, timeoutMillis);
             }
         }
+    }
+
+    /** Builds kept now. */
+    int size() {
+        return builds.size();
+    }
+
+    int maxInstances() {
+        return maxInstances;
     }
 
     /** Node processes alive now. */

@@ -12,13 +12,14 @@
 ## Commands
 ```bash
 cd server && ./gradlew run                     # serve on :8080
-cd server && tests/e2e.sh                      # Java suite (own servers on :18080, :18081)
+cd server && tests/e2e.sh                      # Java suite (own servers on :18080-18082)
 godot --headless --path client res://tests/smoke_battle.tscn   # rules, no server
 godot --headless --path client res://tests/smoke_game.tscn     # whole client, needs server
 godot --headless --path client res://tests/smoke_submit.tscn -- --record   # re-record fixtures
 ```
 Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_world`, `smoke_content` (no server),
-`smoke_submit` (server).
+`smoke_submit` (server). Client tests use `server_config.tres`'s :8080; `-- --server <url>`
+points them (or the game) at another server, e.g. this checkout's on another `PORT`.
 
 ## Architecture
 - **Screens**: `main.tscn` is `Game`, which switches `TitleScreen` →
@@ -73,8 +74,7 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
 - References: `ARCHITECTURE.md` (full product: built vs planned, deployment,
   security), `docs/runner.md` (HTTP + student state), `docs/events.md` (log),
   `DEVELOPMENT.md` (recipes).
-- Planned (see `ARCHITECTURE.md`; don't build unasked): `Codex`; on the server
-  compile slots, `/health`; deploy as
+- Planned (see `ARCHITECTURE.md`; don't build unasked): `Codex`; deploy as
   Caddy + a systemd unit (no Docker: it blocks bwrap).
 
 ## Coding Style
@@ -143,7 +143,8 @@ Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_w
 - Student code is untrusted: never relax a server limit, never log source.
   The server runs node in bwrap and won't start without it (`DSA_SANDBOX=off`
   only on a dev machine without bwrap); `PORT`, `DSA_MAX_INSTANCES`,
-  `DSA_CGROUP=delegate` are its other settings (ARCHITECTURE 4).
+  `DSA_CGROUP=delegate` are its other settings (ARCHITECTURE 4); `DSA_COMPILE_TIMEOUT_MS` can
+  only lower the 20 s compile limit, for tests.
   javac must not see the server's classpath (`teavm-jso` = raw JS in node).
 - Each `/decide` is a network round trip in production: keep a winning run
   under ~30 calls and `max_turns` ≤ 50 (a party is at most 3, so ≤ 151 calls).

@@ -7,6 +7,11 @@ extends RefCounted
 ## body is a JSON object is taken as that 200.
 const WEB_UNKNOWN_CODE := 0
 
+## How long to wait before each retry while the service answers "busy" (~15 s in all).
+const BUSY_WAITS_MS: Array[int] = [500, 1000, 2000, 3000, 4000, 5000]
+## Shown after "Could not reach the server: " when it stays busy.
+const STILL_BUSY := "it is busy with other students' code; try again in a minute."
+
 ## Between polls: on web a request only moves when the browser hands it on, so spinning only burns the core.
 var _wait_usec := 1000 if OS.has_feature("web") else 50
 var _client := HTTPClient.new()
@@ -73,6 +78,17 @@ func post(path: String, body: String, timeout_ms: int) -> Dictionary:
 	if not parsed is Dictionary:
 		return {"transport": "%s did not answer with a JSON object" % _where(path)}
 	return parsed
+
+
+## Like post, but retries while the service answers "busy"; still busy at the end is {"transport": STILL_BUSY}.
+func post_when_free(path: String, body: String, timeout_ms: int) -> Dictionary:
+	var reply := post(path, body, timeout_ms)
+	for wait_ms in BUSY_WAITS_MS:
+		if reply.get("status") != "busy":
+			return reply
+		OS.delay_msec(wait_ms)  # a worker thread, so waiting blocks nothing on screen
+		reply = post(path, body, timeout_ms)
+	return {"transport": STILL_BUSY} if reply.get("status") == "busy" else reply
 
 
 ## Closes the connection.

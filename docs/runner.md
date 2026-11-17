@@ -136,7 +136,7 @@ loses the battle with an error that says why.
 
 ## Endpoints
 
-All `POST` with a plain-text body; always HTTP 200 with `status` and `message`.
+All `POST` with a plain-text body except `/health` (`GET`); always HTTP 200 with `status` and `message`.
 
 | endpoint | body | answer |
 |---|---|---|
@@ -145,9 +145,14 @@ All `POST` with a plain-text body; always HTTP 200 with `status` and `message`.
 | `/decide?instance=<id>` | state JSON, ≤ 1,000,000 bytes | `console`, `action`, `error` |
 | `/party?instance=<id>` | scouting JSON, ≤ 1,000,000 bytes | `console`, `party`, `error` |
 | `/close?build=<id>` | | |
+| `/health` | | `builds`, `instances`, `max_instances`, `compiling`, `waiting` |
 
 - `/build` compiles against `api/` and `runner/`, javac then TeaVM. A failure,
-  or a `package` line, is `compile_error` with `Submission.java:N: error: ...`.
+  or a `package` line, is `compile_error` with `Submission.java:N: error: ...`;
+  Java the game lacks (`java.net`, `ProcessBuilder`) is a TeaVM problem,
+  `Submission.java:N: Class ... was not found`. Two compile at once and a
+  compile stops after 20 s (a `compile_error` that says so). The same source
+  again comes from a cache.
 - `/start` starts a node process and a fresh `Submission`, replacing the
   build's previous one. `timeout_ms` is per call, 1–10,000, default 1,000.
 - `/close` deletes the build. Builds idle for 60 s are closed anyway.
@@ -157,7 +162,7 @@ All `POST` with a plain-text body; always HTTP 200 with `status` and `message`.
 | `ok` | the call worked; check `error` |
 | `compile_error` | `/build` failed |
 | `unknown_build` / `unknown_instance` | closed, expired, replaced, or never made |
-| `busy` | `/start` only: every battle slot (`DSA_MAX_INSTANCES`) is in use; try again in a few seconds |
+| `busy` | `/build`: no compile slot freed up within 8 s; `/start`: every battle slot (`DSA_MAX_INSTANCES`) is in use. Try again in a few seconds (the client retries for ~15 s) |
 | `bad_request` | bad `timeout_ms`, body too large, state not a JSON object |
 | `runtime_error` | the service itself failed |
 

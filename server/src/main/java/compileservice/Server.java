@@ -1,24 +1,21 @@
 package compileservice;
 
-import java.io.File;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.tools.*;
-import org.teavm.diagnostics.DefaultProblemTextConsumer;
-import org.teavm.tooling.TeaVMTool;
 import com.sun.net.httpserver.*;
-import java.io.ByteArrayOutputStream;
 
 /**
  * Runs student code for the Godot client and knows nothing about the game:
  * /build compiles a Submission, /start makes a fresh one, /party hands it the
  * scouting report and returns who it picks, /decide hands it a state and
- * returns its command, /close throws the build away. See ../docs/runner.md.
+ * returns its command, /close throws the build away, /health says how busy it
+ * is. See ../docs/runner.md.
  */
 public class Server {
     private static final int MAX_BODY_BYTES = 50_000;
@@ -31,6 +28,10 @@ public class Server {
     /** Running battles at once (ARCHITECTURE.md 4.3: 8 fit 2.5 GB at 320 MB each); DSA_MAX_INSTANCES overrides. */
     private static final int DEFAULT_MAX_INSTANCES = 8;
     private static Builds BUILDS;
+    private static Compiler COMPILER;
+    /** A response's status and, for a student's mistake, its error kind: for the request log. */
+    private static final Pattern STATUS = Pattern.compile("^\\{\"status\":\"([a-z_]+)\"");
+    private static final Pattern ERROR_KIND = Pattern.compile("\"error\":\\{\"kind\":\"([a-z_]+)\"");
     private static final Pattern PACKAGE_LINE = Pattern.compile("(?m)^\\s*package\\s");
 
     public static void main(String[] args) throws IOException {
@@ -38,12 +39,14 @@ public class Server {
         int maxInstances = intFromEnvironment("DSA_MAX_INSTANCES", DEFAULT_MAX_INSTANCES);
         Sandbox sandbox = Sandbox.fromEnvironment();
         BUILDS = new Builds(sandbox, maxInstances);
+        COMPILER = new Compiler(intFromEnvironment("DSA_COMPILE_TIMEOUT_MS", (int) Compiler.TIMEOUT_MS));
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/build", exchange -> respond(exchange, Server::handleBuild));
         server.createContext("/start", exchange -> respond(exchange, Server::handleStart));
         server.createContext("/party", exchange -> respond(exchange, ex -> handleCall(ex, "party")));
         server.createContext("/decide", exchange -> respond(exchange, ex -> handleCall(ex, "decide")));
         server.createContext("/close", exchange -> respond(exchange, Server::handleClose));
+        server.createContext("/health", exchange -> respond(exchange, Server::handleHealth));
         // The default executor is one thread, which would make every battle wait
         // on whichever /decide is sitting out its timeout.
         server.setExecutor(java.util.concurrent.Executors.newCachedThreadPool());
@@ -68,8 +71,9 @@ public class Server {
         String handle(HttpExchange exchange) throws Exception;
     }
 
-    /** Always 200, always JSON, always a status. */
+    /** Always 200, always JSON, always a status; logs one line per request, never the source. */
     private static void respond(HttpExchange exchange, Handler handler) throws IOException {
+        long started = System.nanoTime();
         String body;
         try {
             body = handler.handle(exchange);
@@ -82,6 +86,16 @@ public class Server {
         exchange.sendResponseHeaders(200, resp.length);
         exchange.getResponseBody().write(resp);
         exchange.close();
+        log(exchange.getRequestURI().getPath(), body, (System.nanoTime() - started) / 1_000_000);
+    }
+
+    /** {"endpoint", "status", "ms", "kind"?}: what the journal keeps of a request. */
+    private static void log(String endpoint, String body, long ms) {
+        Matcher status = STATUS.matcher(body);
+        Matcher kind = ERROR_KIND.matcher(body);
+        System.out.println("{\"endpoint\":" + quote(endpoint) + ",\"status\":"
+                + quote(status.find() ? status.group(1) : "?") + ",\"ms\":" + ms
+                + (kind.find() ? ",\"kind\":" + quote(kind.group(1)) : "") + "}");
     }
 
     /** POST /build, body Submission.java: compiles it and keeps it for /start. */
@@ -97,27 +111,21 @@ public class Server {
                     "Remove the package line: Submission must be in the default package.",
                     "\"build\":null");
         }
-        Path workDir = Files.createTempDirectory("dsagame-build");
-        boolean kept = false;
-        try {
-            Files.writeString(workDir.resolve("Submission.java"), source);
-            copySources(Path.of("api"), workDir);
-            copySources(Path.of("runner"), workDir);
-            String problems = javac(workDir);
-            if (problems == null) {
-                problems = teavm(workDir);
-            }
-            if (problems != null) {
-                return reply("compile_error", problems, "\"build\":null");
-            }
-            String id = BUILDS.add(workDir);
-            kept = true;
-            return reply("ok", "", "\"build\":" + quote(id));
-        } finally {
-            if (!kept) {
-                deleteTree(workDir);
-            }
+        Compiler.Result compiled = COMPILER.compile(source);
+        if (compiled.busy) {
+            return reply("busy", "Every compile slot is in use; try again in a few seconds.", "\"build\":null");
         }
+        if (compiled.problems != null) {
+            return reply("compile_error", compiled.problems, "\"build\":null");
+        }
+        return reply("ok", "", "\"build\":" + quote(BUILDS.add(compiled.workDir)));
+    }
+
+    /** GET /health: whether the service is up, and how busy it is. */
+    private static String handleHealth(HttpExchange exchange) {
+        return reply("ok", "", "\"builds\":" + BUILDS.size(), "\"instances\":" + BUILDS.running(),
+                "\"max_instances\":" + BUILDS.maxInstances(), "\"compiling\":" + COMPILER.compiling(),
+                "\"waiting\":" + COMPILER.waiting());
     }
 
     /** POST /start?build=&amp;timeout_ms=: a fresh node process and a fresh Submission. */
@@ -211,79 +219,6 @@ public class Server {
         }
         sb.append('}');
         return sb.toString();
-    }
-
-    /** Copies every .java file under root into workDir, keeping its package directories. */
-    private static void copySources(Path root, Path workDir) throws IOException {
-        List<Path> sources = javaSources(root);
-        for (Path source : sources) {
-            Path target = workDir.resolve(root.relativize(source).toString());
-            Files.createDirectories(target.getParent());
-            Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
-        }
-    }
-
-    private static List<Path> javaSources(Path root) throws IOException {
-        List<Path> sources = new ArrayList<>();
-        try (DirectoryStream<Path> entries = Files.newDirectoryStream(root)) {
-            for (Path entry : entries) {
-                if (Files.isDirectory(entry)) {
-                    sources.addAll(javaSources(entry));
-                } else if (entry.getFileName().toString().endsWith(".java")) {
-                    sources.add(entry);
-                }
-            }
-        }
-        Collections.sort(sources);
-        return sources;
-    }
-
-    /** Returns javac's output on failure, or null if everything compiled. */
-    private static String javac(Path workDir) throws IOException {
-        List<String> args = new ArrayList<>();
-        // Only the build's own sources: in-process javac would otherwise see the
-        // server's classpath, where teavm-jso lets student code run raw JS in node.
-        args.add("-classpath");
-        args.add(workDir.toString());
-        args.add("-proc:none");
-        args.add("-d");
-        args.add(workDir.toString());
-        for (Path source : javaSources(workDir)) {
-            args.add(source.toString());
-        }
-        JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-        ByteArrayOutputStream javacErr = new ByteArrayOutputStream();
-        int result = compiler.run(null, null, javacErr, args.toArray(new String[0]));
-        if (result == 0) {
-            return null;
-        }
-        // Strip the temp dir so students see "Submission.java:5: error: ...".
-        return javacErr.toString(StandardCharsets.UTF_8)
-                .replace(workDir + File.separator, "")
-                .replace(workDir.toString(), "");
-    }
-
-    /** Returns TeaVM's problems on failure, or null if the build was clean. */
-    private static String teavm(Path workDir) throws Exception {
-        TeaVMTool tool = new TeaVMTool();
-        tool.setMainClass("Runner");
-        tool.setTargetType(org.teavm.tooling.TeaVMTargetType.JAVASCRIPT);
-        tool.setTargetFileName("classes.js");
-        tool.setClassLoader(new java.net.URLClassLoader(
-            new java.net.URL[]{ workDir.toUri().toURL() }));
-        tool.setTargetDirectory(workDir.resolve("out").toFile());
-        tool.generate();
-
-        DefaultProblemTextConsumer consumer = new DefaultProblemTextConsumer();
-        StringBuilder problems = new StringBuilder();
-        for (var problem : tool.getProblemProvider().getProblems()) {
-            problem.render(consumer);
-            problems.append(consumer.getText()).append("\n");
-        }
-        if (problems.length() == 0) {
-            return null;
-        }
-        return "TeaVM build problems:\n" + problems;
     }
 
     private static Map<String, String> parseQuery(String rawQuery) {

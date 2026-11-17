@@ -41,7 +41,7 @@ func _play(source: String, level: Level, roster: Array[Recruit], server_url: Str
 
 func _build_and_run(connection: ServerConnection, source: String, level: Level, roster: Array[Recruit],
 		build_timeout_ms: int, decide_timeout_ms: int) -> Dictionary:
-	var built := connection.post("/build", source, build_timeout_ms)
+	var built := connection.post_when_free("/build", source, build_timeout_ms)
 	if built.has("transport"):
 		return built
 	if built.get("status") != "ok":

@@ -235,9 +235,9 @@ Knows nothing about the game. It compiles one Java file and runs `decide`.
 
 | component | status | role |
 |---|---|---|
-| `Server` | built | `/build`, `/start`, `/decide`, `/close`. Always HTTP 200 with a `status`. Planned: `GET /health` (`{status, builds, instances}`). |
-| Compile step (`Server.javac`, `Server.teavm`) | partial | Built: javac then TeaVM, in-process, with the source in a temp directory. Needed: see 4.1. |
-| `Builds` | partial | Builds by id, one running instance each, closed after 60 s idle. Built: a cap on running instances (`DSA_MAX_INSTANCES`, default 8, sized from memory in 4.3); over it, `/start` answers `busy`. Planned: a compile cache keyed by the SHA-256 of the source. |
+| `Server` | built | `/build`, `/start`, `/decide`, `/close`, `GET /health` (`{status, builds, instances, max_instances, compiling, waiting}`). Always HTTP 200 with a `status`. Logs one JSON line per request (`endpoint`, `status`, `ms`, the student error's `kind`), never source. |
+| `Compiler` | built | javac in a child process (256 MB heap, killed at the deadline), then TeaVM in-process (cancelled through its progress listener), with the source in a temp directory. Two compile slots; a request waits up to 8 s for one, then gets `busy`. 20 s per compile. A cache of the last 64 sources by SHA-256 (classes.js or the compile errors; never a timeout). See 4.1. |
+| `Builds` | partial | Builds by id, one running instance each, closed after 60 s idle. Built: a cap on running instances (`DSA_MAX_INSTANCES`, default 8, sized from memory in 4.3); over it, `/start` answers `busy`. Stopping the service closes every build. |
 | `Instance` | built | One node process per battle, with a per-call timeout and an output cap, started through `Sandbox`. |
 | `Sandbox` | built | Starts node with `bwrap --unshare-all --die-with-parent --new-session --clearenv`: no network, a read-only root holding `/usr`, `host.js` and the build's `classes.js` only, a fresh `tmpfs` `/tmp`. `DSA_SANDBOX=off` runs node bare, for a machine without bwrap; the service refuses to start if bwrap was asked for and does not work. With `DSA_CGROUP=delegate` (the systemd unit sets it with `Delegate=yes`) each instance gets its own cgroup (`memory.max` 320 MB, no swap, `pids.max` 16), joined before node starts and killed with `cgroup.kill`; the service first moves itself into a `service` child, since cgroup v2 only hands controllers to children of a cgroup with no processes. Not yet run under a real delegated unit. No `RLIMIT_AS`: V8 reserves far more address space than it uses, so an address-space limit breaks node. |
 | `runner/` (`Runner`, `Json`, `StrictMap`, `host.js`) | built | Inside TeaVM, next to the student's code. Flat, default package, TeaVM subset only. |
@@ -245,13 +245,13 @@ Knows nothing about the game. It compiles one Java file and runs `decide`.
 
 ### 4.1 Compiling untrusted source
 
-The compile step had three gaps. The first is fixed:
+The compile step had three gaps, all fixed:
 
 | gap | why it matters | fix |
 |---|---|---|
 | **Fixed:** javac ran with no `-classpath` | In-process javac used the server's own classpath, which includes `teavm-jso`. A student could write `@JSBody(script = "...")` and run any JavaScript in node (shown: it returned node's version). | javac now gets `-classpath <build dir>` and `-proc:none`, so `org.teavm` doesn't resolve. `examples/js_interop` checks it in `e2e.sh`. |
-| No limit on compiles at once | javac + TeaVM take hundreds of MB each, so 30 submits at once can exhaust the JVM. | A semaphore of 2 compile slots. Up to 20 requests wait; more get `busy`. |
-| No compile time limit | Source written to make javac slow ties up a slot. | 20 s per compile. If an in-process compile turns out not to stop when cancelled, move the compile step into a child JVM that can be killed. |
+| **Fixed:** no limit on compiles at once | javac + TeaVM take hundreds of MB each, so 30 submits at once can exhaust the JVM. | A semaphore of 2 compile slots; a request waits up to 8 s for one, then gets `busy` (8 s + 20 s stays under the client's 30 s). The client retries `busy` for ~15 s. |
+| **Fixed:** no compile time limit | Source written to make javac slow ties up a slot. | 20 s per compile. javac runs as a child process (about 0.4 s of JVM start) that is killed at the deadline, since an in-process javac does not stop when interrupted; TeaVM checks the deadline through its progress listener. `DSA_COMPILE_TIMEOUT_MS` can only lower it (e2e uses 50 ms). |
 
 ### 4.2 Security model
 
@@ -266,7 +266,7 @@ Student code is untrusted. The defences, from outside in:
    runs on the host, and it holds no secrets.
 3. **Contract limits** (built): source ≤ 50 KB, state ≤ 1 MB, call timeout
    1–10,000 ms, output ≤ 2,000,000 chars a battle, node heap 256 MB.
-4. **Compile isolation** (4.1): no JS interop (built), limited compile slots and time (planned).
+4. **Compile isolation** (4.1, built): no JS interop, two compile slots, 20 s each.
 5. **Sandbox** (built; cgroups not yet run under the real unit): no network,
    nothing writable except `/tmp`, memory and process count limited per
    battle, killed with the service.
@@ -286,7 +286,7 @@ acceptable while there is no grading (section 1).
 - `scripts/deploy.sh` (planned): export the Godot web build, run
   `./gradlew installDist`, rsync both to the host, restart the unit, then run
   `tests/e2e.sh` and one `smoke_submit` against the live URL.
-- Logs: one JSON line per request (endpoint, status, ms, error kind, never
+- Logs (built): one JSON line per request (endpoint, status, ms, error kind, never
   source code) to the journal. An uptime check polls `GET /health`.
 - **Capacity:** a running battle is one node process, about 60 MB in normal
   use and at most 320 MB (its cgroup). With ~2.5 GB for instances,
@@ -306,7 +306,7 @@ acceptable while there is no grading (section 1).
 | Save file | `globals/progress.gd` | Has a `version` and migrates forward. A broken file is renamed to `.bak` and a fresh one is started. |
 
 Built: `spawn.body`, the `body` event, the `answer` event, `envelope.decisions`, the `busy`
-status. Planned, additive: `GET /health`.
+status, `GET /health`.
 
 ---
 
@@ -358,7 +358,7 @@ that show the idea wins and the naive approach loses or is slower
 | `smoke_progress` | nothing | save and reload, best turns, corrupt and other-version files, campaign locks, drafts in the editor, the title → world → battle flow |
 | `smoke_world` | nothing | a stop per stage and npc, chapter regions, walking stop to stop, locked paths, arrival scenes once, npc scenes and their "!", a level's before and open scenes, replay scenes pausing, won/lost/compile-error scenes with numbers filled in, the dev unlock, a content reload, the saved stop, v1–v3 saves migrating |
 | `smoke_content` | nothing | the shipped content loads clean; JSON and .dlg formats; mistakes reported with file and line; a later root overriding a file; Story's first-match, once, counts, events and placeholders |
-| `e2e.sh` hardening cases | bwrap | Built: `@JSBody` is a compile error; the server says it sandboxes with bwrap and a running battle is inside it; `busy` appears over the cap and clears when a slot frees. Planned: network, file write and fork attempts fail as student errors. |
+| `e2e.sh` hardening cases | bwrap | `@JSBody`, a socket and a `ProcessBuilder` are compile errors; writing a file fails inside the student's code and leaves nothing on disk; the server says it sandboxes with bwrap and a running battle is inside it; `busy` appears over the cap and clears when a slot frees; a compile over the limit stops; the same source comes from the cache; `/health` counts; the log has no source. |
 | `scripts/load_test.sh` (planned) | server | N parallel battles. It reports p95 `/decide` latency and when `busy` appears. |
 | Web build check (planned) | browser | the exported page plays one battle against the live server (3.7) |
 
