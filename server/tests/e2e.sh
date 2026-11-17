@@ -8,17 +8,19 @@ cd "$(dirname "$0")/.."
 command -v node >/dev/null || { echo "node is required"; exit 1; }
 command -v python3 >/dev/null || { echo "python3 is required (used to read the responses)"; exit 1; }
 
-# Its own ports (PORT to PORT+2), so a server you left running on 8080 is never the one tested.
+# Its own ports (PORT to PORT+3), so a server you left running on 8080 is never the one tested.
 PORT="${E2E_PORT:-18080}"
 ROOT="http://localhost:$PORT"
 TMP=$(mktemp -d)
 SERVER_PID=""
 BUSY_PID=""
+CGROUP_UNIT=""
 fails=0
 
 cleanup() {
     [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null
     [ -n "$BUSY_PID" ] && kill "$BUSY_PID" 2>/dev/null
+    [ -n "$CGROUP_UNIT" ] && systemctl --user stop "$CGROUP_UNIT" 2>/dev/null
     rm -rf "$TMP"
 }
 trap cleanup EXIT
@@ -314,6 +316,32 @@ build first_enemy > /dev/null
 expect "too slow to compile: status" "$(get "$TMP/first_enemy.build.json" status)" "compile_error"
 expect_contains "too slow to compile: says so" "$(get "$TMP/first_enemy.build.json" message)" "longer than 50 ms"
 kill "$BUSY_PID"; wait "$BUSY_PID" 2>/dev/null; BUSY_PID=""
+
+echo "== per-battle cgroup (a user systemd unit with Delegate=yes)"
+UNIT="dsa-e2e-$$"
+ROOT="http://localhost:$((PORT + 3))"
+if systemd-run --user --quiet --unit="$UNIT" -p Delegate=yes --setenv=PORT=$((PORT + 3)) \
+        --setenv=DSA_CGROUP=delegate --setenv=PATH="$PATH" --setenv=JAVA_HOME="${JAVA_HOME:-}" \
+        --working-directory="$PWD" "$PWD/build/install/server/bin/server" 2>/dev/null; then
+    CGROUP_UNIT="$UNIT"
+    wait_for "$ROOT" <(journalctl --user -u "$UNIT" --no-pager)
+    CG="/sys/fs/cgroup$(systemctl --user show -P ControlGroup "$UNIT")"
+    b=$(build first_enemy)
+    i=$(start "$b" cgroup.start.json)
+    decide "$i" cgroup.decide.json
+    expect "in a cgroup: the battle plays" "$(get "$TMP/cgroup.decide.json" action)" '{"move":"attack","targets":["e3"]}'
+    expect "in a cgroup: the service moved into service/" "$(wc -l < "$CG/service/cgroup.procs")" "1"
+    expect "in a cgroup: memory.max" "$(cat "$CG/$i/memory.max" 2>/dev/null)" "335544320"
+    expect "in a cgroup: no swap" "$(cat "$CG/$i/memory.swap.max" 2>/dev/null)" "0"
+    expect "in a cgroup: pids.max" "$(cat "$CG/$i/pids.max" 2>/dev/null)" "16"
+    expect "in a cgroup: node is inside it" \
+        "$(for p in $(cat "$CG/$i/cgroup.procs"); do ps -o args= -p "$p"; done | grep -c '/runner/host.js')" "3"
+    close_build "$b" cgroup.close.json
+    expect "in a cgroup: removed when the battle closes" "$([ -d "$CG/$i" ] && echo still || echo gone)" "gone"
+    systemctl --user stop "$UNIT"; CGROUP_UNIT=""
+else
+    echo "skip: no user systemd here"
+fi
 ROOT="$MAIN_ROOT"
 
 expect "no build dirs left behind" "$(ls -d /tmp/dsagame-build* 2>/dev/null | wc -l)" "0"

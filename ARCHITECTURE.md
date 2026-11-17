@@ -239,7 +239,7 @@ Knows nothing about the game. It compiles one Java file and runs `decide`.
 | `Compiler` | built | javac in a child process (256 MB heap, killed at the deadline), then TeaVM in-process (cancelled through its progress listener), with the source in a temp directory. Two compile slots; a request waits up to 8 s for one, then gets `busy`. 20 s per compile. A cache of the last 64 sources by SHA-256 (classes.js or the compile errors; never a timeout). See 4.1. |
 | `Builds` | partial | Builds by id, one running instance each, closed after 60 s idle. Built: a cap on running instances (`DSA_MAX_INSTANCES`, default 8, sized from memory in 4.3); over it, `/start` answers `busy`. Stopping the service closes every build. |
 | `Instance` | built | One node process per battle, with a per-call timeout and an output cap, started through `Sandbox`. |
-| `Sandbox` | built | Starts node with `bwrap --unshare-all --die-with-parent --new-session --clearenv`: no network, a read-only root holding `/usr`, `host.js` and the build's `classes.js` only, a fresh `tmpfs` `/tmp`. `DSA_SANDBOX=off` runs node bare, for a machine without bwrap; the service refuses to start if bwrap was asked for and does not work. With `DSA_CGROUP=delegate` (the systemd unit sets it with `Delegate=yes`) each instance gets its own cgroup (`memory.max` 320 MB, no swap, `pids.max` 16), joined before node starts and killed with `cgroup.kill`; the service first moves itself into a `service` child, since cgroup v2 only hands controllers to children of a cgroup with no processes. Not yet run under a real delegated unit. No `RLIMIT_AS`: V8 reserves far more address space than it uses, so an address-space limit breaks node. |
+| `Sandbox` | built | Starts node with `bwrap --unshare-all --die-with-parent --new-session --clearenv`: no network, a read-only root holding `/usr`, `host.js` and the build's `classes.js` only, a fresh `tmpfs` `/tmp`. `DSA_SANDBOX=off` runs node bare, for a machine without bwrap; the service refuses to start if bwrap was asked for and does not work. With `DSA_CGROUP=delegate` (the systemd unit sets it with `Delegate=yes`) each instance gets its own cgroup (`memory.max` 320 MB, no swap, `pids.max` 16), joined before node starts and killed with `cgroup.kill`; the service first moves itself into a `service` child, since cgroup v2 only hands controllers to children of a cgroup with no processes. `e2e.sh` runs it under a user systemd unit with `Delegate=yes` (`systemd-run --user`) and checks the limits, that node is inside, and that the cgroup goes when the battle closes. No `RLIMIT_AS`: V8 reserves far more address space than it uses, so an address-space limit breaks node. |
 | `runner/` (`Runner`, `Json`, `StrictMap`, `host.js`) | built | Inside TeaVM, next to the student's code. Flat, default package, TeaVM subset only. |
 | `api/` (`Strategy`) | built | What students implement. `dsagame-api.jar` is for students who want to code in their own IDE. |
 
@@ -267,7 +267,7 @@ Student code is untrusted. The defences, from outside in:
 3. **Contract limits** (built): source ≤ 50 KB, state ≤ 1 MB, call timeout
    1–10,000 ms, output ≤ 2,000,000 chars a battle, node heap 256 MB.
 4. **Compile isolation** (4.1, built): no JS interop, two compile slots, 20 s each.
-5. **Sandbox** (built; cgroups not yet run under the real unit): no network,
+5. **Sandbox** (built): no network,
    nothing writable except `/tmp`, memory and process count limited per
    battle, killed with the service.
 

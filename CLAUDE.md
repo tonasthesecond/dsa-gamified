@@ -12,7 +12,7 @@
 ## Commands
 ```bash
 cd server && ./gradlew run                     # serve on :8080
-cd server && tests/e2e.sh                      # Java suite (own servers on :18080-18082)
+cd server && tests/e2e.sh                      # Java suite (own servers on :18080-18083)
 godot --headless --path client res://tests/smoke_battle.tscn   # rules, no server
 godot --headless --path client res://tests/smoke_game.tscn     # whole client, needs server
 godot --headless --path client res://tests/smoke_submit.tscn -- --record   # re-record fixtures
