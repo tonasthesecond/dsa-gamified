@@ -18,7 +18,8 @@ godot --headless --path client res://tests/smoke_game.tscn     # whole client, n
 godot --headless --path client res://tests/smoke_submit.tscn -- --record   # re-record fixtures
 ```
 Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_world`, `smoke_content` (no server),
-`smoke_submit` (server). Client tests use `server_config.tres`'s :8080; `-- --server <url>`
+`smoke_submit` (server). `python3 scripts/load_test.py --url <server>`: 30 students at once.
+Client tests use `server_config.tres`'s :8080; `-- --server <url>`
 points them (or the game) at another server, e.g. this checkout's on another `PORT`.
 
 ## Architecture
