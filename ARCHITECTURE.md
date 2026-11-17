@@ -204,9 +204,16 @@ student can print it.
   status before the reply state, so a reply landing between the two comes back as
   code 0 with a good body (taken as the service's 200 when it is a JSON object); and
   each poll is handed to the main thread, so a call costs several frames (~0.3 s at
-  30 fps in software rendering; expect ~0.1 s at 60 fps). Not yet measured in a
-  real GPU browser or over a real network.
-  Fallback if that is too slow: run `Battle` on the main thread as a step machine
+  30 fps in software rendering).
+- **Measured (2026-11-17, Chromium 156 with a GPU, 60 fps, localhost):** 15
+  `/decide` calls over three Training Yard battles took 56 ms each (median;
+  20–169 ms), of which the service took 11 ms; one call started every 69 ms
+  (median). So a 30-call battle spends ~2 s on calls, plus the network's round
+  trip per call, which is not measured yet. `/build` took 1.1–2.0 s, `/start`
+  0.4–0.6 s. A page in a background tab gets almost no frames, so its calls
+  stall: a battle started there did not finish (a student who switches tabs
+  mid-battle may lose it to the `decide_timeout_ms` timeout; untested).
+  Fallback if calls are too slow: run `Battle` on the main thread as a step machine
   (`Battle.step()` per action) that waits on an async `HTTPRequest` between steps.
   The rules, the log and the tests stay the same; only `BattleRunner` and the loop
   driver change.
