@@ -8,6 +8,8 @@ signal result_ready(envelope: Dictionary)
 signal submit_failed(reason: String)
 ## A turn of the battle being played started; nothing is replayed until it ends.
 signal progress(turn: int, max_turns: int)
+## The server answered busy (compiling or running others' battles) and is being retried; waited_ms so far.
+signal waiting(waited_ms: int)
 
 const MAX_CONSOLE_CHARS := 4000
 
@@ -34,6 +36,8 @@ func submit(source: String, level_id: String) -> void:
 func _play(source: String, level: Level, roster: Array[Recruit], server_url: String,
 		build_timeout_ms: int, decide_timeout_ms: int) -> void:
 	var connection := ServerConnection.new(server_url)
+	connection.on_busy = func(waited_ms: int) -> void:
+		waiting.emit.call_deferred(waited_ms)
 	var outcome := _build_and_run(connection, source, level, roster, build_timeout_ms, decide_timeout_ms)
 	connection.close()
 	_finish.call_deferred(outcome)

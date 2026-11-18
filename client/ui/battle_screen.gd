@@ -47,6 +47,7 @@ func _ready() -> void:
 
 	code_panel.code_imported.connect(func(source: String) -> void: Progress.save_draft(level, source))
 	BattleRunner.progress.connect(code_panel.show_progress)
+	BattleRunner.waiting.connect(code_panel.show_waiting)
 	BattleRunner.submit_failed.connect(code_panel.show_transport_error)
 	replay.submission_failed.connect(code_panel.show_submission_error)
 	replay.submission_failed.connect(func(_message: String, _line: int) -> void:

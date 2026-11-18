@@ -246,6 +246,12 @@ func show_progress(turn: int, max_turns: int) -> void:
 	_status.text = "Playing turn %d / %d…" % [turn, max_turns]
 
 
+## Shows that the server is busy and the submission is waiting its turn.
+func show_waiting(waited_ms: int) -> void:
+	var seconds := floori(waited_ms / 1000.0)
+	_status.text = "Server busy, waiting for a turn…" + (" (%d s)" % seconds if seconds > 0 else "")
+
+
 ## Shows that the server could not be reached.
 func show_transport_error(reason: String) -> void:
 	_error.text = "Could not reach the server: %s" % reason

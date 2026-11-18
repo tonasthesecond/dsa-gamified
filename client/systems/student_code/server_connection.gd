@@ -12,6 +12,9 @@ const BUSY_WAITS_MS: Array[int] = [500, 1000, 2000, 3000, 4000, 5000]
 ## Shown after "Could not reach the server: " when it stays busy.
 const STILL_BUSY := "it is busy with other students' code; try again in a minute."
 
+## Called on the worker thread with the ms waited so far, before each wait on a busy server.
+var on_busy: Callable
+
 ## Between polls: on web a request only moves when the browser hands it on, so spinning only burns the core.
 var _wait_usec := 1000 if OS.has_feature("web") else 50
 var _client := HTTPClient.new()
@@ -83,10 +86,14 @@ func post(path: String, body: String, timeout_ms: int) -> Dictionary:
 ## Like post, but retries while the service answers "busy"; still busy at the end is {"transport": STILL_BUSY}.
 func post_when_free(path: String, body: String, timeout_ms: int) -> Dictionary:
 	var reply := post(path, body, timeout_ms)
+	var waited := 0
 	for wait_ms in BUSY_WAITS_MS:
 		if reply.get("status") != "busy":
 			return reply
+		if on_busy.is_valid():
+			on_busy.call(waited)
 		OS.delay_msec(wait_ms)  # a worker thread, so waiting blocks nothing on screen
+		waited += wait_ms
 		reply = post(path, body, timeout_ms)
 	return {"transport": STILL_BUSY} if reply.get("status") == "busy" else reply
 

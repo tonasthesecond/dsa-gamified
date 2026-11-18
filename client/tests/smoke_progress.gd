@@ -136,6 +136,8 @@ func _drafts() -> void:
 	_check("and the editor keeps its code", panel.source().contains("imported"), true)
 	panel.take_imported("class Submission " + "x".repeat(CodePanel.MAX_IMPORT_BYTES))
 	_check_contains("a huge file is refused", panel.get_node("%Error").text, "too big")
+	panel.show_waiting(2500)
+	_check("a busy server: the status says it waits", panel.get_node("%Status").text, "Server busy, waiting for a turn… (2 s)")
 	game.queue_free()
 
 
