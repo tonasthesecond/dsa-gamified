@@ -257,13 +257,21 @@ The compile step had three gaps, all fixed:
 
 Student code is untrusted. The defences, from outside in:
 
-1. **Caddy:** TLS and request-size limits. Per-IP rate limits on `/api/build`
-   (about 10 a minute) and `/api/start` come from the `caddy-ratelimit`
-   module, so Caddy is built with `xcaddy`.
-2. **systemd unit:** the service runs as its own user with
-   `ProtectSystem=strict`, `ProtectHome=yes`, `PrivateTmp=yes`,
-   `NoNewPrivileges=yes`, `MemoryMax=3G`, `TasksMax=512`. Nothing else
-   runs on the host, and it holds no secrets.
+1. **Caddy** (`deploy/Caddyfile`, written, not yet on a host): TLS, a 1 MB
+   request limit, and per-IP rate limits on `/api/build` (120 a minute) and
+   `/api/start` (240) from the `caddy-ratelimit` module, so Caddy is built
+   with `xcaddy`. The limits are loose because a classroom often shares one
+   address; the compile slots and `busy` protect the service itself.
+2. **systemd unit** (`deploy/dsa-rpg.service`): the service runs as its own
+   user, listening on 127.0.0.1 only (`BIND`), with `ProtectSystem=strict`,
+   `ProtectHome=yes`, `PrivateTmp=yes`, `PrivateDevices=yes`,
+   `NoNewPrivileges=yes`, `MemoryMax=3G`, `TasksMax=512`, `Delegate=yes`.
+   Left out on purpose: `RestrictNamespaces`, `ProtectControlGroups`, and
+   `ProtectKernelTunables`/`ProtectKernelLogs`/`ProtectHostname`, which mount
+   over parts of `/proc` so that bwrap can no longer mount its own. Checked
+   (2026-11-18) by running the unit's settings with `systemd-run --user`:
+   battles play, each in bwrap and its own cgroup. Nothing else runs on the
+   host, and it holds no secrets.
 3. **Contract limits** (built): source ≤ 50 KB, state ≤ 1 MB, call timeout
    1–10,000 ms, output ≤ 2,000,000 chars a battle, node heap 256 MB.
 4. **Compile isolation** (4.1, built): no JS interop, two compile slots, 20 s each.
@@ -283,9 +291,13 @@ acceptable while there is no grading (section 1).
   service as a hardened systemd unit (4.2). Deployment check:
   `bwrap --unshare-all true` must succeed as the service user. Recent Ubuntu
   releases allow this through an AppArmor profile for bwrap.
-- `scripts/deploy.sh` (planned): export the Godot web build, run
-  `./gradlew installDist`, rsync both to the host, restart the unit, then run
-  `tests/e2e.sh` and one `smoke_submit` against the live URL.
+- `scripts/deploy.sh <ssh host> <public url>` (written, not yet run against a
+  host): exports the Godot web build, runs `./gradlew installDist`, rsyncs both
+  (and `api/`, `runner/`) to `/opt/dsa-rpg`, checks bwrap as the service user,
+  installs the unit and Caddyfile, restarts, then checks `/api/health`, the
+  COOP/COEP headers, and one real battle (`load_test.py --students 1`) through
+  the public URL. The host needs a `dsa-rpg` user, a JDK 17 at
+  `/opt/dsa-rpg/jdk`, node, bwrap and Caddy with `caddy-ratelimit`.
 - Logs (built): one JSON line per request (endpoint, status, ms, error kind, never
   source code) to the journal. An uptime check polls `GET /health`.
 - **Capacity:** a running battle is one node process, about 60 MB in normal

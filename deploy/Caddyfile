@@ -1,0 +1,53 @@
+# One origin for the web build and the compile service (ARCHITECTURE.md 3.7, 4.2).
+# Caddy must be built with the rate limit module:
+#   xcaddy build --with github.com/mholt/caddy-ratelimit
+# Replace game.example.org with the real host name; Caddy gets the certificate.
+
+{
+	order rate_limit before reverse_proxy
+}
+
+game.example.org {
+	encode gzip
+
+	# Threads in the web build need cross-origin isolation.
+	header {
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Embedder-Policy require-corp
+		Cross-Origin-Resource-Policy same-origin
+	}
+
+	handle /api/* {
+		request_body {
+			max_size 1MB
+		}
+		# Per IP address, and a classroom often shares one (NAT): these are sized for a
+		# lab of 30 behind a single address. The compile slots and busy (4.1) protect the
+		# service itself; this only stops one machine flooding it.
+		rate_limit {
+			zone build {
+				match {
+					path /api/build
+				}
+				key {remote_host}
+				events 120
+				window 1m
+			}
+			zone start {
+				match {
+					path /api/start
+				}
+				key {remote_host}
+				events 240
+				window 1m
+			}
+		}
+		uri strip_prefix /api
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	handle {
+		root * /opt/dsa-rpg/web
+		file_server
+	}
+}

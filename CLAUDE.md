@@ -75,8 +75,9 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
 - References: `ARCHITECTURE.md` (full product: built vs planned, deployment,
   security), `docs/runner.md` (HTTP + student state), `docs/events.md` (log),
   `DEVELOPMENT.md` (recipes).
-- Planned (see `ARCHITECTURE.md`; don't build unasked): `Codex`; deploy as
-  Caddy + a systemd unit (no Docker: it blocks bwrap).
+- `deploy/`: the systemd unit and Caddyfile; `scripts/deploy.sh <ssh host> <url>` ships
+  both (no Docker: it blocks bwrap). Not yet run against a real host.
+- Planned (see `ARCHITECTURE.md`; don't build unasked): `Codex`.
 
 ## Coding Style
 - snake_case files, `class_name` on every custom type, PascalCase classes.
@@ -143,7 +144,7 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   in debug builds); `smoke_content` and `smoke_world` fail on any.
 - Student code is untrusted: never relax a server limit, never log source.
   The server runs node in bwrap and won't start without it (`DSA_SANDBOX=off`
-  only on a dev machine without bwrap); `PORT`, `DSA_MAX_INSTANCES`,
+  only on a dev machine without bwrap); `PORT`, `BIND`, `DSA_MAX_INSTANCES`,
   `DSA_CGROUP=delegate` are its other settings (ARCHITECTURE 4); `DSA_COMPILE_TIMEOUT_MS` can
   only lower the 20 s compile limit, for tests.
   javac must not see the server's classpath (`teavm-jso` = raw JS in node).

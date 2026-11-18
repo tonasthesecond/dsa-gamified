@@ -40,7 +40,9 @@ public class Server {
         Sandbox sandbox = Sandbox.fromEnvironment();
         BUILDS = new Builds(sandbox, maxInstances);
         COMPILER = new Compiler(intFromEnvironment("DSA_COMPILE_TIMEOUT_MS", (int) Compiler.TIMEOUT_MS));
-        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+        // BIND=127.0.0.1 behind Caddy, so only the proxy (and its rate limits) can reach it.
+        String bind = System.getenv().getOrDefault("BIND", "0.0.0.0");
+        HttpServer server = HttpServer.create(new InetSocketAddress(bind, port), 0);
         server.createContext("/build", exchange -> respond(exchange, Server::handleBuild));
         server.createContext("/start", exchange -> respond(exchange, Server::handleStart));
         server.createContext("/party", exchange -> respond(exchange, ex -> handleCall(ex, "party")));
@@ -52,7 +54,7 @@ public class Server {
         server.setExecutor(java.util.concurrent.Executors.newCachedThreadPool());
         server.start();
         System.out.println(sandbox.describe() + ", at most " + maxInstances + " running battles");
-        System.out.println("Listening on :" + port);
+        System.out.println("Listening on " + bind + ":" + port);
     }
 
     private static int intFromEnvironment(String name, int fallback) {

@@ -30,13 +30,21 @@ def make_handler(root, api):
             self.send_header("Cache-Control", "no-store")
             super().end_headers()
 
+        def do_GET(self):
+            if self.path.startswith("/api/"):
+                self._proxy("GET", None)  # /api/health
+            else:
+                super().do_GET()
+
         def do_POST(self):
             if not self.path.startswith("/api/"):
                 self.send_error(404)
                 return
             length = int(self.headers.get("Content-Length") or 0)
-            body = self.rfile.read(length)
-            request = urllib.request.Request(api + self.path[len("/api"):], data=body, method="POST",
+            self._proxy("POST", self.rfile.read(length))
+
+        def _proxy(self, method, body):
+            request = urllib.request.Request(api + self.path[len("/api"):], data=body, method=method,
                                              headers={"Content-Type": self.headers.get("Content-Type", "text/plain")})
             try:
                 with urllib.request.urlopen(request, timeout=60) as reply:

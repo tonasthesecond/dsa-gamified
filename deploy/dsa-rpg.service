@@ -1,0 +1,50 @@
+# The compile service (ARCHITECTURE.md 4.2, 4.3). Install as
+# /etc/systemd/system/dsa-rpg.service; scripts/deploy.sh puts the files in /opt/dsa-rpg.
+# Needs: a JDK 17 at /opt/dsa-rpg/jdk (javac runs as a child process), node, bwrap, and
+# `bwrap --unshare-all true` working as the dsa-rpg user.
+
+[Unit]
+Description=DSA RPG compile service
+After=network.target
+
+[Service]
+User=dsa-rpg
+Group=dsa-rpg
+WorkingDirectory=/opt/dsa-rpg/server
+ExecStart=/opt/dsa-rpg/server/bin/server
+Environment=JAVA_HOME=/opt/dsa-rpg/jdk
+Environment=PATH=/opt/dsa-rpg/jdk/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PORT=8080
+Environment=BIND=127.0.0.1
+Environment=DSA_MAX_INSTANCES=8
+# Each battle gets its own cgroup (320 MB, 16 pids) under this unit's.
+Environment=DSA_CGROUP=delegate
+Delegate=yes
+Restart=on-failure
+RestartSec=2
+
+# The whole service, battles included.
+MemoryMax=3G
+TasksMax=512
+
+# Nothing it runs can gain privileges or write outside /tmp (its own, PrivateTmp).
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelModules=yes
+ProtectClock=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+# Not set, on purpose: RestrictNamespaces (bwrap needs user namespaces),
+# ProtectControlGroups (the service writes its delegated cgroup), and
+# ProtectKernelTunables, ProtectKernelLogs and ProtectHostname: they mount over parts
+# of /proc (ProtectHostname covers /proc/sys/kernel/hostname once other options make a
+# mount namespace), and the kernel then refuses the fresh /proc bwrap mounts for each
+# battle (found with systemd-run --user). bwrap gives each battle its own pid and UTS
+# namespaces instead.
+
+[Install]
+WantedBy=multi-user.target

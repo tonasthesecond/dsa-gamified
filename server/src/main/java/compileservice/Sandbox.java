@@ -47,9 +47,11 @@ final class Sandbox {
         boolean bwrap = mode.equals("bwrap");
         List<String> probe = new ArrayList<>(baseArgs(node));
         probe.addAll(List.of("--remount-ro", "/", "--", node.toString(), "-e", "0"));
-        if (bwrap && !works(probe.toArray(new String[0]))) {
-            throw new IOException("bwrap --unshare-all does not work here; install bubblewrap, allow"
-                    + " unprivileged user namespaces, or set DSA_SANDBOX=off on a development machine");
+        String failure = bwrap ? failure(probe.toArray(new String[0])) : null;
+        if (failure != null) {
+            throw new IOException("bwrap --unshare-all does not work here (" + failure + "); install"
+                    + " bubblewrap, allow unprivileged user namespaces, or set DSA_SANDBOX=off on a"
+                    + " development machine");
         }
         Path cgroupRoot = null;
         String cgroup = System.getenv().getOrDefault("DSA_CGROUP", "");
@@ -202,16 +204,17 @@ final class Sandbox {
         throw new IOException("node is not on the PATH");
     }
 
-    private static boolean works(String... command) {
+    /** Null if the command exits 0, else what went wrong (its output, cut short). */
+    private static String failure(String... command) {
         try {
-            Process p = new ProcessBuilder(command).redirectErrorStream(true)
-                    .redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
-            return p.waitFor() == 0;
+            Process p = new ProcessBuilder(command).redirectErrorStream(true).start();
+            String output = new String(p.getInputStream().readNBytes(2_000), java.nio.charset.StandardCharsets.UTF_8).trim();
+            return p.waitFor() == 0 ? null : output.isEmpty() ? "exit " + p.exitValue() : output;
         } catch (IOException e) {
-            return false;
+            return e.getMessage();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return false;
+            return "interrupted";
         }
     }
 }
