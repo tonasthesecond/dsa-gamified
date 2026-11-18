@@ -14,6 +14,17 @@ func _ready() -> void:
 	var code_panel := battle_screen.code_panel
 	var submit: Button = code_panel.get_node("%Submit")
 
+	# The title asks /health; this test needs the server, so it must say ready.
+	var server_status: ServerStatus = game.title.get_node("%ServerStatus")
+	var asked_at := Time.get_ticks_msec()
+	while server_status.text.begins_with("Checking") and Time.get_ticks_msec() - asked_at < 6000:
+		await get_tree().process_frame
+	print("title server status: ", server_status.text)
+	if server_status.text != "● The server is ready.":
+		push_error("the title did not see the server as ready")
+		get_tree().quit(1)
+		return
+
 	battle_screen.open("gatehouse")
 	print("briefing:\n", battle_screen.get_node("%Briefing").text)
 

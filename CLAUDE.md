@@ -59,7 +59,7 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   every level for walking around.
 - `client/ui/`: `theme.tres` (the project theme: palette, buttons incl. the
   `AccentButton` variation, panels, `MutedLabel`/`HeaderLabel`/`TitleLabel`, the
-  mono editor font), `TitleScreen`, `DialogueBox`, `BattleScreen` (header, stage,
+  mono editor font), `TitleScreen` (with `ServerStatus`: `/health`), `DialogueBox`, `BattleScreen` (header, stage,
   editor beside the briefing; wires a battle together), `CodePanel` (`CodeEdit` with
   `JavaHighlighter`, Ctrl+Enter submits, the error line marked; replay buttons), `BattleDisplay` (the stage: one `UnitCard` per unit), `UnitCard`
   (sprite, `HealthBar`, intent, body, a `UnitPopup` on hover), `UnitSprite`
