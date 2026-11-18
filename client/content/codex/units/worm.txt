@@ -1,0 +1,13 @@
+## How to find the middle
+
+Walk the list from `head` with two pointers: `slow` moves one node at a time, `fast` two. When `fast` can't take two more steps, `slow` is on the middle node. With an even length that is the second of the two middles, which is the one the Worm wants.
+
+```
+String slow = (String) body.get("head"), fast = slow;
+while (fast != null && next(nodes, fast) != null) {
+    slow = next(nodes, slow);
+    fast = next(nodes, next(nodes, fast));
+}
+```
+
+The `nodes` table is not in list order: always follow `next`, starting from `head`.

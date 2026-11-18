@@ -111,7 +111,31 @@ func open(level_id: String) -> void:
 	%Briefing.text = briefing(spec)
 	%Briefing.scroll_to_line(0)
 	%Hint.show()
+	var introduced := meet_enemies(spec)
 	_pick.call_deferred("open", {"level": level})
+	if not introduced.is_empty():
+		_introduce.call_deferred(level_id, introduced[0])
+
+
+## Marks every enemy kind in `spec` as met, and returns those its campaign stage introduces that were new.
+func meet_enemies(spec: Level) -> Array[String]:
+	var stage := Content.campaign.stage(spec.id)
+	var introduced: Array[String] = []
+	for def in CodexPages.enemies_in(spec):
+		if stage != null and def.id in stage.introduces and not Progress.has_met(def.id):
+			introduced.append(def.id)
+		Progress.meet(def.id)
+	return introduced
+
+
+## Opens the Codex on a new monster's page once the opening story scenes are over; not if the player left.
+func _introduce(level_id: String, unit_id: String) -> void:
+	if level != level_id or not is_visible_in_tree():
+		return
+	if dialogue.active:
+		dialogue.finished.connect(func() -> void: _introduce.call_deferred(level_id, unit_id), CONNECT_ONE_SHOT)
+		return
+	Codex.open(CodexPages.unit_page_id(unit_id))
 
 
 ## Saves the code and goes back to the map; not while the code is being sent.

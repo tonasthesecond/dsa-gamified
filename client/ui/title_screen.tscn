@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/title_screen.gd" id="1"]
 [ext_resource type="Script" path="res://ui/server_button.gd" id="2"]
 [ext_resource type="Script" path="res://ui/server_status.gd" id="3"]
+[ext_resource type="Script" path="res://ui/codex_button.gd" id="codex_btn"]
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -81,6 +82,11 @@ custom_minimum_size = Vector2(300, 40)
 layout_mode = 2
 text = "New game"
 autowrap_mode = 3
+
+[node name="Codex" type="Button" parent="Center/Buttons"]
+custom_minimum_size = Vector2(300, 40)
+layout_mode = 2
+script = ExtResource("codex_btn")
 
 [node name="Quit" type="Button" parent="Center/Buttons"]
 unique_name_in_owner = true

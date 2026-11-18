@@ -1,0 +1,216 @@
+class_name CodexPages
+extends RefCounted
+## The Codex's pages, built from content: the written ones in content/codex/, every move, and a page per
+## monster met. Pages are {id, group, title, text}, `text` in BBCode for a RichTextLabel.
+
+const BASICS := "Basics"
+const MONSTERS := "Monsters"
+## The written pages and "moves" in the order the Codex lists them; other content/codex/*.txt files follow.
+const ORDER := ["strategy", "state", "moves", "java"]
+const CODE_COLOR := "#bfe0ff"
+const HEADING_COLOR := "#ffd94d"
+## What each kind of body is, by the Body script's class name.
+const BODY_KINDS := {
+	"ArrayBody": "an array: `values`, a list of distinct whole numbers.",
+	"LinkedListBody": "a singly linked list: `head` is the first node's id, and `nodes` maps each id to `{value, next}`. The table is not in list order, and `next` is `null` at the tail.",
+	"CyclicListBody": "a linked list whose tail may point back to an earlier node, so following `next` can go round forever. When it does, no `next` is `null`.",
+}
+## The seed the example bodies are drawn with, so a page reads the same every time.
+const EXAMPLE_SEED := 7
+
+
+## Every page the player can open: the basics, then a page per monster `is_met.call(unit_id)` accepts.
+static func all(is_met: Callable) -> Array[Dictionary]:
+	var pages: Array[Dictionary] = []
+	var written := Content.list("codex", "txt")
+	var ids: Array = ORDER.duplicate()
+	for file in written:
+		if not file.get_basename() in ids:
+			ids.append(file.get_basename())
+	for id: String in ids:
+		var found := moves_page() if id == "moves" else written_page(id)
+		if not found.is_empty():
+			pages.append(found)
+	for def in monsters():
+		if is_met.call(def.id):
+			pages.append(unit_page(def))
+	return pages
+
+
+## The page id for a monster's page.
+static func unit_page_id(unit_id: String) -> String:
+	return "unit:" + unit_id
+
+
+## Every kind of unit that fights against the player, in the order the campaign meets them, then the rest.
+static func monsters() -> Array[UnitDef]:
+	var level_ids: Array = []
+	for stage in Content.campaign.stages:
+		level_ids.append(stage.level)
+	for id in Content.level_ids():
+		if not id in level_ids:
+			level_ids.append(id)
+	var found: Array[UnitDef] = []
+	for id: String in level_ids:
+		for def in enemies_in(Content.level(id)):
+			if not def in found:
+				found.append(def)
+	return found
+
+
+## The kinds of unit on the sides of `level` that are not the player's, each once.
+static func enemies_in(level: Level) -> Array[UnitDef]:
+	var found: Array[UnitDef] = []
+	if level == null:
+		return found
+	for i in level.sides.size():
+		if i == level.player_side:
+			continue
+		for placed in level.sides[i].units:
+			if placed.unit != null and not placed.unit in found:
+				found.append(placed.unit)
+	return found
+
+
+## content/codex/<id>.txt as a page; empty when there is no such file.
+static func written_page(id: String) -> Dictionary:
+	var source := Content.read_text("codex/%s.txt" % id)
+	if source.is_empty():
+		return {}
+	var lines := source.split("\n")
+	var title := id.capitalize()
+	if lines.size() > 0 and lines[0].begins_with("# "):
+		title = lines[0].substr(2).strip_edges()
+		lines.remove_at(0)
+	return {"id": id, "group": BASICS, "title": title, "text": to_bbcode("\n".join(lines).strip_edges())}
+
+
+## Every move, with who it hits, what it costs and takes, and whether it can crit.
+static func moves_page() -> Dictionary:
+	var moves := Content.moves()
+	moves.sort_custom(func(a: Move, b: Move) -> bool: return a.name < b.name)
+	var text := "Use a move by its id: `Command.use(\"attack\")`. A unit can only use the moves in its own `moves` list.\n"
+	for move: Move in moves:
+		text += "\n## %s (`%s`)\n%s\n%s\n" % [move.name, move.id, move.description, _move_facts(move)]
+	return {"id": "moves", "group": BASICS, "title": "Moves", "text": to_bbcode(text.strip_edges())}
+
+
+## A monster's page: its numbers and moves, its body with an example, its crit and that example's answer,
+## and content/codex/units/<id>.txt if there is one.
+static func unit_page(def: UnitDef) -> Dictionary:
+	var stats := def.stats
+	var text := "hp %d · strength %d · speed %d" % [stats.hp, stats.strength, stats.speed]
+	if stats.magic > 0:
+		text += " · magic %d" % stats.magic
+	text += "\n\n## Moves\n"
+	for move in def.moves:
+		text += "- **%s** (`%s`): %s\n" % [move.name, move.id, move.description]
+	if def.body != null:
+		var kind: String = def.body.get_script().get_global_name()
+		text += "\n## Its body\nIn the state, `body` is %s\n" % BODY_KINDS.get(kind, "a data structure.")
+		var example := _example(def)
+		text += "\nFor example:\n```\n%s\n```\n" % _format_body(example.body_value)
+		if def.crit != null:
+			var answer: Variant = def.crit.expected(null, null, example)
+			text += "\n## Its crit: `%s`\n%s\n\nAnswer it with `.crit(...)` on a move aimed at it. In the example above the answer is `%s`: `Command.use(\"attack\").at(\"e1\").crit(%s)`. A right answer crits (an attack hits for 50%% more) and the body is drawn anew; a wrong one is just a normal hit.\n" % [
+				def.crit.id, def.crit.description, JSON.stringify(answer), _java_literal(answer)]
+	var extra := Content.read_text("codex/units/%s.txt" % def.id)
+	if not extra.is_empty():
+		text += "\n" + extra.strip_edges() + "\n"
+	return {"id": unit_page_id(def.id), "group": MONSTERS, "title": def.name, "text": to_bbcode(text.strip_edges())}
+
+
+## Turns the Codex's markup into BBCode: "## heading", "- item", **bold**, `code` and ``` blocks; square
+## brackets stay text, so Java's int[] needs no escaping.
+static func to_bbcode(markup: String) -> String:
+	var out: PackedStringArray = []
+	var in_block := false
+	var opening := ""  # a block's opening tags, put before its first line so no blank line shows
+	for raw in markup.split("\n"):
+		var line := raw.replace("[", "[lb]")
+		if raw.strip_edges().begins_with("```"):
+			in_block = not in_block
+			if in_block:
+				opening = "[indent][color=%s][code]" % CODE_COLOR
+			else:
+				out.append(opening + "[/code][/color][/indent]")
+				opening = ""
+			continue
+		if in_block:
+			out.append(opening + line)
+			opening = ""
+			continue
+		if line.begins_with("## "):
+			line = "[b][color=%s]%s[/color][/b]" % [HEADING_COLOR, line.substr(3)]
+		elif line.begins_with("- "):
+			line = "  • " + line.substr(2)
+		line = _inline(line, "**", "[b]", "[/b]")
+		line = _inline(line, "`", "[color=%s][code]" % CODE_COLOR, "[/code][/color]")
+		out.append(line)
+	# A block's closing tag sits on the line after its code: join them so the block has no blank last line.
+	return "\n".join(out).replace("\n[/code]", "[/code]")
+
+
+# --- Helpers ---
+
+static func _move_facts(move: Move) -> String:
+	var facts: PackedStringArray = []
+	match move.target:
+		Move.Target.SELF:
+			facts.append("on yourself, no target")
+		Move.Target.ALLY:
+			facts.append("on %s" % ("an ally" if move.max_targets == 1 else "up to %d allies" % move.max_targets))
+		_:
+			facts.append("on %s" % ("an enemy" if move.max_targets == 1 else "up to %d enemies" % move.max_targets))
+	if not move.args.is_empty():
+		facts.append("args: %s" % ", ".join(move.args))
+	for resource: String in move.cost:
+		facts.append("costs %d %s" % [int(move.cost[resource]), resource])
+	if not move.crit_effects.is_empty():
+		facts.append("can crit")
+	return " · ".join(facts)
+
+
+## A unit of this kind with a body drawn from EXAMPLE_SEED.
+static func _example(def: UnitDef) -> Combatant:
+	var unit := Combatant.new("e1", def, 1, def.stats.hp, [])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = EXAMPLE_SEED
+	unit.reroll_body(rng)
+	return unit
+
+
+## A body as JSON, one top-level key a line and one entry a line inside a table such as `nodes`.
+static func _format_body(body: Dictionary) -> String:
+	var lines: PackedStringArray = []
+	for key: String in body:
+		var value: Variant = body[key]
+		if value is Dictionary and not value.is_empty() and value.values()[0] is Dictionary:
+			var rows: PackedStringArray = []
+			for entry: String in value:
+				rows.append("    %s: %s" % [JSON.stringify(entry), JSON.stringify(Problem.normalized(value[entry]), "", false)])
+			lines.append("  %s: {\n%s\n  }" % [JSON.stringify(key), ",\n".join(rows)])
+		else:
+			lines.append("  %s: %s" % [JSON.stringify(key), JSON.stringify(Problem.normalized(value), "", false)])
+	return "{\n%s\n}" % ",\n".join(lines)
+
+
+static func _java_literal(value: Variant) -> String:
+	if value == null:
+		return "null"
+	return JSON.stringify(Problem.normalized(value))
+
+
+## Replaces each pair of `mark` in `line` with `open` and `close`; an unpaired mark stays as it is.
+static func _inline(line: String, mark: String, open: String, close: String) -> String:
+	var parts := line.split(mark)
+	if parts.size() < 3:
+		return line
+	var out := parts[0]
+	var paired := (parts.size() - 1) / 2 * 2  # marks that have a partner; an odd last one stays text
+	for i in range(1, parts.size()):
+		if i <= paired:
+			out += (open if i % 2 == 1 else close) + parts[i]
+		else:
+			out += mark + parts[i]
+	return out

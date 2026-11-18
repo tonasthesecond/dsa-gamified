@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://ui/server_button.gd" id="5"]
 [ext_resource type="Script" path="res://ui/spotlight.gd" id="6"]
 [ext_resource type="PackedScene" path="res://ui/dialogue_box.tscn" id="7"]
+[ext_resource type="Script" path="res://ui/codex_button.gd" id="codex_btn"]
 
 [sub_resource type="StyleBoxFlat" id="side"]
 content_margin_left = 16.0
@@ -73,6 +74,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"HeaderLabel"
 vertical_alignment = 1
+
+[node name="CodexButton" type="Button" parent="Layout/Header/Row" unique_id=420000120]
+layout_mode = 2
+focus_mode = 0
+script = ExtResource("codex_btn")
 
 [node name="ServerButton" type="Button" parent="Layout/Header/Row" unique_id=420000117]
 layout_mode = 2

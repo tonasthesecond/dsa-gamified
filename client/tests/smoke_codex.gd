@@ -1,0 +1,143 @@
+extends Node
+## The Codex, no server: its pages from content (basics, moves, a page per monster met with a worked
+## example), its markup, opening and closing over a paused game, and a level that introduces a monster
+## opening its page once, after the opening story. Exits 1 on failure.
+
+const FILE := "user://smoke_codex.json"
+
+var _failures := 0
+
+
+func _ready() -> void:
+	_clean()
+	Progress.use_file(FILE)
+	_pages()
+	_markup()
+	await _overlay()
+	await _first_meeting()
+	_clean()
+	Progress.use_file(Progress.DEFAULT_PATH)
+	print("ALL CODEX CHECKS PASSED" if _failures == 0 else "%d CODEX CHECK(S) FAILED" % _failures)
+	get_tree().quit(1 if _failures > 0 else 0)
+
+
+## The basics are always there; a monster's page only once it is met; every page's BBCode is balanced.
+func _pages() -> void:
+	var nobody := CodexPages.all(func(_id: String) -> bool: return false)
+	_check("nobody met: the basics, in order", nobody.map(func(p: Dictionary) -> String: return p.id),
+		["strategy", "state", "moves", "java"])
+	var moves: Dictionary = nobody[2]
+	for move: Move in Content.moves():
+		_check_contains("the moves page has %s" % move.id, moves.text, move.name)
+	var everyone := CodexPages.all(func(_id: String) -> bool: return true)
+	var monster_ids: Array = everyone.filter(func(p: Dictionary) -> bool: return p.group == CodexPages.MONSTERS) \
+		.map(func(p: Dictionary) -> String: return p.id)
+	_check("every enemy kind has a page, in campaign order", monster_ids.slice(0, 4),
+		["unit:dummy", "unit:goblin", "unit:slime", "unit:wraith"])
+	_check("no hero gets a monster page", "unit:knight" in monster_ids or "unit:cleric" in monster_ids, false)
+	var worm := _page(everyone, "unit:worm")
+	_check_contains("the worm's page: its body", worm.text, "singly linked list")
+	_check_contains("the worm's page: its crit", worm.text, "middle")
+	_check_contains("the worm's page: the written example", worm.text, "two pointers")
+	# The example's answer is the real one for the example body.
+	var example := CodexPages._example(Content.unit("worm"))
+	var answer: Variant = Content.unit("worm").crit.expected(null, null, example)
+	_check_contains("the worm's page: the example's answer", worm.text, ".crit(%s)" % JSON.stringify(answer))
+	_check_contains("a list that may loop: null can be the answer", _page(everyone, "unit:ouroboros").text, "cycle_start")
+	var label := RichTextLabel.new()
+	label.bbcode_enabled = true
+	add_child(label)
+	for found in everyone:
+		label.text = found.text
+		var shown := label.get_parsed_text()
+		_check("%s: no markup left showing" % found.id, ["[code]", "[/", "[b]", "**", "```"].any(
+			func(tag: String) -> bool: return tag in shown), false)
+	label.queue_free()
+
+
+func _markup() -> void:
+	var bb := CodexPages.to_bbcode("## Head\n- item with `int[] a` and **bold**\n```\nint[] x = {1};\n```")
+	var label := RichTextLabel.new()
+	label.bbcode_enabled = true
+	add_child(label)
+	label.text = bb
+	_check("markup: what shows", label.get_parsed_text(), "Head\n  • item with int[] a and bold\n\tint[] x = {1};")
+	label.queue_free()
+	_check("an unpaired backtick stays", CodexPages.to_bbcode("a ` b"), "a ` b")
+
+
+## Opens on a page over a paused tree; F1 and Esc close it and the tree goes on.
+func _overlay() -> void:
+	Codex.open("state")
+	_check("open: on the page asked for", [Codex.is_open(), Codex.page_id, get_tree().paused], [true, "state", true])
+	Codex.open("unit:nobody")
+	_check("a page that isn't there: stays where it was", Codex.page_id, "state")
+	var esc := InputEventAction.new()
+	esc.action = "menu"
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await get_tree().process_frame
+	_check("Esc closes it and the game goes on", [Codex.is_open(), get_tree().paused], [false, false])
+	var f1 := InputEventAction.new()
+	f1.action = "codex"
+	f1.pressed = true
+	Input.parse_input_event(f1)
+	await get_tree().process_frame
+	_check("F1 opens it on the last page", [Codex.is_open(), Codex.page_id], [true, "state"])
+	Codex.close()
+
+
+## Opening Worm Burrow the first time meets the worms and, after the opening story, shows the worm's page.
+func _first_meeting() -> void:
+	var game: Game = load("res://main.tscn").instantiate()
+	add_child(game)
+	await get_tree().process_frame
+	_check("not met before", Progress.has_met("worm"), false)
+	game.show_battle("burrow")
+	for i in 600:
+		await get_tree().process_frame
+		if game.battle.dialogue.active:
+			game.battle.dialogue.advance()
+		elif Codex.is_open():
+			break
+	_check("met on opening the level", Progress.has_met("worm"), true)
+	_check("its page opens after the story", [Codex.is_open(), Codex.page_id], [true, "unit:worm"])
+	_check("the story played first", game.battle.dialogue.active, false)
+	Codex.close()
+	game.battle.leave()
+	game.show_battle("burrow")
+	for i in 30:
+		await get_tree().process_frame
+		if game.battle.dialogue.active:
+			game.battle.dialogue.advance()
+	_check("the second time, no page", Codex.is_open(), false)
+	game.battle.leave()
+	game.show_battle("camp")
+	await get_tree().process_frame
+	_check("a level that introduces nobody still meets its enemies", Progress.has_met("goblin"), true)
+	game.queue_free()
+
+
+func _page(pages: Array[Dictionary], id: String) -> Dictionary:
+	for found in pages:
+		if found.id == id:
+			return found
+	return {"text": ""}
+
+
+func _clean() -> void:
+	for suffix in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(FILE + suffix):
+			DirAccess.remove_absolute(FILE + suffix)
+
+
+func _check(label: String, actual: Variant, expected: Variant) -> void:
+	if typeof(actual) == typeof(expected) and actual == expected:
+		print("ok: ", label)
+	else:
+		_failures += 1
+		print("FAIL: %s (got %s, want %s)" % [label, actual, expected])
+
+
+func _check_contains(label: String, actual: String, needle: String) -> void:
+	_check(label + " (contains \"%s\")" % needle, needle in actual, true)

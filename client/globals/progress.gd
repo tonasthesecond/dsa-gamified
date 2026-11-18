@@ -95,6 +95,16 @@ func mark_seen(flag: String) -> void:
 	_save()
 
 
+## True once the player has opened a level with this kind of unit against them; its Codex page is open.
+func has_met(unit_id: String) -> bool:
+	return has_seen("met:" + unit_id)
+
+
+## Remembers meeting this kind of unit (a "met:<id>" flag).
+func meet(unit_id: String) -> void:
+	mark_seen("met:" + unit_id)
+
+
 ## True once this recruit has joined by winning their trial.
 func has_recruited(id: String) -> bool:
 	return _data.recruited.has(id)

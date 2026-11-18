@@ -1,0 +1,47 @@
+# Your code
+
+Your code is one class, `Submission`, in the default package (no `package` line). The game makes a new one for every battle, so its fields last for that battle only.
+
+```
+import dsagame.api.Command;
+import dsagame.api.Strategy;
+import java.util.List;
+import java.util.Map;
+
+public class Submission implements Strategy {
+    public Map<String, Object> decide(Map<String, Object> state) {
+        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
+        return Command.use("attack").at((String) enemies.get(0).get("id"));
+    }
+}
+```
+
+## decide(state)
+
+Called once for each of your units, on its turn. `state` describes the whole field (see **The state**), and you return a **command**: which move to use, and on whom.
+
+## Command
+
+Build it with `Command`; each part is optional except the move.
+
+- `Command.use("attack")`: the move, by its id (see **Moves**).
+- `.at("e1")` or `.at("e1", "e2")`: the targets, by unit id.
+- `.crit(4)`: your answer to the target's crit question (see a monster's page).
+- `.rule("median", 5.5)`: your answer to one of the level's rules.
+- `.args(0, 3)`: a move's own input, for a recruit's skill.
+
+```
+Command.use("heal").at("knight")
+Command.use("attack").at("e2").crit(4)
+Command.use("block")
+```
+
+A wrong crit or rule answer only misses its reward; it is never an error. A move the unit doesn't have, or a target that isn't there, ends the battle with an error that says why.
+
+## party(scouting)
+
+On levels where you pick who fights, `party` runs once before the first `decide`. Return up to `scouting.get("slots")` ids from `scouting.get("roster")`, or `null` for the level's own party. Without a `party` method you get the level's party.
+
+## Printing
+
+`System.out.println` works: what each `decide()` call printed shows under the editor while the battle replays, next to what it returned.

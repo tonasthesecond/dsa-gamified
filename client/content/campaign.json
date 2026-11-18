@@ -8,9 +8,9 @@
     {"level": "yard", "chapter": "basics", "position": [-520, 0], "requires": []},
     {"level": "camp", "chapter": "basics", "position": [-260, 0], "requires": ["yard"]},
     {"level": "ford", "chapter": "basics", "position": [0, 0], "requires": ["camp"]},
-    {"level": "burrow", "chapter": "lists", "position": [260, -160], "requires": ["ford"]},
-    {"level": "ouroboros", "chapter": "lists", "position": [520, -160], "requires": ["burrow"]},
-    {"level": "nest", "chapter": "arrays", "position": [260, 160], "requires": ["ford"]},
+    {"level": "burrow", "chapter": "lists", "position": [260, -160], "requires": ["ford"], "introduces": ["worm"]},
+    {"level": "ouroboros", "chapter": "lists", "position": [520, -160], "requires": ["burrow"], "introduces": ["ouroboros"]},
+    {"level": "nest", "chapter": "arrays", "position": [260, 160], "requires": ["ford"], "introduces": ["swarm"]},
     {"level": "pecking_order", "chapter": "arrays", "position": [520, 160], "requires": ["nest"]},
     {"level": "gatehouse", "chapter": "arrays", "position": [780, 160], "requires": ["pecking_order"]}
   ],

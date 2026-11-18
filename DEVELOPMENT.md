@@ -629,13 +629,14 @@ files name by type.
 
 ```
 content/
-  campaign.json      chapters, stages (level, chapter, position, requires), npcs
+  campaign.json      chapters, stages (level, chapter, position, requires, introduces), npcs
   characters.json    who speaks: name, look (a sprite), color, about (notes for writers)
   recruits.json      who can fight: unit, starts or trial, wage, skill line
   problems.json      crit and rule questions by id: {"type": ..., "description": ...}
   levels/<id>.json   moves/<id>.json   units/<id>.json
   starters/<id>.java the editor's starting code per level
   story/*.dlg        every scene: chapter arrivals, npcs, tutorials, reactions
+  codex/*.txt        the Codex's written pages; codex/units/<unit>.txt adds to a monster's page
   art/units/*.txt    art/icons/*.txt
 ```
 
@@ -715,6 +716,23 @@ which is what `once` and `seen` read; a scene cut short plays again. An npc
 shows a "!" while the scene that would play for them is a `once` scene not yet
 played, so new progress gives them something new to say, and their fallback
 lines are never news.
+
+**The Codex** (`Codex` autoload, F1 or a Codex button on every screen; pages
+from `CodexPages`) pauses the game and shows a reference. Its pages:
+
+- the written ones, `content/codex/<id>.txt`: `strategy`, `state`, `moves`
+  (built from every move) and `java` come first, then any other file. The
+  first line `# Title` is the title; the rest is a small markup: `## heading`,
+  `- item`, `**bold**`, `` `code` `` and ``` blocks (square brackets stay
+  text, so Java's `int[]` needs nothing).
+- one per monster met, built from its unit file: numbers, moves, its body
+  with an example drawn from a fixed seed, its crit with that example's real
+  answer, then `content/codex/units/<unit>.txt` (a worked example).
+
+Opening a level meets every enemy kind in it (`Progress.has_met`, a `met:<unit>`
+flag). A stage's `"introduces": ["worm"]` opens that monster's page the first
+time, after the level's opening scenes. A new monster: write its
+`codex/units/<id>.txt` and add it to its first stage's `introduces`.
 
 **Who's who** is in `characters.json`'s `about` fields: the knight does exactly
 what he's told, the cleric is the sharp one, Ada keeps the ledger and wants the
@@ -796,6 +814,7 @@ godot --headless --path client res://tests/smoke_replay.tscn    # ReplaySystem, 
 godot --headless --path client res://tests/smoke_battle_display.tscn  # BattleDisplay, from a fixture
 godot --headless --path client res://tests/smoke_content.tscn   # content files: formats, overrides, errors, Story
 godot --headless --path client res://tests/smoke_world.tscn     # the map and the story over it
+godot --headless --path client res://tests/smoke_codex.tscn     # the Codex: pages, markup, first meetings
 godot --headless --path client res://tests/smoke_submit.tscn        # real pipeline (needs server)
 godot --headless --path client res://tests/smoke_game.tscn          # whole client (needs server)
 cd server && tests/e2e.sh                                           # Java

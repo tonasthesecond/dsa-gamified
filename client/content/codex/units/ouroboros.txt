@@ -1,0 +1,10 @@
+## How to find where it loops back
+
+Floyd's cycle detection: run a `slow` pointer one step at a time and a `fast` one two steps. If `fast` reaches the end (a `null` next), there is no loop: answer `null`. If they meet, put one pointer back at `head` and move both one step at a time; where they meet again is the node the list loops back to.
+
+```
+Command.use("attack").at("e1").crit("n4")   // loops back to n4
+Command.use("attack").at("e1").crit(null)   // the list ends
+```
+
+Checking the whole list against a `HashSet` of visited ids also works; Floyd's way needs no extra memory.

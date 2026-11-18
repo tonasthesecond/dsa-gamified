@@ -10,3 +10,5 @@ extends Resource
 @export var chapter: String = ""
 ## Where the level's node sits on the map, in pixels.
 @export var position: Vector2 = Vector2.ZERO
+## Unit ids whose Codex page opens the first time the player opens this level (a new monster's body and crit).
+@export var introduces: Array[String] = []

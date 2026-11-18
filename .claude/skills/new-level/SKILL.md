@@ -44,6 +44,12 @@ If you can't state both, the level doesn't teach anything yet.
 (the AI uses the first), and `body` + `crit` for a question monster.
 Balance by stats, never by raw numbers in moves.
 
+A question monster also gets a Codex page: `client/content/codex/units/<id>.txt`
+with a `## How to ...` worked example (the idea, a short Java snippet), and the
+stage that first fields it lists it in `"introduces"` in `campaign.json`, so its
+page opens the first time that level does. A new body kind gets a line in
+`CodexPages.BODY_KINDS`.
+
 ## 4. The level
 
 `client/content/levels/<id>.json` (keys are the `Level` properties; see DEVELOPMENT.md 3.4):
@@ -113,6 +119,7 @@ equals the recorded one.
 - [ ] briefing names the idea and shows one example command
 - [ ] starter compiles and plays; filling only its TODO wins or wins faster
 - [ ] `docs/runner.md` rows for any new body kind or crit id
+- [ ] a new monster: `codex/units/<id>.txt`, `introduces` on its first stage; `smoke_codex` passes
 - [ ] stage in `campaign.json` with chapter and position, readable on the map; fixtures re-recorded if the pipeline covers it
 - [ ] scenes in the chapter's `content/story/*.dlg`: `open` (what's new, `-> briefing`/`-> editor`), a first look at the new body (`@ replay intent`, `-> body:e1`), `won`, and a hint on `lost` after `losses >= 2`; a new crit question or rule also gets its first right/wrong answer (`@ replay answer`); `smoke_content` passes
 - [ ] all smoke tests green; report any that you could not run

@@ -1,0 +1,13 @@
+## How to find the smallest value's index
+
+Go through `values` once, remembering the index of the smallest value seen so far. Indices count from 0.
+
+```
+List<Object> values = (List<Object>) body.get("values");
+int best = 0;
+for (int i = 1; i < values.size(); i++) {
+    if (((Number) values.get(i)).intValue() < ((Number) values.get(best)).intValue()) {
+        best = i;
+    }
+}
+```

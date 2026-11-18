@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://world/world_map.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/dialogue_box.tscn" id="2"]
+[ext_resource type="Script" path="res://ui/codex_button.gd" id="codex_btn"]
 
 [sub_resource type="StyleBoxFlat" id="bar"]
 content_margin_left = 24.0
@@ -68,5 +69,11 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"MutedLabel"
 horizontal_alignment = 2
+
+[node name="CodexButton" type="Button" parent="Hud/Panel/Row"]
+layout_mode = 2
+focus_mode = 0
+size_flags_vertical = 4
+script = ExtResource("codex_btn")
 
 [node name="DialogueBox" parent="Hud" instance=ExtResource("2")]

@@ -17,7 +17,7 @@ godot --headless --path client res://tests/smoke_battle.tscn   # rules, no serve
 godot --headless --path client res://tests/smoke_game.tscn     # whole client, needs server
 godot --headless --path client res://tests/smoke_submit.tscn -- --record   # re-record fixtures
 ```
-Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_world`, `smoke_content` (no server),
+Other checks: `smoke_replay`, `smoke_battle_display`, `smoke_progress`, `smoke_world`, `smoke_content`, `smoke_codex` (no server),
 `smoke_submit` (server). `python3 scripts/load_test.py --url <server>`: 30 students at once.
 Client tests use `server_config.tres`'s :8080; `-- --server <url>`
 points them (or the game) at another server, e.g. this checkout's on another `PORT`.
@@ -33,13 +33,15 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   "Start server" button on the title and battle header runs `server/`'s `./gradlew run`,
   stopped when the game quits), `BattleRunner`, `HoverUI`, `Progress`
   (save file: clears, wins/losses, drafts, the map stop stood on, scenes seen),
+  `Codex` (the reference overlay, F1; pages from `systems/codex_pages.gd`; a level's enemies are
+  "met", and a stage's `introduces` opens a monster's page the first time),
   `Content` (loads `client/content/`; `Content.level(id)`, `.unit`, `.move`,
   `.problem`, `.character`, `.campaign`, `.scenes()`, `.errors`).
 - `client/content/`: everything the game is made of, as plain files (DEVELOPMENT 3.4):
   `campaign.json` (chapters, stages with position and `requires`, npcs),
   `characters.json`, `recruits.json` (who can fight: unit, starts or trial, wage),
   `problems.json`, `levels/` `units/` `moves/` `*.json`,
-  `starters/*.java`, `story/*.dlg` (every line anyone says: triggers, conditions,
+  `starters/*.java`, `codex/*.txt` (Codex pages; `codex/units/<unit>.txt` adds a worked example), `story/*.dlg` (every line anyone says: triggers, conditions,
   `-> focus`, `>> next`, `=> level` to start a fight from the map), `art/units/*.txt` 16×16 and `art/icons/*.txt` 8×8 sprites
   (`#` ink). Later roots override file by file: `user://content`, `-- --content <dir>`;
   Ctrl+R reloads in debug builds. JSON keys are the Resource's exported properties;
@@ -77,7 +79,6 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   `DEVELOPMENT.md` (recipes).
 - `deploy/`: the systemd unit and Caddyfile; `scripts/deploy.sh <ssh host> <url>` ships
   both (no Docker: it blocks bwrap). Not yet run against a real host.
-- Planned (see `ARCHITECTURE.md`; don't build unasked): `Codex`.
 
 ## Coding Style
 - snake_case files, `class_name` on every custom type, PascalCase classes.
@@ -119,7 +120,8 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
 - New AI: a `Controller` subclass in `resources/controllers/`, registered in `ResourceBuilder.TYPES`.
 - New monster: a unit with `body` + `crit`; new question or structure: a
   `Problem` or `Body` subclass (DEVELOPMENT.md 2.11), registered in
-  `ResourceBuilder.TYPES` (a question also gets a `problems.json` entry). Ideas: `IDEAS.md`.
+  `ResourceBuilder.TYPES` (a question also gets a `problems.json` entry). Its Codex page:
+  `content/codex/units/<id>.txt` and `introduces` on its first stage. Ideas: `IDEAS.md`.
 - New dialogue or tutorial: a scene in `content/story/*.dlg`; first match per
   moment wins, so specific scenes go above general ones. Characters and their
   voices: `content/characters.json` (`about`).

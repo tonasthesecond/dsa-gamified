@@ -270,9 +270,16 @@ func _check() -> void:
 			errors.append("campaign.json: stage \"%s\" has no levels/%s.json" % [stage.level, stage.level])
 		if not stage.chapter in chapter_ids:
 			errors.append("campaign.json: stage \"%s\" is in an unknown chapter \"%s\"" % [stage.level, stage.chapter])
+		var level_units: Array = CodexPages.enemies_in(_levels.get(stage.level)).map(func(u: UnitDef) -> String: return u.id)
+		for unit_id in stage.introduces:
+			if not unit_id in level_units:
+				errors.append("campaign.json: stage \"%s\" introduces \"%s\", which is not an enemy in it" % [stage.level, unit_id])
 		for required in stage.requires:
 			if campaign.stage(required) == null:
 				errors.append("campaign.json: stage \"%s\" requires \"%s\", which is not a stage" % [stage.level, required])
+	for file in list("codex/units", "txt"):
+		if not _units.has(file.get_basename()):
+			errors.append("codex/units/%s: there is no units/%s.json" % [file, file.get_basename()])
 	for npc in campaign.npcs:
 		if character(npc.id) == null:
 			errors.append("campaign.json: npc \"%s\" is not in characters.json" % npc.id)
