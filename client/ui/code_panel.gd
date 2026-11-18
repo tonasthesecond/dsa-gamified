@@ -8,12 +8,18 @@ signal submit_pressed(source: String)
 signal step_pressed
 signal skip_pressed
 signal reset_pressed
+## Code was loaded from a .java file; BattleScreen saves it as the level's draft.
+signal code_imported(source: String)
 ## The state changed; BattleScreen keeps Leave disabled while SUBMITTING.
 signal state_changed(state: State)
 
 const ERROR_LINE := Color(0.6, 0.12, 0.1, 0.45)
 ## A decide() written before commands were Maps: it no longer compiles.
 const OLD_DECIDE := "public\\s+String\\s+decide\\s*\\("
+## Saved as this, so an IDE compiles it as is (the class is Submission).
+const FILE_NAME := "Submission.java"
+## A bigger file is not code for this game (the server takes at most 50,000 bytes).
+const MAX_IMPORT_BYTES := 200_000
 
 var state: State = State.IDLE
 ## The code the editor starts with, for a level with no draft yet.
@@ -28,6 +34,10 @@ var _notice_starter: String = ""
 var _console: PanelContainer
 var _console_title: Label
 var _console_text: Label
+## Desktop: the dialog Save and Open use; web uses a download and the browser's file picker.
+var _file_dialog: FileDialog
+## Web: the JavaScript callback the file picker answers through; kept so it is not freed.
+var _web_import: JavaScriptObject
 
 @onready var _editor: CodeEdit = %Editor
 @onready var _submit: Button = %Submit
@@ -46,6 +56,8 @@ func _ready() -> void:
 	%Step.pressed.connect(step_pressed.emit)
 	%Skip.pressed.connect(skip_pressed.emit)
 	%Reset.pressed.connect(reset_pressed.emit)
+	%SaveFile.pressed.connect(export_code)
+	%OpenFile.pressed.connect(import_code)
 	_build_notice()
 	_build_console()
 	_set_state(State.IDLE)
@@ -70,6 +82,95 @@ func set_source(text: String) -> void:
 	_editor.text = text
 	_editor.clear_undo_history()
 	_notice.hide()
+
+
+# --- Files ---
+
+## Saves the editor's code as Submission.java: a download on web, a save dialog elsewhere. A backup,
+## since browser storage can be cleared, and a way to take the code to an IDE.
+func export_code() -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(_editor.text.to_utf8_buffer(), FILE_NAME, "text/x-java")
+		return
+	_open_dialog(FileDialog.FILE_MODE_SAVE_FILE)
+
+
+## Asks for a .java file and puts it in the editor (take_imported).
+func import_code() -> void:
+	if OS.has_feature("web"):
+		_pick_web_file()
+		return
+	_open_dialog(FileDialog.FILE_MODE_OPEN_FILE)
+
+
+## Writes the editor's code to `path`; returns the error, OK when it worked.
+func write_code(path: String) -> Error:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(_editor.text)
+	return OK
+
+
+## Puts loaded file contents in the editor; refuses, with a message under it, what can't be code.
+func take_imported(text: String) -> void:
+	if text.to_utf8_buffer().size() > MAX_IMPORT_BYTES:
+		_show_file_problem("That file is too big to be a Submission (over %d KB)." % (MAX_IMPORT_BYTES / 1000))
+		return
+	if not "class Submission" in text:
+		_show_file_problem("That file has no class Submission, so it was not loaded.")
+		return
+	set_source(text)
+	code_imported.emit(text)
+	if state == State.ERROR:
+		_set_state(State.IDLE)
+
+
+func _open_dialog(mode: FileDialog.FileMode) -> void:
+	if _file_dialog == null:
+		_file_dialog = FileDialog.new()
+		_file_dialog.access = FileDialog.ACCESS_FILESYSTEM
+		_file_dialog.use_native_dialog = true
+		_file_dialog.filters = PackedStringArray(["*.java ; Java source"])
+		_file_dialog.file_selected.connect(_on_file_selected)
+		add_child(_file_dialog)
+	_file_dialog.file_mode = mode
+	_file_dialog.title = "Save your code" if mode == FileDialog.FILE_MODE_SAVE_FILE else "Open a .java file"
+	_file_dialog.current_file = FILE_NAME
+	_file_dialog.popup_centered_ratio(0.6)
+
+
+func _on_file_selected(path: String) -> void:
+	if _file_dialog.file_mode == FileDialog.FILE_MODE_SAVE_FILE:
+		var err := write_code(path)
+		if err != OK:
+			_show_file_problem("Could not save %s: %s" % [path, error_string(err)])
+		return
+	if FileAccess.get_size(path) > MAX_IMPORT_BYTES:
+		take_imported("x".repeat(MAX_IMPORT_BYTES + 1))  # the same message as any too-big file
+		return
+	take_imported(FileAccess.get_file_as_string(path))
+
+
+## Web: a hidden <input type=file>; the browser hands the chosen file's text to take_imported.
+func _pick_web_file() -> void:
+	_web_import = JavaScriptBridge.create_callback(func(args: Array) -> void: take_imported(str(args[0])))
+	JavaScriptBridge.get_interface("window").dsaImportJava = _web_import
+	JavaScriptBridge.eval("""(function () {
+		var input = document.createElement('input');
+		input.type = 'file';
+		input.accept = '.java,text/x-java,text/plain';
+		input.onchange = function () {
+			var file = input.files[0];
+			if (file) { file.text().then(function (text) { window.dsaImportJava(text); }); }
+		};
+		input.click();
+	})()""", true)
+
+
+func _show_file_problem(message: String) -> void:
+	_error.text = message
+	_set_state(State.ERROR)
 
 
 ## Returns true for code whose decide() still returns a String, from before commands were Maps.

@@ -120,6 +120,22 @@ func _drafts() -> void:
 	screen.code_panel.set_source("// edited")
 	screen.get_node("%Leave").pressed.emit()
 	_check("leaving saves the draft", Progress.draft("camp", ""), "// edited")
+	var panel := screen.code_panel
+	var java := "user://smoke_export.java"
+	panel.set_source("public class Submission implements Strategy { /* exported */ }")
+	_check("Save .java writes the editor's code", [panel.write_code(java), FileAccess.get_file_as_string(java)],
+		[OK, panel.source()])
+	DirAccess.remove_absolute(java)
+	screen.open("camp")
+	var imported := "public class Submission implements Strategy { /* imported */ }"
+	panel.take_imported(imported)
+	_check("Open .java fills the editor and keeps it as the draft", [panel.source(), Progress.draft("camp", "")],
+		[imported, imported])
+	panel.take_imported("just some notes")
+	_check_contains("a file without class Submission is refused", panel.get_node("%Error").text, "no class Submission")
+	_check("and the editor keeps its code", panel.source().contains("imported"), true)
+	panel.take_imported("class Submission " + "x".repeat(CodePanel.MAX_IMPORT_BYTES))
+	_check_contains("a huge file is refused", panel.get_node("%Error").text, "too big")
 	game.queue_free()
 
 

@@ -61,7 +61,7 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   `AccentButton` variation, panels, `MutedLabel`/`HeaderLabel`/`TitleLabel`, the
   mono editor font), `TitleScreen` (with `ServerStatus`: `/health`), `DialogueBox`, `BattleScreen` (header, stage,
   editor beside the briefing; wires a battle together), `CodePanel` (`CodeEdit` with
-  `JavaHighlighter`, Ctrl+Enter submits, the error line marked; replay buttons), `BattleDisplay` (the stage: one `UnitCard` per unit), `UnitCard`
+  `JavaHighlighter`, Ctrl+Enter submits, the error line marked; replay buttons; Save/Open `.java`), `BattleDisplay` (the stage: one `UnitCard` per unit), `UnitCard`
   (sprite, `HealthBar`, intent, body, a `UnitPopup` on hover), `UnitSprite`
   (its hit and answer effects),
   `body_views/` (a `BodyView` per body kind), `LookCatalog` (text sprites →

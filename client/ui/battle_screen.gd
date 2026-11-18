@@ -45,6 +45,7 @@ func _ready() -> void:
 		BattleRunner.submit(source, level))
 	BattleRunner.result_ready.connect(replay.load_battle)
 
+	code_panel.code_imported.connect(func(source: String) -> void: Progress.save_draft(level, source))
 	BattleRunner.progress.connect(code_panel.show_progress)
 	BattleRunner.submit_failed.connect(code_panel.show_transport_error)
 	replay.submission_failed.connect(code_panel.show_submission_error)
