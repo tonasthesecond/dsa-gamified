@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://ui/server_button.gd" id="2"]
 [ext_resource type="Script" path="res://ui/server_status.gd" id="3"]
 [ext_resource type="Script" path="res://ui/codex_button.gd" id="codex_btn"]
+[ext_resource type="Script" path="res://ui/chapter_backdrop.gd" id="backdrop"]
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -14,7 +15,8 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,7 +24,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.07, 0.07, 0.09, 1)
+script = ExtResource("backdrop")
 
 [node name="Center" type="VBoxContainer" parent="."]
 layout_mode = 1

@@ -2,6 +2,7 @@ class_name MapNode
 extends Node2D
 ## One level on the world map: its monster's sprite on a plate, its title under it, and a ring
 ## that says whether it is locked (a padlock badge), open (the ring glows) or cleared (a tick badge).
+## The next level to play gets a bouncing arrow over it.
 
 enum State { LOCKED, OPEN, CLEARED }
 
@@ -21,11 +22,15 @@ const BADGE_RADIUS := 10.0
 const BADGE_AT := Vector2(RADIUS * 0.72, -RADIUS * 0.72)
 const BADGE_INK := Color(0.09, 0.09, 0.11)
 const MUTED := Color(0.6, 0.6, 0.65)
+const ARROW_AT := Vector2(0, -RADIUS - 22)  # the tip of the "next" arrow
+const ARROW_BOUNCE := 6.0
 
 var level_id: String
 var title: String
 var state: State = State.LOCKED
 var best_turns: int = 0
+## True on the next level to play (the map's objective).
+var next: bool = false
 
 var _sprite: Sprite2D
 var _label: Label
@@ -68,6 +73,12 @@ func set_state(new_state: State, turns: int) -> void:
 	queue_redraw()
 
 
+## Shows or hides the bouncing "next" arrow.
+func set_next(is_next: bool) -> void:
+	next = is_next
+	queue_redraw()
+
+
 func _ready() -> void:
 	var breath := create_tween().set_loops()
 	breath.tween_method(_set_glow, 0.0, 1.0, GLOW_SECONDS).set_trans(Tween.TRANS_SINE)
@@ -95,5 +106,5 @@ func _draw() -> void:
 
 func _set_glow(value: float) -> void:
 	_glow = value
-	if state == State.OPEN:
+	if state == State.OPEN or next:
 		queue_redraw()

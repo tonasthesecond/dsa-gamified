@@ -1,7 +1,8 @@
 class_name NpcNode
 extends Node2D
-## Someone on the world map: their sprite on a small plate and their name, with a "!" while they have
-## something new to say; dim while the level they stand near is locked.
+## Someone on the world map: their sprite on a small plate and their name, with a "!" bubble while they
+## have something new to say; dim while the level they stand near is locked. They bob gently in place and
+## turn to face the hero.
 
 const RADIUS := 24.0
 const SPRITE_SCALE := 2.5
@@ -9,6 +10,10 @@ const PLATE := Color(0.09, 0.09, 0.11)
 const RING := Color(0.6, 0.75, 1.0)
 const LOCKED := Color(0.35, 0.35, 0.38)
 const NEWS := Color(1.0, 0.85, 0.3)
+const BUBBLE := Color(0.09, 0.09, 0.11, 0.9)
+const BOB := 2.0  # pixels the sprite rises and falls while idle
+const BOB_RATE := 2.2  # radians per second
+const NEWS_BOB := 4.0  # the "!" bubble bounces higher, to catch the eye
 
 var npc: MapNpc
 ## Who the npc is: name, look and colour.
@@ -19,6 +24,7 @@ var heard: bool = false
 var _sprite: Sprite2D
 var _label: Label
 var _news: Label
+var _time := 0.0
 
 
 ## A stop for `new_npc`, drawn as `who` (a stand-in when null), closed until set_state says otherwise.
@@ -36,9 +42,17 @@ static func create(new_npc: MapNpc, who: Character) -> NpcNode:
 	node.add_child(node._sprite)
 	node._label = _text(who.name, Vector2(-80, RADIUS + 4), 160)
 	node.add_child(node._label)
-	node._news = _text("!", Vector2(-10, -RADIUS - 30), 20)
+	node._news = _text("!", Vector2(-11, -RADIUS - 34), 22)
 	node._news.add_theme_color_override("font_color", NEWS)
 	node._news.add_theme_font_size_override("font_size", 22)
+	var bubble := StyleBoxFlat.new()
+	bubble.bg_color = BUBBLE
+	bubble.border_color = NEWS
+	bubble.set_border_width_all(2)
+	bubble.set_corner_radius_all(10)
+	node._news.add_theme_stylebox_override("normal", bubble)
+	node._news.size = Vector2(22, 30)
+	node._time = float(hash(new_npc.id) % 100) / 10.0  # so npcs don't bob in step
 	node.add_child(node._news)
 	node.set_state(false, false)
 	return node
@@ -52,6 +66,19 @@ func set_state(new_open: bool, new_heard: bool) -> void:
 	_label.modulate = Color.WHITE if open else LOCKED
 	_news.visible = open and not heard
 	queue_redraw()
+
+
+## Turns the npc toward `point` (the hero), while their stop is open.
+func face(point: Vector2) -> void:
+	if open and absf(point.x - position.x) > 1.0:
+		_sprite.flip_h = point.x < position.x
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	var wave := sin(_time * BOB_RATE)
+	_sprite.position.y = wave * BOB if open else 0.0
+	_news.position.y = -RADIUS - 34 - absf(wave) * NEWS_BOB
 
 
 func _draw() -> void:

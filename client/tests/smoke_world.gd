@@ -60,7 +60,7 @@ func _layout(world: WorldMap) -> void:
 	for i in chapters.size():
 		for j in range(i + 1, chapters.size()):
 			_check("regions %s and %s don't overlap" % [chapters[i].id, chapters[j].id],
-				world._region(chapters[i]).intersects(world._region(chapters[j])), false)
+				world.region_of(chapters[i]).intersects(world.region_of(chapters[j])), false)
 
 
 ## The first time on the map, the chapter's arrival scene plays and the hero can't walk until it is
@@ -89,8 +89,14 @@ func _walking(world: WorldMap) -> void:
 	_check("fresh: yard open, camp locked", [world.nodes.yard.state, world.nodes.camp.state],
 		[MapNode.State.OPEN, MapNode.State.LOCKED])
 	_check("fresh: no path out of the yard", [world.step(Vector2.RIGHT, false), world.at], [false, "yard"])
+	_check("fresh: the objective is the yard", [world.objective(), world.info().objective], ["yard", "Next: %s" % world.nodes.yard.title])
+	_check("props are scattered, clear of every stop", world.props.props.size() > 0 and world.props.props.all(
+		func(prop: Dictionary) -> bool: return world.nodes.values().all(
+			func(node: Node2D) -> bool: return node.position.distance_to(prop.at) >= MapProps.STOP_CLEARANCE)), true)
 	Progress.mark_cleared("yard", 2)
 	world.refresh()
+	_check("the path to camp lights up, the next level is marked", [world._lighting.has("camp"), world.objective(),
+		world.nodes.camp.next], [true, "camp", true])
 	_check("after the yard: cleared with its turns", [world.nodes.yard.state, world.nodes.yard.best_turns], [MapNode.State.CLEARED, 2])
 	_check("right walks to camp", [world.step(Vector2.RIGHT, false), world.at], [true, "camp"])
 	_check("right from camp: the ford is still locked", world.step(Vector2.RIGHT, false), false)

@@ -1,6 +1,7 @@
 class_name TitleScreen
 extends Control
 ## Continue, or start a new game; a new game keeps the old save aside as a backup, so no code is lost.
+## Behind it, the look of the chapter the hero last stood in.
 
 ## The player chose to play: Continue, or New game after starting over.
 signal started
@@ -36,8 +37,18 @@ func refresh() -> void:
 	var cleared := campaign.stages.filter(func(stage: CampaignStage) -> bool: return Progress.is_cleared(stage.level)).size()
 	%Summary.text = "" if fresh else "%d of %d levels cleared" % [cleared, campaign.stages.size()]
 	_show_problems()
+	%Backdrop.chapter = _chapter_here()
 	if is_inside_tree() and is_visible_in_tree():
 		(%NewGame if fresh else %Continue).grab_focus()
+
+
+## The chapter the hero last stood in (the first on a new game), whose look the title wears.
+func _chapter_here() -> Chapter:
+	var campaign := Content.campaign
+	var chapter := campaign.chapter_of(Progress.location())
+	if chapter == null and not campaign.chapters.is_empty():
+		chapter = campaign.chapters[0]
+	return chapter
 
 
 func _on_new_game() -> void:

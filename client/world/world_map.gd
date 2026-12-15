@@ -4,12 +4,15 @@ extends Node2D
 ## joined by paths. The hero stands on a stop, walks along an open path in the direction pressed, and
 ## `interact` talks to the npc or starts the level it stands on. Story scenes play on "@ enter <chapter>"
 ## when the hero arrives in a chapter, "@ talk <npc>" and "@ before <level>". Built from Content, and
-## rebuilt when it reloads. The camera keeps the hero centred.
+## rebuilt when it reloads. The camera keeps the hero centred. Props make each region feel lived in, the
+## hero hops as it walks, the next level to play is marked, and a path lights up the first time it opens.
 
 ## The player chose the level they stand on (after its "before" scene, if one plays).
 signal level_chosen(level_id: String)
 ## The hero reached another stop.
 signal moved(stop_id: String)
+## A moment a sound could go with ("step", "unlock"); nothing plays them yet.
+signal cue(name: String)
 
 const WALK_SPEED := 520.0  # pixels per second along a path
 const AIM := 0.5  # a path is taken when the direction pressed is within ~60° of it
@@ -29,6 +32,13 @@ const REGION_SHADOW_SIZE := 14
 const NPC_PATH_WIDTH := 3.0
 const HERO_LIFT := Vector2(0, -MapNode.RADIUS - 26)  # the hero stands above the stop's plate
 const UNLOCK_KEY := KEY_F9
+const HOP := 7.0  # how high the hero hops while walking
+const HOP_RATE := 14.0  # radians per second: about two hops a step
+const IDLE_BOB := 1.5
+const IDLE_RATE := 2.0
+const LIGHT_SECONDS := 1.2  # a newly opened path draws itself along in this time
+const LIGHT_FADE := 0.6  # extra time for its glow to fade afterwards
+const LIGHT := Color(1.0, 0.9, 0.5)
 
 var campaign: Campaign
 ## Stop id (a level id or an npc id) -> its MapNode or NpcNode.
@@ -39,11 +49,17 @@ var at: String = ""
 var unlock_all: bool = false
 
 var _moving := false
+var _time := 0.0
+## Level id -> true for the levels open at the last refresh; empty before the first.
+var _was_open: Dictionary = {}
+## Level id -> how far its newly opened path has lit, 0..1 drawing, then up to 1 + LIGHT_FADE fading.
+var _lighting: Dictionary = {}
 
 @onready var hero: Node2D = $Hero
 @onready var camera: Camera2D = $Hero/Camera
 @onready var hud: CanvasLayer = $Hud
 @onready var dialogue: DialogueBox = $Hud/DialogueBox
+@onready var props: MapProps = $Props
 
 
 func _ready() -> void:
@@ -63,7 +79,7 @@ func rebuild() -> void:
 	$Hero/Sprite.texture = LookCatalog.unit("Hero")
 	for chapter in campaign.chapters:
 		var heading := Label.new()
-		var region := _region(chapter)
+		var region := region_of(chapter)
 		heading.text = "%s\n%s" % [chapter.title, chapter.idea]
 		heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # before the width, or the label keeps its one-line width
 		heading.position = region.position + Vector2(16, 12)
@@ -80,10 +96,12 @@ func rebuild() -> void:
 		node.position = npc.position
 		$Nodes.add_child(node)
 		nodes[npc.id] = node
+	props.build(self)
 	refresh()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_animate_hero(delta)
 	if _moving or dialogue.active:
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -121,7 +139,10 @@ func step(direction: Vector2, animate: bool = true) -> bool:
 		_arrive(target)
 		return true
 	_moving = true
+	cue.emit("step")
 	var to: Vector2 = nodes[target].position
+	if absf(to.x - hero.position.x) > 1.0:
+		$Hero/Sprite.flip_h = to.x < hero.position.x
 	var tween := create_tween()
 	tween.tween_property(hero, "position", to, hero.position.distance_to(to) / WALK_SPEED)
 	tween.tween_callback(func() -> void:
@@ -179,6 +200,14 @@ func is_reachable(stop_id: String) -> bool:
 	return is_open(npc.near if npc else stop_id)
 
 
+## The next level to play: the first open, uncleared stage in campaign order, or "" when none is.
+func objective() -> String:
+	for stage in campaign.stages:
+		if nodes.has(stage.level) and is_open(stage.level) and not Progress.is_cleared(stage.level):
+			return stage.level
+	return ""
+
+
 ## Repaints every stop and path from Progress, and puts the hero back where Progress says.
 func refresh() -> void:
 	for stop: String in nodes:
@@ -191,6 +220,7 @@ func refresh() -> void:
 			node.set_state(MapNode.State.OPEN, 0)
 		else:
 			node.set_state(MapNode.State.LOCKED, 0)
+	_light_new_paths()
 	var saved := Progress.location()
 	var stop := saved if nodes.has(saved) and is_reachable(saved) else campaign.stages[0].level
 	# Snap only when the hero lands somewhere new (the map opening); a repaint after a walk or a talk
@@ -216,6 +246,8 @@ func info() -> Dictionary:
 		found.keys = "Arrows/WASD walk   E fights   F1 Codex"
 	if unlock_all:
 		found.keys += "\n[dev] every level open (F9)"
+	var next := objective()
+	found.objective = "Next: %s" % (nodes[next] as MapNode).title if next else "Every level cleared"
 	return found
 
 
@@ -236,8 +268,8 @@ func _draw() -> void:
 		box.set_corner_radius_all(REGION_CORNER)
 		box.shadow_color = REGION_SHADOW
 		box.shadow_size = REGION_SHADOW_SIZE
-		box.draw(get_canvas_item(), _region(chapter))
-		ChapterBackdrop.paint_pattern(self, _region(chapter).grow(-REGION_CORNER), chapter)
+		box.draw(get_canvas_item(), region_of(chapter))
+		ChapterBackdrop.paint_pattern(self, region_of(chapter).grow(-REGION_CORNER), chapter)
 	for npc in campaign.npcs:
 		if nodes.has(npc.near):
 			var color := PATH_OPEN if is_reachable(npc.id) else PATH_CLOSED
@@ -248,10 +280,13 @@ func _draw() -> void:
 				continue
 			var from: Vector2 = nodes[required].position
 			var to: Vector2 = stage.position
-			if is_open(stage.level):
-				_draw_road(from, to)
-			else:
+			var lit: float = _lighting.get(stage.level, 1.0 + LIGHT_FADE)
+			if not is_open(stage.level) or lit < 1.0:
 				draw_dashed_line(from, to, PATH_CLOSED, PATH_WIDTH, 12.0)
+			if is_open(stage.level):
+				_draw_road(from, from.lerp(to, minf(lit, 1.0)))
+				if lit < 1.0 + LIGHT_FADE:
+					_draw_light(from, to, lit)
 
 
 ## An open path: a dark verge, the path on it, and stepping stones along it.
@@ -264,7 +299,49 @@ func _draw_road(from: Vector2, to: Vector2) -> void:
 		draw_circle(from.lerp(to, float(i) / stones), PATH_WIDTH / 2 - 0.5, PATH_STONE)
 
 
+## The glow over a path while it opens: brightest at its growing tip, then fading out over the whole path.
+func _draw_light(from: Vector2, to: Vector2, lit: float) -> void:
+	var glow := LIGHT
+	if lit < 1.0:
+		var tip := from.lerp(to, lit)
+		glow.a = 0.5
+		draw_line(from, tip, glow, PATH_EDGE_WIDTH)
+		draw_circle(tip, PATH_EDGE_WIDTH, LIGHT)
+	else:
+		glow.a = 0.5 * (1.0 - (lit - 1.0) / LIGHT_FADE)
+		draw_line(from, to, glow, PATH_EDGE_WIDTH)
+
+
 # --- Pieces ---
+
+## Starts lighting the path into each level that opened since the last refresh (not the first refresh,
+## nor the dev unlock).
+func _light_new_paths() -> void:
+	var first := _was_open.is_empty()
+	var now := {}
+	for stage in campaign.stages:
+		if is_open(stage.level):
+			now[stage.level] = true
+			if not first and not unlock_all and not _was_open.has(stage.level) and not stage.requires.is_empty():
+				_lighting[stage.level] = 0.0
+				cue.emit("unlock")
+				var tween := create_tween()
+				tween.tween_method(func(value: float) -> void:
+					_lighting[stage.level] = value
+					queue_redraw(), 0.0, 1.0 + LIGHT_FADE, LIGHT_SECONDS + LIGHT_FADE)
+				tween.tween_callback(func() -> void: _lighting.erase(stage.level))
+	_was_open = now
+
+
+## The hero hops while walking and breathes while standing.
+func _animate_hero(delta: float) -> void:
+	_time += delta
+	var sprite: Sprite2D = $Hero/Sprite
+	if _moving:
+		sprite.position = HERO_LIFT - Vector2(0, absf(sin(_time * HOP_RATE)) * HOP)
+	else:
+		sprite.position = HERO_LIFT - Vector2(0, (sin(_time * IDLE_RATE) + 1.0) / 2.0 * IDLE_BOB)
+
 
 func _arrive(stop: String) -> void:
 	_place(stop, false)
@@ -277,6 +354,9 @@ func _arrive(stop: String) -> void:
 func _place(stop: String, snap: bool = true) -> void:
 	at = stop
 	hero.position = nodes[stop].position
+	for other: String in nodes:
+		if nodes[other] is NpcNode:
+			nodes[other].face(hero.position)
 	if snap:
 		camera.reset_smoothing()
 	Progress.set_location(stop)
@@ -284,6 +364,11 @@ func _place(stop: String, snap: bool = true) -> void:
 	%Place.text = found.place
 	%Detail.text = found.detail
 	%Keys.text = found.keys
+	%Objective.text = found.objective
+	var next := objective()
+	for level: String in nodes:
+		if nodes[level] is MapNode:
+			nodes[level].set_next(level == next and level != at)
 
 
 ## Plays `scene` (if any), then calls `then` (if valid); Progress remembers the scene once its last line
@@ -309,7 +394,7 @@ func _context() -> Dictionary:
 
 
 ## The rectangle a chapter's region covers: its levels and the npcs near them, padded.
-func _region(chapter: Chapter) -> Rect2:
+func region_of(chapter: Chapter) -> Rect2:
 	var points: Array[Vector2] = []
 	for stage in campaign.stages:
 		if stage.chapter == chapter.id:
