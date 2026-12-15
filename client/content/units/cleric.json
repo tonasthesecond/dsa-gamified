@@ -1,5 +1,5 @@
 {
   "name": "Cleric",
   "stats": {"hp": 26, "strength": 3, "magic": 8, "speed": 6},
-  "moves": ["attack", "heal"]
+  "moves": ["attack", "heal", "cleanse"]
 }

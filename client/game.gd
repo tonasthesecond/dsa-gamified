@@ -43,4 +43,6 @@ func _show(screen: Node) -> void:
 	title.visible = screen == title
 	battle.visible = screen == battle
 	world.visible = screen == world
-	world.process_mode = Node.PROCESS_MODE_INHERIT if screen == world else Node.PROCESS_MODE_DISABLED
+	world.process_mode = (
+		Node.PROCESS_MODE_INHERIT if screen == world else Node.PROCESS_MODE_DISABLED
+	)

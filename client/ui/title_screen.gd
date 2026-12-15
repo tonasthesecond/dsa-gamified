@@ -65,7 +65,7 @@ func _build_party() -> void:
 	for i in PARTY.size():
 		var sprite := TextureRect.new()
 		sprite.texture = LookCatalog.unit(PARTY[i][0])
-		sprite.modulate = PARTY[i][1]
+		sprite.modulate = LookCatalog.tint_for(sprite.texture, PARTY[i][1])
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		sprite.custom_minimum_size = Vector2(16, 16) * SPRITE_SCALE

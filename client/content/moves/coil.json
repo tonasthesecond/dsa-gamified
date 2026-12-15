@@ -1,0 +1,6 @@
+{
+  "name": "Coil",
+  "description": "Guard yourself: absorb damage up to 400% of your strength until your next turn.",
+  "target": "self",
+  "effects": [{"type": "guard", "percent": 400}]
+}

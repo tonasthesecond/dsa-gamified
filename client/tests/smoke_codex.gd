@@ -24,8 +24,17 @@ func _ready() -> void:
 ## The basics are always there; a monster's page only once it is met; every page's BBCode is balanced.
 func _pages() -> void:
 	var nobody := CodexPages.all(func(_id: String) -> bool: return false)
-	_check("nobody met: the basics, in order", nobody.map(func(p: Dictionary) -> String: return p.id),
-		["strategy", "state", "moves", "java"])
+	_check("nobody met: the basics, in order", nobody.filter(func(p: Dictionary) -> bool: return p.group == CodexPages.BASICS)
+		.map(func(p: Dictionary) -> String: return p.id), ["strategy", "state", "moves", "java"])
+	var move_ids := func(pages: Array[Dictionary]) -> Array:
+		return pages.filter(func(p: Dictionary) -> bool: return p.group == CodexPages.MOVES).map(func(p: Dictionary) -> String: return p.id)
+	_check("nobody met: a page per move the party can use, none of the monsters' own",
+		["move:taunt" in move_ids.call(nobody), "move:block" in move_ids.call(nobody), "move:cheap_shot" in move_ids.call(nobody)], [true, true, false])
+	_check("the move pages come after the basics", nobody[4].group, CodexPages.MOVES)
+	_check_contains("a move page: its example call", _page(nobody, "move:cleave").text, "Command.use(\"cleave\").at(\"e1\", \"e2\")")
+	_check_contains("a move page: a self move names no target", _page(nobody, "move:taunt").text, "Command.use(\"taunt\");")
+	_check_contains("a move page: its cost", _page(nobody, "move:chill").text, "2 mana")
+	_check_contains("a move page: who knows it", _page(nobody, "move:cleanse").text, "Cleric")
 	var moves: Dictionary = nobody[2]
 	for move: Move in Content.moves():
 		_check_contains("the moves page has %s" % move.id, moves.text, move.name)
@@ -35,6 +44,9 @@ func _pages() -> void:
 	_check("every enemy kind has a page, in campaign order", monster_ids.slice(0, 4),
 		["unit:dummy", "unit:goblin", "unit:slime", "unit:wraith"])
 	_check("no hero gets a monster page", "unit:knight" in monster_ids or "unit:cleric" in monster_ids, false)
+	_check("everyone met: a page for every move", move_ids.call(everyone).size(), Content.moves().size())
+	_check_contains("a monster's move: seen as an intent", _page(everyone, "move:cheap_shot").text, "cheap_shot knight")
+	_check_contains("a monster's page: how it fights", _page(everyone, "unit:goblin").text, "every 3rd turn")
 	var worm := _page(everyone, "unit:worm")
 	_check_contains("the worm's page: its body", worm.text, "singly linked list")
 	_check_contains("the worm's page: its crit", worm.text, "middle")

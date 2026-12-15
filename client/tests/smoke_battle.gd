@@ -22,6 +22,8 @@ func _ready() -> void:
 	_mana()
 	_rope()
 	_volley()
+	_tactics()
+	_statuses()
 	_progress()
 	print("ALL BATTLE CHECKS PASSED" if _failures == 0 else "%d BATTLE CHECK(S) FAILED" % _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -634,6 +636,76 @@ func _volley() -> void:
 	_check("a volley sorted by hp: wins", sorted.won, true)
 	var turn_one: Array = sorted.events.filter(func(e: Dictionary) -> bool: return e.turn == 1 and e.type == "damage" and e.get("move") == "volley")
 	_check("a sorted volley lands all four arrows", turn_one.size(), 4)
+
+
+## TacticsController: rotations every few turns, aimed at the weakest, and low-hp moves; each campaign
+## monster uses its second move.
+func _tactics() -> void:
+	var result := _battle("tactics_test", _pass).run()
+	var intents := func(unit_id: String) -> Array:
+		return _events_of(result, "intent").filter(func(e: Dictionary) -> bool: return e.unit == unit_id) \
+			.map(func(e: Dictionary) -> String: return "%d %s %s" % [e.turn, e.action, e.get("target", "")])
+	_check("goblin: a cheap shot every 3rd turn, at the weakest", intents.call("e1"),
+		["1 attack cleric", "2 attack cleric", "3 cheap_shot cleric", "4 attack cleric", "5 attack knight", "6 cheap_shot knight"])
+	_check("slime: goo every 2nd turn", intents.call("e2").map(func(i: String) -> String: return i.get_slice(" ", 1)),
+		["attack", "goo", "attack", "goo", "attack", "goo"])
+	_check("swarm: a sting every 3rd turn", intents.call("e3").map(func(i: String) -> String: return i.get_slice(" ", 1)),
+		["attack", "attack", "sting", "attack", "attack", "sting"])
+	for used: Array in [["pecking_order", "goblin", "cheap_shot"], ["pecking_order", "slime", "goo"], ["ford", "wraith", "fade"],
+			["burrow", "worm", "coil"], ["nest", "swarm", "sting"], ["ouroboros", "ouroboros", "swallow"]]:
+		var run := _battle(used[0], _campaign_student.bind("naive")).run()
+		_check("%s: the %s uses %s" % used, _events_of(run, "action").any(func(e: Dictionary) -> bool: return e.move == used[2]), true)
+	var swallowed := _battle("ouroboros", _campaign_student.bind("naive")).run()
+	_check("swallow: heals the ouroboros by what landed", _events_of(swallowed, "heal").any(
+		func(e: Dictionary) -> bool: return e.move == "swallow" and e.unit.begins_with("e")), true)
+
+
+## Statuses: weaken, poison, taunt and cleanse, each logged as a `status` event and shown in the state.
+func _statuses() -> void:
+	var states: Array = []
+	var weakened := _battle("tactics_test", func(s: Dictionary) -> Dictionary:
+		states.append(s)
+		if s.self.id != "cleric":
+			return {"action": "pass"}
+		return {"action": "attack e1" if s.turn in [1, 3, 4] else "heal cleric"}).run()
+	var marks := _events_of(weakened, "status").filter(func(e: Dictionary) -> bool: return e.status == "weaken")
+	_check("goo: weaken on, ticked down, then off", marks.slice(0, 3).map(func(e: Dictionary) -> Array:
+		return [e.turn, e.unit, e.turns, e.amount, e.move]),
+		[[2, "cleric", 2, 30, "goo"], [3, "cleric", 1, 30, "goo"], [4, "cleric", 0, 30, "goo"]])
+	var cleric_hits := func(t: int) -> int: return _events_of(weakened, "damage").filter(func(e: Dictionary) -> bool:
+		return e.turn == t and e.unit == "e1" and e.move == "attack")[0].amount
+	_check("weaken: the cleric's 3 hits for 2 while it lasts", [cleric_hits.call(1), cleric_hits.call(3), cleric_hits.call(4)], [3, 2, 3])
+	var cleric_turn_3: Dictionary = states.filter(func(s: Dictionary) -> bool: return s.turn == 3 and s.self.id == "cleric")[0]
+	_check("the state shows statuses", [cleric_turn_3.self.statuses, states[0].self.statuses], [{"weaken": {"turns": 1, "amount": 30}}, {}])
+	var ticks := _events_of(weakened, "damage").filter(func(e: Dictionary) -> bool: return e.has("status"))
+	_check("sting: poison hurts for the swarm's 2 strength at the next 3 turn starts", ticks.map(func(e: Dictionary) -> Array:
+		return [e.turn, e.unit, e.amount, e.status, e.move]),
+		[[4, "cleric", 2, "poison", "sting"], [5, "cleric", 2, "poison", "sting"], [6, "cleric", 2, "poison", "sting"]])
+
+	var cleansed := _battle("tactics_test", func(s: Dictionary) -> Dictionary:
+		if s.self.id == "cleric" and s.self.statuses.has("poison"):
+			return {"action": "cleanse cleric"}
+		return {"action": "pass"}).run()
+	var off := _events_of(cleansed, "status").filter(func(e: Dictionary) -> bool: return e.move == "cleanse")
+	_check("cleanse: takes the poison off", off.map(func(e: Dictionary) -> Array: return [e.turn, e.status, e.turns]), [[4, "poison", 0]])
+	_check("cleanse: no more poison ticks", _events_of(cleansed, "damage").filter(func(e: Dictionary) -> bool:
+		return e.has("status")).map(func(e: Dictionary) -> int: return e.turn), [4])
+
+	var taunted := _battle("tactics_test", func(s: Dictionary) -> Dictionary:
+		return {"action": "taunt" if s.self.id == "knight" and s.turn == 1 else "pass"}).run()
+	var aimed := _events_of(taunted, "intent").filter(func(e: Dictionary) -> bool: return e.turn in [2, 3, 4]) \
+		.map(func(e: Dictionary) -> String: return "%d %s" % [e.turn, e.target])
+	_check("taunt: every enemy aims at the knight for the next 2 turns, then not",
+		aimed, ["2 knight", "2 knight", "2 knight", "3 knight", "3 knight", "3 knight", "4 cleric", "4 cleric", "4 cleric"])
+	_check("taunt: also guards the knight", _events_of(taunted, "guard").filter(func(e: Dictionary) -> bool:
+		return e.move == "taunt").map(func(e: Dictionary) -> Array: return [e.unit, e.amount]), [["knight", 6]])
+
+	var chilled := _battle("trial_mira", func(s: Dictionary) -> Dictionary:
+		return {"action": "chill e1" if s.turn == 1 else "pass"}).run()
+	var chill_events := chilled.events.filter(func(e: Dictionary) -> bool: return e.turn == 1 and e.get("move") == "chill" and e.type != "action")
+	_check("chill: 2 mana, then 7 damage and a weaken", chill_events.map(func(e: Dictionary) -> Array:
+		return [e.type, e.get("kit", {}).get("mana"), e.get("amount")]),
+		[["kit", 0, null], ["damage", null, 7], ["status", null, 40]])
 
 
 ## A battle for `level_id` with `decide` as the student, and the roster a fresh save starts with.

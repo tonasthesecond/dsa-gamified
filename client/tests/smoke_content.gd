@@ -29,7 +29,9 @@ func _shipped() -> void:
 	_check("shipped content: no problems", Content.errors, [] as Array[String])
 	_check("a level by id", Content.level("camp").title, "1-2 Goblin Camp")
 	_check("its starter resolves to a file", Content.level("camp").starter_code, "res://content/starters/camp.java")
-	_check("a unit by id, with its moves", Content.unit("worm").moves.map(func(m: Move) -> String: return m.id), ["attack"])
+	_check("a unit by id, with its moves", Content.unit("worm").moves.map(func(m: Move) -> String: return m.id), ["attack", "coil"])
+	_check("a unit's tactics, moves by id and aims by name", Content.unit("goblin").tactics.map(func(t: Tactic) -> Array:
+		return [t.move.id, t.aim, t.every]), [["cheap_shot", Tactic.Aim.WEAKEST, 3], ["attack", Tactic.Aim.FIRST, 1]])
 	_check("a move's id is its file name", Content.move("heal").id, "heal")
 	_check("a crit question by id", Content.problem("middle") is MiddleValueProblem, true)
 	_check("a character by name, any case", Content.character("ADA").id, "ada")

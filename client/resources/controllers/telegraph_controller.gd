@@ -1,11 +1,11 @@
 class_name TelegraphController
 extends Controller
-## AI that telegraphs its first move at the first living opponent, then does it.
+## AI that telegraphs its first move at the first living opponent (a taunting one first), then does it.
 
 
 func plan(battle: Battle, unit: Combatant) -> Dictionary:
 	var move: Move = unit.moves[0]
-	var target := battle.first_living_opponent(unit) if move.target == Move.Target.ENEMY else unit
+	var target := battle.aim(unit, false) if move.target == Move.Target.ENEMY else unit
 	return {"move": move, "targets": [target] as Array[Combatant]}
 
 

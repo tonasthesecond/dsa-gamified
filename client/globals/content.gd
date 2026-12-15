@@ -277,6 +277,12 @@ func _check() -> void:
 		for required in stage.requires:
 			if campaign.stage(required) == null:
 				errors.append("campaign.json: stage \"%s\" requires \"%s\", which is not a stage" % [stage.level, required])
+	for unit_id: String in _units:
+		var def: UnitDef = _units[unit_id]
+		for i in def.tactics.size():
+			var tactic: Tactic = def.tactics[i]
+			if tactic.move != null and not tactic.move in def.moves:
+				errors.append("units/%s.json: tactics[%d]: \"%s\" is not in its moves" % [unit_id, i, tactic.move.id])
 	for file in list("codex/units", "txt"):
 		if not _units.has(file.get_basename()):
 			errors.append("codex/units/%s: there is no units/%s.json" % [file, file.get_basename()])

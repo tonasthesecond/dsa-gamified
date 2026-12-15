@@ -9,10 +9,10 @@ import java.util.List;
 import java.util.Map;
 
 public class Submission implements Strategy {
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        return Command.use("attack").at((String) enemies.get(0).get("id"));
-    }
+	public Map<String, Object> decide(Map<String, Object> state) {
+		List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
+		return Command.use("attack").at((String) enemies.get(0).get("id"));
+	}
 }
 ```
 

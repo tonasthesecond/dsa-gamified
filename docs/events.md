@@ -25,9 +25,10 @@ unit ids from `spawn`. `move` names the move an event came from.
 | `spawn` | `unit`, `name`, `team`, `hp`, `maxHp`, `body?`, `kit?` | `spawned` |
 | `intent` | `unit`, `action`, `target?`, `targets?`, `move` | `intent` |
 | `action` | `unit`, `action`, `target?`, `targets?`, `args?`, `move` | `action` |
-| `damage` | `unit`, `amount`, `hp`, `absorbed?`, `move` | `effect_applied` |
+| `damage` | `unit`, `amount`, `hp`, `absorbed?`, `status?`, `move` | `effect_applied` |
 | `heal` | `unit`, `amount`, `hp`, `move` | `effect_applied` |
 | `guard` | `unit`, `amount`, `move` | `effect_applied` |
+| `status` | `unit`, `status`, `turns` (left; 0 when it is gone), `amount`, `move` | `effect_applied` |
 | `blocked` | `unit`, `reason`, `move` | `effect_applied` |
 | `body` | `unit`, `body`, `move` | `effect_applied` |
 | `answer` | `unit`, `question`, `problem`, `right`, `sent`, `expected`, `at?`, `move` | `effect_applied` |
@@ -42,6 +43,14 @@ unit ids from `spawn`. `move` names the move an event came from.
   multi-target move has `target` = the first and `targets` = all, in order.
 - `hp` is after the change. `amount` on `damage` is what got past the guard,
   `absorbed` what the guard took (only when > 0).
+- `status` is `poison` (`amount` hp lost at each turn's start), `weaken` (its
+  hits do `amount` percent less) or `taunt` (the AIs aim their enemy moves at
+  it). It is logged when a move puts it on (replacing one of the same status),
+  at each turn's start with a turn less, and with `turns` 0 when it runs out or
+  a move (`cleanse`) takes it off. `move` is always the move that put it on,
+  except for a taking-off move, which names itself. A turn's start is
+  poison's `damage` (with `status`), then the `status`; a unit poisoned to 0
+  dies there, before any intent.
 - `body` is the unit's data structure, the same JSON the student sees in the
   state: on `spawn` only for a unit with one, and as a `body` event each time
   a crit re-rolls it (after the crit's own events, from the same `move`).

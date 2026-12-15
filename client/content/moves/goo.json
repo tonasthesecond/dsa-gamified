@@ -1,0 +1,5 @@
+{
+  "name": "Goo",
+  "description": "Gum up one enemy: its hits do 30% less for 2 turns (this one and the next).",
+  "effects": [{"type": "weaken", "percent": 30, "turns": 2}]
+}

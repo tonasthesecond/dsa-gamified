@@ -1,0 +1,5 @@
+{
+  "name": "Cheap Shot",
+  "description": "Hit one enemy for 150% of your strength. Goblins save it for whoever has the least hp.",
+  "effects": [{"type": "damage", "percent": 150}]
+}

@@ -9,7 +9,8 @@
   "moves": [
     "attack",
     "fireball",
-    "meditate"
+    "meditate",
+    "chill"
   ],
   "kit": {
     "type": "mana",

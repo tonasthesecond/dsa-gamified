@@ -1,0 +1,6 @@
+{
+  "name": "Fade",
+  "description": "Guard yourself: absorb damage up to 300% of your magic until your next turn.",
+  "target": "self",
+  "effects": [{"type": "guard", "stat": "magic", "percent": 300}]
+}

@@ -28,6 +28,8 @@ static func describe(card: UnitCard) -> String:
 	lines.append("KO" if not card.alive else "hp %d/%d%s" % [card.hp, card.max_hp, "  guard %d" % card.guard if card.guard > 0 else ""])
 	if not card.kit.is_empty():
 		lines.append("kit: " + JSON.stringify(card.kit))
+	for status: String in card.statuses:
+		lines.append("%s: %d turn%s left" % [status, card.statuses[status], "" if card.statuses[status] == 1 else "s"])
 	if not card.last_fizzle.is_empty():
 		lines.append("skill: " + card.last_fizzle)
 	for question: String in card.answers:

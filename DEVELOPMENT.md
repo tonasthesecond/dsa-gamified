@@ -610,10 +610,13 @@ At any time: `replay.unit_ids()`, `replay.unit_state("e1")` →
 
 ### 3.3 Giving a move or unit its look
 
-Sprites are 1-bit text files (`#` ink, anything else empty): a unit's is
-`content/art/units/<name>.txt`, 16×16, by its lowercase `name` (`spawn.name`,
-not its id `"e1"`); a move's icon is `content/art/icons/<id>.txt`, 8×8.
-`LookCatalog` turns them into white textures that UnitSprite tints;
+Sprites are text files: `#` is white ink, `.` empty, and any other character a
+colour from `content/art/palette.txt` (a sprite may add its own `x=#rrggbb`
+lines above its grid). A unit's is `content/art/units/<name>.txt`, 16×16, by its
+lowercase `name` (`spawn.name`, not its id `"e1"`); a move's icon (or a
+status's: `poison`, `weaken`, `taunt`) is `content/art/icons/<id>.txt`, 8×8.
+`LookCatalog` turns them into textures that UnitSprite tints (a coloured sprite
+only faintly, `LookCatalog.tint_for`, so its own colours still show);
 `python3 art/render.py content/art out.png` previews them all.
 `smoke_battle_display` fails while a unit or move has none. A new event type
 needs a branch in `BattleDisplay._on_effect_applied`; without one it is

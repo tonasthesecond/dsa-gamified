@@ -1,1 +1,9 @@
-{"name": "Slime", "stats": {"hp": 6, "strength": 1, "speed": 2}, "moves": ["attack"]}
+{
+  "name": "Slime",
+  "stats": {"hp": 6, "strength": 1, "speed": 2},
+  "moves": ["attack", "goo"],
+  "tactics": [
+    {"move": "goo", "every": 2},
+    {"move": "attack"}
+  ]
+}

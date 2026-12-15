@@ -1,7 +1,7 @@
 class_name MapNode
 extends Node2D
 ## One level on the world map: its monster's sprite on a plate, its title under it, and a ring
-## that says whether it is locked, open or cleared.
+## that says whether it is locked (a padlock badge), open (the ring glows) or cleared (a tick badge).
 
 enum State { LOCKED, OPEN, CLEARED }
 
@@ -11,6 +11,15 @@ const PLATE := Color(0.09, 0.09, 0.11)
 const RING := {State.LOCKED: Color(0.35, 0.35, 0.38), State.OPEN: Color(1.0, 0.85, 0.3), State.CLEARED: Color(0.45, 0.9, 0.5)}
 const SPRITE := {State.LOCKED: Color(0.35, 0.35, 0.38), State.OPEN: Color(0.95, 0.4, 0.35), State.CLEARED: Color(0.65, 0.65, 0.7)}
 const LABEL_WIDTH := 200.0
+const SHADOW := Color(0, 0, 0, 0.35)
+const SHADOW_OFFSET := Vector2(0, 5)
+const PLATE_RIM := Color(0.2, 0.2, 0.24)  # the plate's bevel inside the ring
+const GLOW_WIDTH := 10.0
+const GLOW_ALPHA := 0.35  # the open ring's glow at its brightest
+const GLOW_SECONDS := 1.2  # one breath of the glow
+const BADGE_RADIUS := 10.0
+const BADGE_AT := Vector2(RADIUS * 0.72, -RADIUS * 0.72)
+const BADGE_INK := Color(0.09, 0.09, 0.11)
 const MUTED := Color(0.6, 0.6, 0.65)
 
 var level_id: String
@@ -20,6 +29,7 @@ var best_turns: int = 0
 
 var _sprite: Sprite2D
 var _label: Label
+var _glow := 0.0  # 0..1, breathing while the level is open and not cleared yet
 
 
 ## A node for a level, showing `monster`'s sprite (a UnitDef name), locked until set_state says otherwise.
@@ -47,7 +57,7 @@ static func create(new_level_id: String, new_title: String, monster: String) -> 
 func set_state(new_state: State, turns: int) -> void:
 	state = new_state
 	best_turns = turns
-	_sprite.modulate = SPRITE[state]
+	_sprite.modulate = LookCatalog.tint_for(_sprite.texture, SPRITE[state])
 	_label.text = title
 	match state:
 		State.LOCKED:
@@ -58,6 +68,32 @@ func set_state(new_state: State, turns: int) -> void:
 	queue_redraw()
 
 
+func _ready() -> void:
+	var breath := create_tween().set_loops()
+	breath.tween_method(_set_glow, 0.0, 1.0, GLOW_SECONDS).set_trans(Tween.TRANS_SINE)
+	breath.tween_method(_set_glow, 1.0, 0.0, GLOW_SECONDS).set_trans(Tween.TRANS_SINE)
+
+
 func _draw() -> void:
+	draw_circle(SHADOW_OFFSET, RADIUS + 2, SHADOW)
+	if state == State.OPEN:
+		var glow: Color = RING[state]
+		glow.a = GLOW_ALPHA * _glow
+		draw_arc(Vector2.ZERO, RADIUS + GLOW_WIDTH / 2, 0, TAU, 48, glow, GLOW_WIDTH)
 	draw_circle(Vector2.ZERO, RADIUS, PLATE)
+	draw_arc(Vector2.ZERO, RADIUS - 5, 0, TAU, 48, PLATE_RIM, 2.0)
 	draw_arc(Vector2.ZERO, RADIUS, 0, TAU, 48, RING[state], 3.0 if state == State.LOCKED else 4.0)
+	match state:
+		State.CLEARED:
+			draw_circle(BADGE_AT, BADGE_RADIUS, RING[state])
+			draw_polyline([BADGE_AT + Vector2(-5, 0), BADGE_AT + Vector2(-1, 4), BADGE_AT + Vector2(5, -4)], BADGE_INK, 2.5)
+		State.LOCKED:
+			draw_circle(BADGE_AT, BADGE_RADIUS, RING[state])
+			draw_arc(BADGE_AT + Vector2(0, -1), 3.5, PI, TAU, 8, BADGE_INK, 2.0)
+			draw_rect(Rect2(BADGE_AT + Vector2(-5, -1), Vector2(10, 7)), BADGE_INK)
+
+
+func _set_glow(value: float) -> void:
+	_glow = value
+	if state == State.OPEN:
+		queue_redraw()

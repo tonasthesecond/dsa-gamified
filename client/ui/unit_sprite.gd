@@ -1,7 +1,7 @@
 class_name UnitSprite
 extends Control
 ## One unit on the stage: its LookCatalog sprite (a plain box when it has none),
-## tinted, and the effects a move plays on it.
+## tinted (a coloured sprite only faintly, LookCatalog.tint_for), and the effects a move plays on it.
 
 const SIZE := Vector2(64, 64)  # a 16×16 sprite at 4×
 const STAMP_SIZE := Vector2(32, 32)  # an 8×8 icon at 4×
@@ -22,6 +22,7 @@ const WRONG_COLOR := Color(1.0, 0.4, 0.35)
 const ANSWER_RISE := 22.0  # answers float from above the middle, clear of the damage numbers
 
 var _body: Control  # the tinted sprite; shaken on a hit
+var _texture: Texture2D
 var _flash: Control  # a copy over the body that blinks white or pulses a colour
 var _shake: Tween
 var _flash_tween: Tween
@@ -33,6 +34,7 @@ static func create(unit_name: String, mirrored: bool, color: Color) -> UnitSprit
 	sprite.custom_minimum_size = SIZE
 	sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var texture := LookCatalog.unit(unit_name)
+	sprite._texture = texture
 	sprite._body = _layer(texture, mirrored)
 	sprite.add_child(sprite._body)
 	sprite._flash = _layer(texture, mirrored)
@@ -44,7 +46,7 @@ static func create(unit_name: String, mirrored: bool, color: Color) -> UnitSprit
 
 ## Sets the resting colour: the side's, acting or dead.
 func tint(color: Color) -> void:
-	_body.self_modulate = color
+	_body.self_modulate = LookCatalog.tint_for(_texture, color)
 
 
 # --- Effects ---

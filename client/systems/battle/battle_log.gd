@@ -51,15 +51,23 @@ func blocked(turn: int, target: Combatant, reason: String, source: Move) -> void
 	events.append(_with_source({"turn": turn, "type": "blocked", "unit": target.id, "reason": reason}, source))
 
 
-func damage(turn: int, unit: Combatant, amount: int, absorbed: int, source: Move) -> void:
+func damage(turn: int, unit: Combatant, amount: int, absorbed: int, source: Move, status: String = "") -> void:
 	var event := {"turn": turn, "type": "damage", "unit": unit.id, "amount": amount, "hp": unit.hp}
 	if absorbed > 0:
 		event.absorbed = absorbed
+	if not status.is_empty():
+		event.status = status
 	events.append(_with_source(event, source))
 
 
 func guard(turn: int, unit: Combatant, amount: int, source: Move) -> void:
 	events.append(_with_source({"turn": turn, "type": "guard", "unit": unit.id, "amount": amount}, source))
+
+
+## A status put on, ticked down or taken off a unit: `turns` left, 0 when it is gone.
+func status(turn: int, unit: Combatant, id: String, turns: int, amount: int, source: Move) -> void:
+	events.append(_with_source({"turn": turn, "type": "status", "unit": unit.id, "status": id,
+		"turns": turns, "amount": amount}, source))
 
 
 func heal(turn: int, unit: Combatant, amount: int, source: Move) -> void:

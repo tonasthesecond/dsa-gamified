@@ -35,9 +35,13 @@ var _context: Dictionary = {}  # what the scene playing was picked with; its eve
 @onready var code_panel: CodePanel = $Layout/Bottom/CodePanel
 @onready var dialogue: DialogueBox = $DialogueBox
 @onready var spotlight: Spotlight = $Spotlight
+## The stage's chapter look, behind the units.
+@onready var backdrop := ChapterBackdrop.new()
 
 
 func _ready() -> void:
+	$Layout/Stage.add_child(backdrop)
+	$Layout/Stage.move_child(backdrop, 0)
 	battle_display.listen_to(replay)
 
 	code_panel.submit_pressed.connect(func(source: String) -> void:
@@ -109,6 +113,7 @@ func open(level_id: String) -> void:
 			+ "Your code stays here until you reset.", starter_for(spec))
 	code_panel.show_idle()
 	%LevelTitle.text = spec.title
+	backdrop.chapter = Content.campaign.chapter_of(level_id)
 	%Briefing.text = briefing(spec)
 	%Briefing.scroll_to_line(0)
 	%Hint.show()

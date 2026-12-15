@@ -9,6 +9,9 @@ extends Resource
 @export var stats: Stats
 ## TelegraphController uses the first.
 @export var moves: Array[Move] = []
+## What TacticsController picks, the first that holds each turn; empty, or none holding, plays like
+## TelegraphController.
+@export var tactics: Array[Tactic] = []
 ## The data structure this kind of unit shows the student, or null for a plain unit.
 @export var body: Body
 ## The question about the body whose right answer makes a hit on this unit a crit.

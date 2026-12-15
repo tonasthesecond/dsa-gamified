@@ -1,1 +1,9 @@
-{"name": "Goblin", "stats": {"hp": 12, "strength": 3, "speed": 3}, "moves": ["attack"]}
+{
+  "name": "Goblin",
+  "stats": {"hp": 12, "strength": 3, "speed": 3},
+  "moves": ["attack", "cheap_shot"],
+  "tactics": [
+    {"move": "cheap_shot", "aim": "weakest", "every": 3},
+    {"move": "attack"}
+  ]
+}

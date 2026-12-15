@@ -43,7 +43,7 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   `problems.json`, `levels/` `units/` `moves/` `*.json`,
   `starters/*.java`, `codex/*.txt` (Codex pages; `codex/units/<unit>.txt` adds a worked example), `story/*.dlg` (every line anyone says: triggers, conditions,
   `-> focus`, `>> next`, `=> level` to start a fight from the map), `art/units/*.txt` 16×16 and `art/icons/*.txt` 8×8 sprites
-  (`#` ink). Later roots override file by file: `user://content`, `-- --content <dir>`;
+  (`#` ink, other letters `art/palette.txt` colours). Later roots override file by file: `user://content`, `-- --content <dir>`;
   Ctrl+R reloads in debug builds. JSON keys are the Resource's exported properties;
   mechanics are named by `ResourceBuilder.TYPES`.
 - `client/resources/`: Resource classes — `Stats`, `UnitDef`, `Move`,
@@ -67,7 +67,7 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   (sprite, `HealthBar`, intent, body, a `UnitPopup` on hover), `UnitSprite`
   (its hit and answer effects),
   `body_views/` (a `BodyView` per body kind), `LookCatalog` (text sprites →
-  textures).
+  textures), `ChapterBackdrop` (a chapter's stage and map-region look).
 - `client/data/server_config.tres`. `client/art/`: `fonts/` (Noto Sans Mono, OFL),
   `render.py` (`python3 art/render.py content/art out.png` previews sprites).
 - `client/tests/content/levels/`: test-only levels; tests call

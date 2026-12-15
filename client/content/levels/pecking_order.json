@@ -15,7 +15,7 @@
     },
     {
       "team": "enemy",
-      "controller": "telegraph",
+      "controller": "tactics",
       "units": [
         {"id": "e1", "unit": "goblin", "bonus_max_hp": 6},
         {"id": "e2", "unit": "wraith", "bonus_max_hp": 6},

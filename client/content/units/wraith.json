@@ -1,5 +1,9 @@
 {
   "name": "Wraith",
   "stats": {"hp": 10, "strength": 2, "magic": 3, "speed": 7},
-  "moves": ["drain", "attack"]
+  "moves": ["drain", "fade"],
+  "tactics": [
+    {"move": "fade", "hp_under": 50, "every": 2},
+    {"move": "drain"}
+  ]
 }

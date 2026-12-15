@@ -1,7 +1,11 @@
 {
   "name": "Worm",
   "stats": {"hp": 30, "strength": 2, "speed": 1},
-  "moves": ["attack"],
+  "moves": ["attack", "coil"],
+  "tactics": [
+    {"move": "coil", "every": 3},
+    {"move": "attack"}
+  ],
   "body": "linked_list",
   "crit": "middle"
 }

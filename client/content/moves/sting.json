@@ -1,0 +1,5 @@
+{
+  "name": "Sting",
+  "description": "Hit one enemy for 50% of your strength and poison it: it loses 100% of your strength at the start of each of the next 3 turns.",
+  "effects": [{"type": "damage", "percent": 50}, {"type": "poison", "percent": 100, "turns": 3}]
+}

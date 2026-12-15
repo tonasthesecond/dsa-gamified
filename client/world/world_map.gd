@@ -17,8 +17,15 @@ const REGION_PADDING := 110.0
 const REGION_TOP := 170.0  # room for the chapter's heading above the hero
 const REGION_CORNER := 18
 const PATH_OPEN := Color(0.85, 0.8, 0.6)
+const PATH_EDGE := Color(0.05, 0.05, 0.07, 0.55)  # the darker verge an open path is laid on
 const PATH_CLOSED := Color(0.35, 0.35, 0.38)
 const PATH_WIDTH := 5.0
+const PATH_EDGE_WIDTH := 11.0
+const PATH_STONE_GAP := 22.0  # the spacing of the stepping stones on an open path
+const PATH_STONE := Color(0.95, 0.9, 0.72)
+const REGION_BORDER := 0.15  # a region's border, lighter than its colour by this
+const REGION_SHADOW := Color(0, 0, 0, 0.4)
+const REGION_SHADOW_SIZE := 14
 const NPC_PATH_WIDTH := 3.0
 const HERO_LIFT := Vector2(0, -MapNode.RADIUS - 26)  # the hero stands above the stop's plate
 const UNLOCK_KEY := KEY_F9
@@ -224,8 +231,13 @@ func _draw() -> void:
 	for chapter in campaign.chapters:
 		var box := StyleBoxFlat.new()
 		box.bg_color = chapter.color
+		box.border_color = chapter.color.lightened(REGION_BORDER)
+		box.set_border_width_all(2)
 		box.set_corner_radius_all(REGION_CORNER)
+		box.shadow_color = REGION_SHADOW
+		box.shadow_size = REGION_SHADOW_SIZE
 		box.draw(get_canvas_item(), _region(chapter))
+		ChapterBackdrop.paint_pattern(self, _region(chapter).grow(-REGION_CORNER), chapter)
 	for npc in campaign.npcs:
 		if nodes.has(npc.near):
 			var color := PATH_OPEN if is_reachable(npc.id) else PATH_CLOSED
@@ -237,9 +249,19 @@ func _draw() -> void:
 			var from: Vector2 = nodes[required].position
 			var to: Vector2 = stage.position
 			if is_open(stage.level):
-				draw_line(from, to, PATH_OPEN, PATH_WIDTH)
+				_draw_road(from, to)
 			else:
 				draw_dashed_line(from, to, PATH_CLOSED, PATH_WIDTH, 12.0)
+
+
+## An open path: a dark verge, the path on it, and stepping stones along it.
+func _draw_road(from: Vector2, to: Vector2) -> void:
+	draw_line(from, to, PATH_EDGE, PATH_EDGE_WIDTH)
+	draw_line(from, to, PATH_OPEN, PATH_WIDTH)
+	var length := from.distance_to(to)
+	var stones := int(length / PATH_STONE_GAP)
+	for i in range(1, stones):
+		draw_circle(from.lerp(to, float(i) / stones), PATH_WIDTH / 2 - 0.5, PATH_STONE)
 
 
 # --- Pieces ---

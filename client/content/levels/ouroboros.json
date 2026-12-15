@@ -14,7 +14,7 @@
     },
     {
       "team": "enemy",
-      "controller": "telegraph",
+      "controller": "tactics",
       "units": [{"id": "e1", "unit": "ouroboros"}, {"id": "e2", "unit": "ouroboros"}]
     }
   ]

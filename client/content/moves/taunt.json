@@ -1,0 +1,6 @@
+{
+  "name": "Taunt",
+  "description": "For the next 2 turns every enemy aims its moves at you. Guard yourself for 100% of your strength until your next turn.",
+  "target": "self",
+  "effects": [{"type": "taunt", "turns": 3}, {"type": "guard"}]
+}

@@ -7,6 +7,13 @@ const LOST := "Party defeated"
 const OUT_OF_TURNS := "Turn limit reached"
 ## The most units a party() may pick.
 const PARTY_SLOTS := 3
+## Statuses: poison hurts by its amount at each turn's start; weaken takes its amount in percent off the
+## unit's hits; taunt makes the AIs aim their enemy moves at the unit.
+const POISON := "poison"
+const WEAKEN := "weaken"
+const TAUNT := "taunt"
+## What a cleanse takes off.
+const HARMFUL: Array[String] = [POISON, WEAKEN]
 
 var sides: Array[BattleSide] = []
 ## Side by side in side order; the dead stay.
@@ -35,8 +42,13 @@ var shared_moves: Array[Move] = []
 var _resolving: Move = null
 
 
-func _init(p_sides: Array[BattleSide], p_player_side: int, p_max_turns: int,
-		p_rng: RandomNumberGenerator, p_context: Dictionary = {}) -> void:
+func _init(
+	p_sides: Array[BattleSide],
+	p_player_side: int,
+	p_max_turns: int,
+	p_rng: RandomNumberGenerator,
+	p_context: Dictionary = {}
+) -> void:
 	sides = p_sides
 	player_side = p_player_side
 	max_turns = p_max_turns
@@ -83,6 +95,11 @@ func run() -> BattleResult:
 					if ticked != unit.kit:
 						unit.kit = ticked
 						battle_log.kit(turn, unit, null)
+			_tick_statuses()
+			if _others_wiped_out():
+				return _end(turn, true, WON)
+			if living(player_side).is_empty():
+				return _end(turn, false, LOST)
 
 		for unit in turn_order():
 			unit.intent = controller_of(unit).plan(self, unit)
@@ -133,10 +150,12 @@ func turn_order() -> Array[Combatant]:
 	for unit in combatants:
 		if unit.is_alive():
 			order.append(unit)
-	order.sort_custom(func(a: Combatant, b: Combatant) -> bool:
-		if a.stats.speed != b.stats.speed:
-			return a.stats.speed > b.stats.speed
-		return combatants.find(a) < combatants.find(b))
+	order.sort_custom(
+		func(a: Combatant, b: Combatant) -> bool:
+			if a.stats.speed != b.stats.speed:
+				return a.stats.speed > b.stats.speed
+			return combatants.find(a) < combatants.find(b)
+	)
 	return order
 
 
@@ -160,6 +179,27 @@ func first_living_opponent(unit: Combatant) -> Combatant:
 		if other.side != unit.side:
 			return other
 	return null
+
+
+## Returns who an AI aims an enemy move at: the first taunting opponent in turn order, else the one with
+## the least hp when `weakest`, else the first; null when none is standing.
+func aim(unit: Combatant, weakest_first: bool) -> Combatant:
+	var opponents: Array[Combatant] = []
+	for other in turn_order():
+		if other.side != unit.side:
+			if other.statuses.has(TAUNT):
+				return other
+			opponents.append(other)
+	return weakest(opponents) if weakest_first else (opponents[0] if not opponents.is_empty() else null)
+
+
+## Returns the unit with the least hp, the first of a tie; null for none.
+func weakest(units: Array[Combatant]) -> Combatant:
+	var found: Combatant = null
+	for unit in units:
+		if found == null or unit.hp < found.hp:
+			found = unit
+	return found
 
 
 ## Returns the combatant with this id, or null.
@@ -188,34 +228,59 @@ func resolve_targets(user: Combatant, move: Move, target_ids: Array) -> Array[Co
 func use_error(user: Combatant, move_id: String, target_ids: Array, args: Array = []) -> String:
 	var move := user.find_move(move_id)
 	if move == null:
-		return "%s tried to use \"%s\", which it does not know." % [user.display_name(), move_id]
+		return '%s tried to use "%s", which it does not know.' % [user.display_name(), move_id]
 	if args.size() != move.args.size():
 		if move.args.is_empty():
-			return "%s tried to use %s with args, but it takes none." % [user.display_name(), move.name]
-		return "%s tried to use %s with %d arg%s, but it takes %d: %s." % [user.display_name(), move.name,
-			args.size(), "" if args.size() == 1 else "s", move.args.size(), ", ".join(move.args)]
+			return (
+				"%s tried to use %s with args, but it takes none."
+				% [user.display_name(), move.name]
+			)
+		return (
+			"%s tried to use %s with %d arg%s, but it takes %d: %s."
+			% [
+				user.display_name(),
+				move.name,
+				args.size(),
+				"" if args.size() == 1 else "s",
+				move.args.size(),
+				", ".join(move.args)
+			]
+		)
 	for i in args.size():
 		var whole: bool = (args[i] is int) or (args[i] is float and args[i] == floorf(args[i]))
 		if move.args[i] in ["index", "int"] and not whole:
-			return "%s tried to use %s with %s as arg %d, which should be a whole number." % [
-				user.display_name(), move.name, JSON.stringify(args[i]), i]
+			return (
+				"%s tried to use %s with %s as arg %d, which should be a whole number."
+				% [user.display_name(), move.name, JSON.stringify(args[i]), i]
+			)
 		if move.args[i] == "id" and not args[i] is String:
-			return "%s tried to use %s with %s as arg %d, which should be an id." % [
-				user.display_name(), move.name, JSON.stringify(args[i]), i]
+			return (
+				"%s tried to use %s with %s as arg %d, which should be an id."
+				% [user.display_name(), move.name, JSON.stringify(args[i]), i]
+			)
 	var count := move.target_count()
 	if count == 0 and not target_ids.is_empty():
-		return "%s tried to use %s on someone, but it takes no target." % [user.display_name(), move.name]
+		return (
+			"%s tried to use %s on someone, but it takes no target."
+			% [user.display_name(), move.name]
+		)
 	if count > 0 and target_ids.is_empty():
 		return "%s tried to use %s without a target." % [user.display_name(), move.name]
 	if target_ids.size() > count:
-		return "%s tried to use %s on %d targets, but it takes at most %d." % [
-			user.display_name(), move.name, target_ids.size(), count]
+		return (
+			"%s tried to use %s on %d targets, but it takes at most %d."
+			% [user.display_name(), move.name, target_ids.size(), count]
+		)
 	for i in target_ids.size():
 		var target := find(target_ids[i])
 		if target == null:
-			return "%s tried to use %s on \"%s\", which is not in this battle." % [
-				user.display_name(), move.name, target_ids[i]]
-		var what := "%s tried to use %s on %s, " % [user.display_name(), move.name, target.display_name()]
+			return (
+				'%s tried to use %s on "%s", which is not in this battle.'
+				% [user.display_name(), move.name, target_ids[i]]
+			)
+		var what := (
+			"%s tried to use %s on %s, " % [user.display_name(), move.name, target.display_name()]
+		)
 		if target_ids.find(target_ids[i]) < i:
 			return what + "which it already named."
 		if not target.is_alive():
@@ -235,9 +300,12 @@ func state_for(unit: Combatant) -> Dictionary:
 		(allies if other.side == unit.side else enemies).append(_view(other))
 	var rule_views: Array = []
 	for rule in rules:
-		rule_views.append({"id": rule.id, "description": rule.description,
-			"answer": rule.problem.takes_answer()})
-	return {"turn": turn, "self": _view(unit), "allies": allies, "enemies": enemies, "rules": rule_views}
+		rule_views.append(
+			{"id": rule.id, "description": rule.description, "answer": rule.problem.takes_answer()}
+		)
+	return {
+		"turn": turn, "self": _view(unit), "allies": allies, "enemies": enemies, "rules": rule_views
+	}
 
 
 ## Returns what party() sees: the level, the slots and budget, the roster, the enemies and the rules.
@@ -255,10 +323,17 @@ func scouting() -> Dictionary:
 		members.append(view)
 	var rule_views: Array = []
 	for rule in rules:
-		rule_views.append({"id": rule.id, "description": rule.description,
-			"answer": rule.problem.takes_answer()})
-	return {"level": level_id, "slots": PARTY_SLOTS, "budget": budget if budget >= 0 else null,
-		"roster": members, "enemies": enemies, "rules": rule_views}
+		rule_views.append(
+			{"id": rule.id, "description": rule.description, "answer": rule.problem.takes_answer()}
+		)
+	return {
+		"level": level_id,
+		"slots": PARTY_SLOTS,
+		"budget": budget if budget >= 0 else null,
+		"roster": members,
+		"enemies": enemies,
+		"rules": rule_views
+	}
 
 
 # --- Moves and primitives ---
@@ -266,13 +341,26 @@ func scouting() -> Dictionary:
 
 ## Runs a legal move: pays its cost and asks its skill what it lands on (or fizzles it), then runs its effects on
 ## each target in order.
-func use(move: Move, user: Combatant, targets: Array[Combatant], answers: Dictionary = {}, args: Array = []) -> void:
+func use(
+	move: Move,
+	user: Combatant,
+	targets: Array[Combatant],
+	answers: Dictionary = {},
+	args: Array = []
+) -> void:
 	_resolving = move
 	for key: String in move.cost:
 		var has := int(user.kit.get(key, 0))
 		if has < int(move.cost[key]):
-			battle_log.fizzle(turn, user, "%s needs %d %s; %s has %d." % [
-				move.name, move.cost[key], key, user.display_name(), has], move)
+			battle_log.fizzle(
+				turn,
+				user,
+				(
+					"%s needs %d %s; %s has %d."
+					% [move.name, move.cost[key], key, user.display_name(), has]
+				),
+				move
+			)
 			_resolving = null
 			return
 	if move.skill != null:
@@ -317,15 +405,15 @@ func use(move: Move, user: Combatant, targets: Array[Combatant], answers: Dictio
 	_resolving = null
 
 
-## Hurts a combatant through its guard; returns the hp it lost.
-func deal_damage(target: Combatant, amount: int) -> int:
+## Hurts a combatant through its guard; returns the hp it lost. `status` names the status ticking, if one is.
+func deal_damage(target: Combatant, amount: int, status: String = "") -> int:
 	amount = maxi(amount, 0)
 	var absorbed := mini(amount, target.guard)
 	target.guard -= absorbed
 	amount -= absorbed
 	var before := target.hp
 	target.hp = maxi(target.hp - amount, 0)
-	battle_log.damage(turn, target, amount, absorbed, _resolving)
+	battle_log.damage(turn, target, amount, absorbed, _resolving, status)
 	if not target.is_alive():
 		battle_log.death(turn, target)
 	return before - target.hp
@@ -348,6 +436,23 @@ func block(target: Combatant, reason: String) -> void:
 func guard(target: Combatant, amount: int) -> void:
 	target.guard = maxi(amount, 0)
 	battle_log.guard(turn, target, target.guard, _resolving)
+
+
+## Puts a status on a combatant for `turns` turn starts, replacing one of the same id, and logs it.
+func add_status(target: Combatant, status: String, turns: int, amount: int) -> void:
+	if not target.is_alive() or turns <= 0:
+		return
+	target.statuses[status] = {"turns": turns, "amount": maxi(amount, 0), "source": _resolving}
+	battle_log.status(turn, target, status, turns, target.statuses[status].amount, _resolving)
+
+
+## Takes a status off a combatant and logs it with 0 turns left; does nothing when it has none.
+func remove_status(target: Combatant, status: String) -> void:
+	if not target.statuses.has(status):
+		return
+	var amount: int = target.statuses[status].amount
+	target.statuses.erase(status)
+	battle_log.status(turn, target, status, 0, amount, _resolving)
 
 
 # --- Internals ---
@@ -387,7 +492,9 @@ func _pick_party() -> Dictionary:
 	var units: Array[Combatant] = []
 	for id: String in picked:
 		var recruit := _recruit(id)
-		units.append(Combatant.new(id, recruit.unit, player_side, recruit.unit.stats.hp, shared_moves))
+		units.append(
+			Combatant.new(id, recruit.unit, player_side, recruit.unit.stats.hp, shared_moves)
+		)
 	side.combatants = units
 	combatants.clear()
 	for each in sides:
@@ -409,8 +516,10 @@ func party_error(picked: Variant) -> String:
 	var roster_ids: Array = roster.map(func(r: Recruit) -> String: return r.id)
 	for i in ids.size():
 		if not ids[i] is String or not ids[i] in roster_ids:
-			return "%s picked %s, who is not on your roster. It has: %s." % [
-				who, JSON.stringify(ids[i]), ", ".join(roster_ids)]
+			return (
+				"%s picked %s, who is not on your roster. It has: %s."
+				% [who, JSON.stringify(ids[i]), ", ".join(roster_ids)]
+			)
 		if ids.find(ids[i]) < i:
 			return "%s picked %s twice." % [who, ids[i]]
 	if budget >= 0 and _wages(ids) > budget:
@@ -433,6 +542,29 @@ func _recruit(id: String) -> Recruit:
 	return null
 
 
+## At a turn's start: poison hurts, then every status has a turn less, logged under the move that put it on.
+func _tick_statuses() -> void:
+	for unit in combatants:
+		for status: String in unit.statuses.keys():
+			if not unit.is_alive():
+				break
+			var entry: Dictionary = unit.statuses[status]
+			_resolving = entry.source
+			if status == POISON:
+				deal_damage(unit, int(entry.amount), status)
+			if not unit.is_alive():
+				break
+			entry.turns -= 1
+			if entry.turns <= 0:
+				remove_status(unit, status)
+			else:
+				battle_log.status(turn, unit, status, entry.turns, entry.amount, _resolving)
+			_resolving = null
+		if not unit.is_alive():
+			unit.statuses.clear()
+	_resolving = null
+
+
 func _spawn_all() -> void:
 	for unit in combatants:
 		battle_log.spawn(unit, sides[unit.side].team)
@@ -445,7 +577,9 @@ func _rules_for(move: Move, user: Combatant) -> Array[LevelRule]:
 
 
 ## The crit answer's judgment, or empty when the move can't crit this target or the student sent none.
-func _crit_judgment(move: Move, user: Combatant, target: Combatant, answers: Dictionary) -> Dictionary:
+func _crit_judgment(
+	move: Move, user: Combatant, target: Combatant, answers: Dictionary
+) -> Dictionary:
 	var problem: Problem = target.unit.crit
 	if move.target != Move.Target.ENEMY or move.crit_effects.is_empty() or problem == null:
 		return {}
@@ -455,17 +589,25 @@ func _crit_judgment(move: Move, user: Combatant, target: Combatant, answers: Dic
 
 
 ## How one answer was judged, as the `answer` event logs it; `at` only when the answer is one place in the target's body.
-func _judge(question: String, problem: Problem, user: Combatant, target: Combatant, sent: Variant) -> Dictionary:
-	var judgment := {"question": question, "problem": problem.id,
+func _judge(
+	question: String, problem: Problem, user: Combatant, target: Combatant, sent: Variant
+) -> Dictionary:
+	var judgment := {
+		"question": question,
+		"problem": problem.id,
 		"right": problem.is_correct(self, user, target, sent),
-		"sent": Problem.normalized(sent), "expected": Problem.normalized(problem.expected(self, user, target))}
+		"sent": Problem.normalized(sent),
+		"expected": Problem.normalized(problem.expected(self, user, target))
+	}
 	var at := problem.position(self, user, target)
 	if at >= 0:
 		judgment.at = at
 	return judgment
 
 
-func _apply(effects: Array[Effect], user: Combatant, target: Combatant, move_context: MoveContext) -> void:
+func _apply(
+	effects: Array[Effect], user: Combatant, target: Combatant, move_context: MoveContext
+) -> void:
 	for effect in effects:
 		if move_context.halted:
 			break
@@ -480,11 +622,26 @@ func _others_wiped_out() -> bool:
 
 
 func _view(unit: Combatant) -> Dictionary:
-	var view := {"id": unit.id, "name": unit.display_name(), "hp": unit.hp, "maxHp": unit.max_hp,
-		"strength": unit.stats.strength, "magic": unit.stats.magic, "speed": unit.stats.speed,
-		"guard": unit.guard, "intent": unit.intent_command(), "moves": _move_views(unit.moves),
+	var view := {
+		"id": unit.id,
+		"name": unit.display_name(),
+		"hp": unit.hp,
+		"maxHp": unit.max_hp,
+		"strength": unit.stats.strength,
+		"magic": unit.stats.magic,
+		"speed": unit.stats.speed,
+		"guard": unit.guard,
+		"statuses": unit.status_view(),
+		"intent": unit.intent_command(),
+		"moves": _move_views(unit.moves),
 		"body": unit.body_value.duplicate(true) if not unit.body_value.is_empty() else null,
-		"crit": {"id": unit.unit.crit.id, "description": unit.unit.crit.description} if unit.unit.crit != null else null}
+		"crit":
+		(
+			{"id": unit.unit.crit.id, "description": unit.unit.crit.description}
+			if unit.unit.crit != null
+			else null
+		)
+	}
 	view.unit = unit.unit.id
 	view.kit = unit.kit.duplicate(true) if not unit.kit.is_empty() else null
 	return view
@@ -495,17 +652,29 @@ func _unit_def_view(def: UnitDef) -> Dictionary:
 	var all: Array[Move] = []
 	all.append_array(def.moves)
 	all.append_array(shared_moves)
-	return {"name": def.name, "unit": def.id, "hp": def.stats.hp, "maxHp": def.stats.hp,
-		"strength": def.stats.strength, "magic": def.stats.magic, "speed": def.stats.speed,
+	return {
+		"name": def.name,
+		"unit": def.id,
+		"hp": def.stats.hp,
+		"maxHp": def.stats.hp,
+		"strength": def.stats.strength,
+		"magic": def.stats.magic,
+		"speed": def.stats.speed,
 		"moves": _move_views(all),
-		"kit": {"id": def.kit.id, "description": def.kit.description} if def.kit != null else null}
+		"kit": {"id": def.kit.id, "description": def.kit.description} if def.kit != null else null
+	}
 
 
 func _move_views(list: Array[Move]) -> Array:
 	var views: Array = []
 	for move in list:
-		var view := {"id": move.id, "name": move.name, "description": move.description,
-			"target": Move.TARGET_NAMES[move.target], "targets": move.target_count()}
+		var view := {
+			"id": move.id,
+			"name": move.name,
+			"description": move.description,
+			"target": Move.TARGET_NAMES[move.target],
+			"targets": move.target_count()
+		}
 		if not move.args.is_empty():
 			view.args = move.args.duplicate()
 		if not move.cost.is_empty():

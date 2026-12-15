@@ -15,10 +15,15 @@ const TYPES := {
 		"immunity": preload("res://resources/effects/immunity_effect.gd"),
 		"bounce": preload("res://resources/effects/bounce_effect.gd"),
 		"restore": preload("res://resources/effects/restore_effect.gd"),
+		"poison": preload("res://resources/effects/poison_effect.gd"),
+		"weaken": preload("res://resources/effects/weaken_effect.gd"),
+		"taunt": preload("res://resources/effects/taunt_effect.gd"),
+		"cleanse": preload("res://resources/effects/cleanse_effect.gd"),
 	},
 	"Controller": {
 		"student": preload("res://resources/controllers/student_controller.gd"),
 		"telegraph": preload("res://resources/controllers/telegraph_controller.gd"),
+		"tactics": preload("res://resources/controllers/tactics_controller.gd"),
 	},
 	"Body": {
 		"array": preload("res://resources/bodies/array_body.gd"),

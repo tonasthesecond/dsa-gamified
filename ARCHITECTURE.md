@@ -155,7 +155,7 @@ Ctrl+R. Code is written only for a new *kind* of thing. Format: DEVELOPMENT.md 3
 | `Problem`s | partial | Built: `MiddleValueProblem`, `MinIndexProblem`, `MedianOfAllProblem`, `LowestHpTargetProblem`, `CycleStartProblem`. Planned: one per campaign idea (`IDEAS.md`). |
 | `Character`, `StoryScene` | built | `characters.json`: who speaks (name, look, colour, notes on their voice). `story/*.dlg`: scenes with triggers, conditions, lines, focus and `>>`. |
 | `Campaign`, `CampaignStage`, `Chapter`, `MapNpc` | partial | `content/campaign.json`: the chapters (`title`, `idea`, `color`) and the stages in order, each a `level`, its `chapter`, its map `position` and the levels it `requires` (also the map's paths). `Campaign.is_unlocked(level, is_cleared)`; a level outside the campaign is always open; `neighbours(level)` is the map's graph. `introduces`: the units whose Codex page opens the first time the level opens. |
-| `UnitLook`, `MoveLook`, `LookCatalog` | partial | Art keyed by `UnitDef.name` and `Move.id`, the same keys the events carry. A missing look falls back to the plain box and never stops a replay. Built: `LookCatalog` (`ui/`) reads 1-bit text sprites from `content/art/` (16×16 units, 8×8 move icons) into white textures. Planned: `UnitLook`/`MoveLook` for per-move hit effects. |
+| `UnitLook`, `MoveLook`, `LookCatalog` | partial | Art keyed by `UnitDef.name` and `Move.id`, the same keys the events carry. A missing look falls back to the plain box and never stops a replay. Built: `LookCatalog` (`ui/`) reads text sprites from `content/art/` (16×16 units, 8×8 move and status icons; `#` white ink, other letters from `art/palette.txt`) into textures. Planned: `UnitLook`/`MoveLook` for per-move hit effects. |
 
 ### 3.5 Showing data structures
 

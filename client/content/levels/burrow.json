@@ -7,15 +7,15 @@
   "pick_party": true,
   "shared_moves": ["pass", "block"],
   "sides": [
-    {
-      "team": "hero",
-      "controller": "student",
-      "units": [{"id": "knight", "unit": "knight"}, {"id": "cleric", "unit": "cleric"}]
-    },
-    {
-      "team": "enemy",
-      "controller": "telegraph",
-      "units": [{"id": "e1", "unit": "worm"}, {"id": "e2", "unit": "worm"}]
-    }
+	{
+	  "team": "hero",
+	  "controller": "student",
+	  "units": [{"id": "knight", "unit": "knight"}, {"id": "cleric", "unit": "cleric"}]
+	},
+	{
+	  "team": "enemy",
+	  "controller": "tactics",
+	  "units": [{"id": "e1", "unit": "worm"}, {"id": "e2", "unit": "worm"}]
+	}
   ]
 }

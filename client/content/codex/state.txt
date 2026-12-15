@@ -15,7 +15,7 @@ Lists are in turn order, fastest first. Every unit looks like this:
 ```
 {"id": "e3", "name": "Wraith", "unit": "wraith",
  "hp": 11, "maxHp": 11, "strength": 2, "magic": 3, "speed": 7,
- "guard": 0, "intent": "drain cleric",
+ "guard": 0, "statuses": {}, "intent": "drain cleric",
  "moves": [{"id": "attack", "name": "Attack", "description": "...",
             "target": "enemy", "targets": 1}, ...],
  "body": null, "crit": null, "kit": null}
@@ -23,6 +23,7 @@ Lists are in turn order, fastest first. Every unit looks like this:
 
 - `intent` is the command that enemy will use on its turn: you can see it coming.
 - `guard` is damage absorbed before hp.
+- `statuses` maps each status on a unit to `{"turns", "amount"}`: `poison` (loses `amount` hp at each turn's start), `weaken` (its hits do `amount`% less), `taunt` (enemies aim at it). `{}` when it has none.
 - `body` is a monster's data structure and `crit` the question about it (`{"id", "description"}`); both are `null` for units without one.
 - `target` says who a move may hit (`enemy`, `ally`, `self`), `targets` how many ids it takes at most.
 

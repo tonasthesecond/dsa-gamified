@@ -1,7 +1,12 @@
 {
   "name": "Ouroboros",
   "stats": {"hp": 50, "strength": 3, "speed": 1},
-  "moves": ["attack"],
+  "moves": ["attack", "swallow"],
+  "tactics": [
+    {"move": "swallow", "hp_under": 50, "every": 2},
+    {"move": "swallow", "every": 4},
+    {"move": "attack"}
+  ],
   "body": {"type": "cyclic_list", "min_length": 4},
   "crit": "cycle_start"
 }

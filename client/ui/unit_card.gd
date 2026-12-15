@@ -4,6 +4,9 @@ extends HBoxContainer
 ## and its BodyView when it has a body; hovering it shows a UnitPopup.
 
 const ICON_SIZE := Vector2(24, 24)  # an 8×8 move icon at 3×
+const STATUS_ICON_SIZE := Vector2(16, 16)  # an 8×8 status icon at 2×
+## The icon a guard shows in the status row (statuses use their own id: "poison", "weaken", "taunt").
+const GUARD_ICON := "block"
 const COMPACT_SPRITE := Vector2(44, 44)
 ## More units than this on one side and its cards go compact.
 const ROOMY_COUNT := 3
@@ -27,6 +30,8 @@ var body_view: BodyView
 var answers: Dictionary = {}
 ## The unit's kit as the replay stands, such as {"mana": 2, "maxMana": 6}; empty without one.
 var kit: Dictionary = {}
+## Its statuses as the replay stands, status id -> turns left, such as {"poison": 2}.
+var statuses: Dictionary = {}
 ## Why this unit's last move fizzled or stopped short, until its next one.
 var last_fizzle: String = ""
 
@@ -36,6 +41,7 @@ var _name_label: Label
 var _move_icon: TextureRect
 var _move_label: Label
 var _kit_label: Label
+var _status_row: HBoxContainer
 
 
 ## A card for a `spawn` event; a left-side card puts its sprite on the left, a right-side one on the right.
@@ -108,6 +114,11 @@ func apply(event: Dictionary, animate: bool) -> void:
 		kit = event.kit
 	if event.type == "fizzle":
 		last_fizzle = event.why
+	if event.type == "status":
+		if int(event.turns) > 0:
+			statuses[event.status] = int(event.turns)
+		else:
+			statuses.erase(event.status)
 	if event.type == "answer":
 		answers[event.question] = event
 		if body_view and event.has("at"):
@@ -125,6 +136,7 @@ func die(animate: bool) -> void:
 	alive = false
 	hp = 0
 	guard = 0
+	statuses.clear()
 	sprite.tint(DEAD_COLOR)
 	if animate:
 		sprite.die()
@@ -200,6 +212,11 @@ func _build_info(left: bool) -> VBoxContainer:
 	_kit_label.horizontal_alignment = align
 	_kit_label.visible = not kit.is_empty()
 	info.add_child(_kit_label)
+
+	_status_row = HBoxContainer.new()
+	_status_row.alignment = row_align
+	_status_row.add_theme_constant_override("separation", 6)
+	info.add_child(_status_row)
 	return info
 
 
@@ -239,8 +256,40 @@ func _show_move(event: Dictionary, alpha: float) -> void:
 func _refresh(animate: bool) -> void:
 	bar.set_hp(hp, max_hp, guard, animate)
 	_kit_label.text = kit_text(kit)
+	_kit_label.visible = not _kit_label.text.is_empty()
+	_show_statuses()
 	_hp_label.text = "%d/%d" % [hp, max_hp]
-	if guard > 0:
-		_hp_label.text += " +%d" % guard
 	if not alive:
 		_hp_label.text = "KO"
+
+
+## The status row: the guard and each status as its icon and a number (guard left, turns left);
+## a status without an icon shows its name instead.
+func _show_statuses() -> void:
+	for old in _status_row.get_children():
+		old.free()
+	if guard > 0:
+		_status_row.add_child(_status_chip(GUARD_ICON, "guard", guard))
+	for status: String in statuses:
+		_status_row.add_child(_status_chip(status, status, statuses[status]))
+	_status_row.visible = _status_row.get_child_count() > 0
+
+
+static func _status_chip(icon_id: String, word: String, count: int) -> HBoxContainer:
+	var chip := HBoxContainer.new()
+	chip.add_theme_constant_override("separation", 2)
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var texture := LookCatalog.icon(icon_id)
+	if texture:
+		var icon := TextureRect.new()
+		icon.texture = texture
+		icon.custom_minimum_size = STATUS_ICON_SIZE
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		chip.add_child(icon)
+	var label := Label.new()
+	label.text = str(count) if texture else "%s %d" % [word, count]
+	label.add_theme_font_size_override("font_size", 13)
+	chip.add_child(label)
+	return chip

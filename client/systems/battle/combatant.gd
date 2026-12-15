@@ -18,6 +18,9 @@ var intent: Dictionary = {}
 var body_value: Dictionary = {}
 ## What the UnitDef's kit generated for this fight, changed only through Battle.spend and set_kit; empty without one.
 var kit: Dictionary = {}
+## Status id -> {"turns": left, "amount": int, "source": the Move that put it on}; changed only through
+## Battle.add_status, remove_status and the turn-start tick.
+var statuses: Dictionary = {}
 
 
 func _init(p_id: String, p_unit: UnitDef, p_side: int, p_max_hp: int, shared_moves: Array[Move]) -> void:
@@ -34,6 +37,21 @@ func _init(p_id: String, p_unit: UnitDef, p_side: int, p_max_hp: int, shared_mov
 ## Returns the UnitDef's name.
 func display_name() -> String:
 	return unit.name
+
+
+## Returns `amount` less what a weaken takes off this unit's hits.
+func weakened(amount: int) -> int:
+	if not statuses.has(Battle.WEAKEN):
+		return amount
+	return amount * maxi(100 - int(statuses[Battle.WEAKEN].amount), 0) / 100
+
+
+## Returns the statuses as the student and the log see them: {"poison": {"turns": 2, "amount": 3}}.
+func status_view() -> Dictionary:
+	var view := {}
+	for id: String in statuses:
+		view[id] = {"turns": statuses[id].turns, "amount": statuses[id].amount}
+	return view
 
 
 ## Returns true while hp is above 0.
