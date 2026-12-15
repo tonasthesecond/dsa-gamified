@@ -17,6 +17,7 @@ public class Submission implements Strategy {
     public Map<String, Object> decide(Map<String, Object> state) {
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
         Map<String, Object> target = enemies.get(0);
+        // The target's linked list; a right crit hits 50% harder and redraws it, so read it every turn.
         Map<String, Object> body = (Map<String, Object>) target.get("body");
         return Command.use("attack").at((String) target.get("id")).crit(middle(body));
     }

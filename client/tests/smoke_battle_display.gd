@@ -11,6 +11,7 @@ func _ready() -> void:
 	failed = _check_wrong_answer() or failed
 	for fixture in ["smoke", "camp", "burrow", "nest", "gatehouse", "ouroboros"]:
 		failed = _check_replay(replay, display, fixture) or failed
+	failed = _check_banner(display) or failed
 	print("DISPLAY FAIL" if failed else "DISPLAY OK")
 	get_tree().quit(1 if failed else 0)
 
@@ -40,6 +41,15 @@ func _check_replay(replay: ReplaySystem, display: BattleDisplay, fixture: String
 		failed = _fail(display.card(id) != null, "%s: card %s left after reset" % [fixture, id]) or failed
 	replay.skip_to_end()
 	failed = _check_cards(replay, display, fixture + " skipped") or failed
+	return failed
+
+
+## The end banner says why in one short line; an error is left to the code panel.
+func _check_banner(display: BattleDisplay) -> bool:
+	var failed := _fail(display.banner_text(true, Battle.WON, "", 1) != "Victory: All enemies defeated in 1 turn", "banner: a win")
+	failed = _fail(not "(50 turns)" in display.banner_text(false, Battle.OUT_OF_TURNS, "", 50), "banner: out of turns names the limit") or failed
+	var long_error := "decide() threw java.lang.NullPointerException: a long message ".repeat(4)
+	failed = _fail("NullPointer" in display.banner_text(false, long_error, long_error, 3), "banner: an error stays short") or failed
 	return failed
 
 

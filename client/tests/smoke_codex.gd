@@ -76,6 +76,12 @@ func _markup() -> void:
 	_check("markup: what shows", label.get_parsed_text(), "Head\n  • item with int[] a and bold\n\tint[] x = {1};")
 	label.queue_free()
 	_check("an unpaired backtick stays", CodexPages.to_bbcode("a ` b"), "a ` b")
+	_check("a link", CodexPages.to_bbcode("see %s" % CodexPages.link("move:heal", "Heal")), "see [url=move:heal]Heal[/url]")
+	var nobody := CodexPages.all(func(_id: String) -> bool: return false)
+	_check_contains("the moves page links a move with a page", nobody[2].text, "[url=move:heal]")
+	_check("but not one without", "[url=move:cheap_shot]" in nobody[2].text, false)
+	var everyone := CodexPages.all(func(_id: String) -> bool: return true)
+	_check_contains("a monster's moves link to their pages", _page(everyone, "unit:goblin").text, "[url=move:cheap_shot]")
 
 
 ## Opens on a page over a paused tree; F1 and Esc close it and the tree goes on.
@@ -96,6 +102,10 @@ func _overlay() -> void:
 	Input.parse_input_event(f1)
 	await get_tree().process_frame
 	_check("F1 opens it on the last page", [Codex.is_open(), Codex.page_id], [true, "state"])
+	_check("search: a move's page by its name", Codex.matching("cleanse").any(
+		func(p: Dictionary) -> bool: return p.id == "move:cleanse"), true)
+	_check("search: nothing for nonsense", Codex.matching("zzqx").size(), 0)
+	_check("search: empty is every page", Codex.matching("  ").size(), Codex.pages.size())
 	Codex.close()
 
 

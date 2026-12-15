@@ -21,6 +21,8 @@ const BODY_KINDS := {
 }
 ## The seed the example bodies are drawn with, so a page reads the same every time.
 const EXAMPLE_SEED := 7
+## A link in the markup: {{page id|text}}.
+static var LINK := RegEx.create_from_string("\\{\\{([a-z_]+:[a-z0-9_]+)\\|([^}|]+)\\}\\}")
 
 
 ## Every page the player can open: the basics, then a page per monster `is_met.call(unit_id)` accepts.
@@ -31,17 +33,18 @@ static func all(is_met: Callable) -> Array[Dictionary]:
 	for file in written:
 		if not file.get_basename() in ids:
 			ids.append(file.get_basename())
-	for id: String in ids:
-		var found := moves_page() if id == "moves" else written_page(id)
-		if not found.is_empty():
-			pages.append(found)
 	var met: Array = monsters().filter(func(def: UnitDef) -> bool: return is_met.call(def.id))
 	var players := player_moves()
 	var moves := Content.moves()
 	moves.sort_custom(func(a: Move, b: Move) -> bool: return a.name < b.name)
-	for move: Move in moves:
-		if move in players or met.any(func(def: UnitDef) -> bool: return move in def.moves):
-			pages.append(move_page(move))
+	var shown := moves.filter(func(move: Move) -> bool:
+		return move in players or met.any(func(def: UnitDef) -> bool: return move in def.moves))
+	for id: String in ids:
+		var found := moves_page(shown) if id == "moves" else written_page(id)
+		if not found.is_empty():
+			pages.append(found)
+	for move: Move in shown:
+		pages.append(move_page(move))
 	for def in monsters():
 		if is_met.call(def.id):
 			pages.append(unit_page(def))
@@ -96,13 +99,15 @@ static func written_page(id: String) -> Dictionary:
 	return {"id": id, "group": BASICS, "title": title, "text": to_bbcode("\n".join(lines).strip_edges())}
 
 
-## Every move, with who it hits, what it costs and takes, and whether it can crit.
-static func moves_page() -> Dictionary:
+## Every move, with who it hits, what it costs and takes, and whether it can crit; the name of each in
+## `linked` (those with a page of their own) links to that page.
+static func moves_page(linked: Array = []) -> Dictionary:
 	var moves := Content.moves()
 	moves.sort_custom(func(a: Move, b: Move) -> bool: return a.name < b.name)
 	var text := "Use a move by its id: `Command.use(\"attack\")`. A unit can only use the moves in its own `moves` list. Each move also has its own page, under Moves, with an example.\n"
 	for move: Move in moves:
-		text += "\n## %s (`%s`)\n%s\n%s\n" % [move.name, move.id, move.description, _move_facts(move)]
+		var title := link(move_page_id(move.id), move.name) if move in linked else move.name
+		text += "\n## %s (`%s`)\n%s\n%s\n" % [title, move.id, move.description, _move_facts(move)]
 	return {"id": "moves", "group": BASICS, "title": "Moves", "text": to_bbcode(text.strip_edges())}
 
 
@@ -173,7 +178,7 @@ static func unit_page(def: UnitDef) -> Dictionary:
 		text += " · magic %d" % stats.magic
 	text += "\n\n## Moves\n"
 	for move in def.moves:
-		text += "- **%s** (`%s`): %s\n" % [move.name, move.id, move.description]
+		text += "- **%s** (`%s`): %s\n" % [link(move_page_id(move.id), move.name), move.id, move.description]
 	if not def.tactics.is_empty():
 		text += "\n## How it fights\nIt telegraphs the first of these that holds each turn:\n"
 		for tactic in def.tactics:
@@ -194,8 +199,13 @@ static func unit_page(def: UnitDef) -> Dictionary:
 	return {"id": unit_page_id(def.id), "group": MONSTERS, "title": def.name, "text": to_bbcode(text.strip_edges())}
 
 
-## Turns the Codex's markup into BBCode: "## heading", "- item", **bold**, `code` and ``` blocks; square
-## brackets stay text, so Java's int[] needs no escaping.
+## Codex markup for a link to page `page_id` that reads `text`, such as {{move:attack|Attack}}.
+static func link(page_id: String, text: String) -> String:
+	return "{{%s|%s}}" % [page_id, text]
+
+
+## Turns the Codex's markup into BBCode: "## heading", "- item", **bold**, `code`, ``` blocks and
+## {{page|text}} links (the Codex opens the page); square brackets stay text, so Java's int[] needs no escaping.
 static func to_bbcode(markup: String) -> String:
 	var out: PackedStringArray = []
 	var in_block := false
@@ -218,6 +228,7 @@ static func to_bbcode(markup: String) -> String:
 			line = "[b][color=%s]%s[/color][/b]" % [HEADING_COLOR, line.substr(3)]
 		elif line.begins_with("- "):
 			line = "  • " + line.substr(2)
+		line = LINK.sub(line, "[url=$1]$2[/url]", true)
 		line = _inline(line, "**", "[b]", "[/b]")
 		line = _inline(line, "`", "[color=%s][code]" % CODE_COLOR, "[/code][/color]")
 		out.append(line)

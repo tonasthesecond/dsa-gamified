@@ -63,10 +63,13 @@ func _ready() -> void:
 		var entry := replay.decision(int(event.turn), str(event.unit))
 		if not entry.is_empty():
 			_show_decision(entry))
-	replay.battle_reset.connect(func() -> void: code_panel.show_decision({}, ""))
+	replay.battle_reset.connect(func() -> void:
+		code_panel.show_decision({}, "")
+		code_panel.hide_battle_error())
 	replay.ended.connect(func(_won: bool, _reason: String) -> void:
 		var result: Variant = replay.envelope.get("result")
 		if result is Dictionary and not str(result.get("error", "")).is_empty():
+			code_panel.show_battle_error(str(result.error))
 			_show_decision(replay.last_decision()))
 
 	replay.battle_loaded.connect(code_panel.show_battle)

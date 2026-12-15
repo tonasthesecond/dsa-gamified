@@ -9,8 +9,10 @@ import java.util.Map;
  *   Command.use("attack").at("e1")   hit the enemy whose id is e1
  */
 public class Submission implements Strategy {
+    // decide() is called once per turn; "state" holds the whole battle (Codex, F1: The state).
     public Map<String, Object> decide(Map<String, Object> state) {
         // TODO: the dummy's id is "e1". Attack it.
+        // Whatever you return here is what the knight does this turn.
         return Command.use("pass");
     }
 }

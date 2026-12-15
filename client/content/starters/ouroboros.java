@@ -19,6 +19,7 @@ public class Submission implements Strategy {
     public Map<String, Object> decide(Map<String, Object> state) {
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
         Map<String, Object> target = enemies.get(0);
+        // Same shape as a worm's list, but following "next" may go round forever.
         Map<String, Object> body = (Map<String, Object>) target.get("body");
         return Command.use("attack").at((String) target.get("id")).crit(cycleStart(body));
     }

@@ -20,6 +20,9 @@ const CRIT_COLOR := Color(1.0, 0.85, 0.2)
 const RIGHT_COLOR := Color(0.45, 1.0, 0.55)
 const WRONG_COLOR := Color(1.0, 0.4, 0.35)
 const ANSWER_RISE := 22.0  # answers float from above the middle, clear of the damage numbers
+const DEAD_ALPHA := 0.4  # a knocked-out unit fades to this
+const DEAD_SINK := 6.0  # and sinks this far
+const CRIT_POP := 1.6  # "CRIT!" lands this much bigger, then settles
 
 var _body: Control  # the tinted sprite; shaken on a hit
 var _texture: Texture2D
@@ -93,14 +96,24 @@ func fizzled(partial: bool) -> void:
 func answered(question: String, right: bool) -> void:
 	if question == "crit" and right:
 		_pulse(CRIT_COLOR)
-		_float("CRIT!", CRIT_COLOR, -ANSWER_RISE)
+		var label := _float("CRIT!", CRIT_COLOR, -ANSWER_RISE)
+		label.pivot_offset = label.size / 2
+		label.scale = Vector2(CRIT_POP, CRIT_POP)
+		label.create_tween().tween_property(label, "scale", Vector2.ONE, STAMP_SECONDS) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		return
 	_float("%s %s" % [question, "✓" if right else "✗"], RIGHT_COLOR if right else WRONG_COLOR, -ANSWER_RISE)
 
 
-## Knocked out: one last blink before the dead tint.
-func die() -> void:
+## Knocked out: one last blink, then it sinks and fades to DEAD_ALPHA; at once when not `animate`.
+func die(animate: bool = true) -> void:
+	if not animate:
+		_body.modulate.a = DEAD_ALPHA
+		return
 	_blink()
+	var fade := create_tween().set_parallel()
+	fade.tween_property(_body, "modulate:a", DEAD_ALPHA, EFFECT_SECONDS * 2).set_delay(EFFECT_SECONDS)
+	fade.tween_property(_body, "position:y", DEAD_SINK, EFFECT_SECONDS * 2).set_delay(EFFECT_SECONDS)
 
 
 # --- Pieces ---
@@ -172,8 +185,8 @@ func _stamp(texture: Texture2D) -> void:
 	tween.tween_callback(stamp.queue_free)
 
 
-## Text that rises from the sprite's middle (moved by `rise`) and fades.
-func _float(text: String, color: Color, rise: float = 0.0) -> void:
+## Text that rises from the sprite's middle (moved by `rise`) and fades; returns its label.
+func _float(text: String, color: Color, rise: float = 0.0) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -190,3 +203,4 @@ func _float(text: String, color: Color, rise: float = 0.0) -> void:
 	tween.tween_property(label, "position:y", label.position.y - FLOAT_PIXELS, EFFECT_SECONDS * 1.5)
 	tween.tween_property(label, "modulate:a", 0.0, EFFECT_SECONDS * 1.5).set_delay(EFFECT_SECONDS / 2)
 	tween.chain().tween_callback(label.queue_free)
+	return label

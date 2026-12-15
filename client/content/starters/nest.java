@@ -6,6 +6,8 @@ import java.util.Map;
 /**
  * 3-1 Swarm Nest. A swarm's "body" is an array. Send the index of its smallest
  * value as the crit: .crit(1). The wiring is done; write minIndex().
+ * Swarms sting: poison shows in a unit's "statuses" as {"poison": {"turns", "amount"}},
+ * and the cleric's Command.use("cleanse").at("knight") takes it off.
  */
 public class Submission implements Strategy {
     /** Who fights: up to 3 ids from scouting.get("roster"). null: the level's own party. */
@@ -18,6 +20,7 @@ public class Submission implements Strategy {
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
         Map<String, Object> target = enemies.get(0);
         Map<String, Object> body = (Map<String, Object>) target.get("body");
+        // body = {"kind": "array", "values": [7, 2, 9, ...]}; a right crit redraws it.
         List<Object> values = (List<Object>) body.get("values");
         return Command.use("attack").at((String) target.get("id")).crit(minIndex(values));
     }

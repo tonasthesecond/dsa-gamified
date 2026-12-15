@@ -1,11 +1,13 @@
 class_name UnitPopup
 extends PanelContainer
-## The hover popup on a UnitCard: the unit's hp and how each answer about it was last judged.
+## The hover popup on a UnitCard: the unit's hp, how each answer about it was last judged, and its moves.
 
 
 const BACKGROUND := Color(0.06, 0.06, 0.08, 0.95)
 const BORDER := Color(0.6, 0.6, 0.66)
 const PADDING := 8
+## The last line, when a click on the card opens a Codex page (UnitCard.codex_page).
+const CODEX_HINT := "Click: its Codex page"
 
 
 func _ready() -> void:
@@ -36,6 +38,11 @@ static func describe(card: UnitCard) -> String:
 		lines.append(answer_line(card.answers[question]))
 	if card.answers.is_empty() and card.body_view:
 		lines.append("No answers about it yet.")
+	var def := card.unit_def()
+	if def != null and not def.moves.is_empty():
+		lines.append("moves: " + ", ".join(def.moves.map(func(m: Move) -> String: return m.id)))
+	if not card.codex_page().is_empty():
+		lines.append(CODEX_HINT)
 	return "\n".join(lines)
 
 

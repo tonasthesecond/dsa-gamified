@@ -40,6 +40,7 @@ var _hp_label: Label
 var _name_label: Label
 var _move_icon: TextureRect
 var _move_label: Label
+var _move_id: String = ""  # the move in the slot, for its Codex page
 var _kit_label: Label
 var _status_row: HBoxContainer
 
@@ -70,6 +71,8 @@ static func create(spawn: Dictionary, left: bool, color: Color) -> UnitCard:
 	for part in parts:
 		card.add_child(part)
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	card.gui_input.connect(card._on_gui_input)
 	var hover := HoverComponent.new()
 	hover.scene = POPUP
 	card.add_child(hover)
@@ -102,6 +105,7 @@ func rest() -> void:
 
 ## Hides the move slot.
 func clear_move() -> void:
+	_move_id = ""
 	_move_icon.texture = null
 	_move_label.text = ""
 
@@ -131,15 +135,14 @@ func apply(event: Dictionary, animate: bool) -> void:
 	_refresh(animate)
 
 
-## Knocked out: the dead tint and no move; the sprite blinks once when `animate`.
+## Knocked out: the dead tint and no move; the sprite blinks and fades when `animate`, else just fades.
 func die(animate: bool) -> void:
 	alive = false
 	hp = 0
 	guard = 0
 	statuses.clear()
 	sprite.tint(DEAD_COLOR)
-	if animate:
-		sprite.die()
+	sprite.die(animate)
 	clear_move()
 	if body_view:
 		body_view.set_dead()
@@ -161,9 +164,37 @@ func shows_move() -> bool:
 	return _move_icon.texture != null or not _move_label.text.is_empty()
 
 
-## The targets text in the move slot, such as "→ knight".
+## The targets text in the move slot, such as "→ knight" (in use) or "next → knight" (telegraphed).
 func move_text() -> String:
 	return _move_label.text
+
+
+## The kind of unit this card shows, found by its name; null when no UnitDef has that name.
+func unit_def() -> UnitDef:
+	for def: UnitDef in Content.units():
+		if def.name == unit_name:
+			return def
+	return null
+
+
+## The Codex page a click opens: the monster's page, else the page of the move it shows, else its first move's.
+func codex_page() -> String:
+	var def := unit_def()
+	if def == null:
+		return ""
+	if def in CodexPages.monsters():
+		return CodexPages.unit_page_id(def.id)
+	if not _move_id.is_empty():
+		return CodexPages.move_page_id(_move_id)
+	return CodexPages.move_page_id(def.moves[0].id) if not def.moves.is_empty() else ""
+
+
+func _on_gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		HoverUI.clear()
+		Codex.open(codex_page())
 
 
 # --- Pieces ---
@@ -239,8 +270,10 @@ static func kit_text(value: Dictionary) -> String:
 	return "  ".join(parts)
 
 
+## Shows a move in the slot; a telegraphed one (`alpha` under 1) reads "next", so it is not taken for one in use.
 func _show_move(event: Dictionary, alpha: float) -> void:
 	var move_id: String = event.get("move", event.get("action", ""))
+	_move_id = move_id
 	_move_icon.texture = LookCatalog.icon(move_id)
 	_move_icon.modulate.a = alpha
 	_move_label.modulate.a = alpha
@@ -250,6 +283,8 @@ func _show_move(event: Dictionary, alpha: float) -> void:
 		words = ("%s %s" % [move_id, words]).strip_edges()
 	elif not words.is_empty():
 		words = "→ " + words
+	if alpha < 1.0:
+		words = ("next " + words).strip_edges()
 	_move_label.text = words
 
 

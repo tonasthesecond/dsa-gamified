@@ -25,7 +25,7 @@ var state: State = State.IDLE
 ## The code the editor starts with, for a level with no draft yet.
 var starter: String = ""
 
-var _error_line: int = -1
+var _error_lines: Array[int] = []  # editor lines (from 0) marked as errors
 ## Above the editor while the code is an old draft: what changed, and a button to take the new starter.
 var _notice: PanelContainer
 var _notice_text: Label
@@ -258,18 +258,41 @@ func show_transport_error(reason: String) -> void:
 	_set_state(State.ERROR)
 
 
-## Shows a compile or runtime error, selecting its line.
+## Shows a compile or runtime error, selecting its line; every other line javac names is marked too.
 func show_submission_error(message: String, line: int) -> void:
+	_clear_error_line()
+	for found in RegEx.create_from_string("Submission\\.java:(\\d+):").search_all(message):
+		_mark_error_line(int(found.get_string(1)))
 	message = RegEx.create_from_string("^Submission\\.java:\\d+: (error: )?").sub(message, "")
+	message = RegEx.create_from_string("\\n\\d+ errors?\\s*$").sub(message, "").strip_edges(false, true)
 	_error.text = message if line < 1 else "Line %d: %s" % [line, message]
 	if line >= 1 and line <= _editor.get_line_count():
-		_clear_error_line()
-		_error_line = line - 1
-		_editor.set_line_background_color(_error_line, ERROR_LINE)
-		_editor.set_caret_line(_error_line)
-		_editor.set_caret_column(_editor.get_line(_error_line).length())
+		_mark_error_line(line)
+		_editor.set_caret_line(line - 1)
+		_editor.set_caret_column(_editor.get_line(line - 1).length())
 		_editor.center_viewport_to_caret()
 	_set_state(State.ERROR)
+
+
+## Colours line `line` (from 1) as an error, until the code changes.
+func _mark_error_line(line: int) -> void:
+	if line < 1 or line > _editor.get_line_count() or line - 1 in _error_lines:
+		return
+	_error_lines.append(line - 1)
+	_editor.set_line_background_color(line - 1, ERROR_LINE)
+
+
+## Shows why the code lost a battle (it threw, returned null or a bad command) under the editor, keeping
+## the replay controls; the box under it holds that decide() call.
+func show_battle_error(message: String) -> void:
+	_error.text = "Your code lost the battle: %s" % message
+	_error.show()
+
+
+## Hides a battle error, as the replay starts over; a compile or file error stays.
+func hide_battle_error() -> void:
+	if state != State.ERROR:
+		_error.hide()
 
 
 ## Shows the replay controls.
@@ -306,6 +329,7 @@ func _on_editor_input(event: InputEvent) -> void:
 
 
 func _clear_error_line() -> void:
-	if _error_line >= 0 and _error_line < _editor.get_line_count():
-		_editor.set_line_background_color(_error_line, Color(0, 0, 0, 0))
-	_error_line = -1
+	for at in _error_lines:
+		if at < _editor.get_line_count():
+			_editor.set_line_background_color(at, Color(0, 0, 0, 0))
+	_error_lines.clear()

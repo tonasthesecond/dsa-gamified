@@ -18,6 +18,7 @@ var page_id: String = ""
 
 var _root: Control
 var _list: ItemList
+var _search: LineEdit
 var _text: RichTextLabel
 var _was_paused := false
 
@@ -143,7 +144,17 @@ func _build() -> void:
 	_list = ItemList.new()
 	_list.custom_minimum_size.x = 200
 	_list.item_selected.connect(func(item: int) -> void: show_page(str(_list.get_item_metadata(item))))
-	split.add_child(_list)
+	var side := VBoxContainer.new()
+	side.custom_minimum_size.x = 200
+	_search = LineEdit.new()
+	_search.placeholder_text = "Search"
+	_search.clear_button_enabled = true
+	_search.text_changed.connect(func(_text: String) -> void: _fill_list())
+	_search.text_submitted.connect(func(_text: String) -> void: _show_first_match())
+	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	side.add_child(_search)
+	side.add_child(_list)
+	split.add_child(side)
 	_text = RichTextLabel.new()
 	_text.bbcode_enabled = true
 	_text.selection_enabled = true
@@ -153,10 +164,11 @@ func _build() -> void:
 	split.add_child(_text)
 
 
+## Lists the pages, under their groups; with a search, only those whose title or text has it.
 func _fill_list() -> void:
 	_list.clear()
 	var group := ""
-	for found in pages:
+	for found in matching(_search.text):
 		if found.group != group:
 			group = found.group
 			var heading := _list.add_item(group.to_upper())
@@ -165,3 +177,21 @@ func _fill_list() -> void:
 			_list.set_item_metadata(heading, "")
 		var item := _list.add_item("  " + found.title)
 		_list.set_item_metadata(item, found.id)
+		if found.id == page_id:
+			_list.select(item)
+
+
+## The pages whose title or text holds `query`, ignoring case; every page for an empty one.
+func matching(query: String) -> Array[Dictionary]:
+	query = query.strip_edges()
+	if query.is_empty():
+		return pages
+	var found: Array[Dictionary] = []
+	found.assign(pages.filter(func(p: Dictionary) -> bool: return p.title.containsn(query) or p.text.containsn(query)))
+	return found
+
+
+func _show_first_match() -> void:
+	var found := matching(_search.text)
+	if not found.is_empty():
+		show_page(found[0].id)

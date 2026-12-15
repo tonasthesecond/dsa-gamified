@@ -19,6 +19,7 @@ public class Submission implements Strategy {
     @SuppressWarnings("unchecked")
     public Map<String, Object> decide(Map<String, Object> state) {
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
+        // Gather every value from every enemy's body, arrays and linked lists alike.
         List<Integer> all = new ArrayList<>();
         for (Map<String, Object> enemy : enemies) {
             all.addAll(values((Map<String, Object>) enemy.get("body")));

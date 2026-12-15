@@ -127,12 +127,25 @@ func _on_ended(won: bool, reason: String) -> void:
 		_cards[_last_actor].rest()
 	_last_actor = ""
 	var banner: Label = stage.get_node("%Banner")
-	banner.text = "%s: %s" % ["Victory" if won else "Defeat", reason]
+	var result: Variant = _replay.envelope.get("result")
+	var error := str(result.get("error", "")) if result is Dictionary else ""
+	banner.text = banner_text(won, reason, error, _replay.turn)
 	banner.add_theme_color_override("font_color", WON_COLOR if won else LOST_COLOR)
 	if not _replay.skipping:
 		banner.pivot_offset = banner.size / 2
 		banner.scale = Vector2(1.3, 1.3)
 		banner.create_tween().tween_property(banner, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## The banner at the end, short enough for one line: an error is told in full under the editor (CodePanel).
+func banner_text(won: bool, reason: String, error: String, turn: int) -> String:
+	if won:
+		return "Victory: %s in %d turn%s" % [reason, turn, "" if turn == 1 else "s"]
+	if not error.is_empty():
+		return "Defeat: your code stopped the battle (see under the editor)"
+	if reason == Battle.OUT_OF_TURNS and max_turns > 0:
+		return "Defeat: %s (%d turns), enemies still standing" % [reason, max_turns]
+	return "Defeat: %s" % reason
 
 
 func _show_turn(turn: int) -> void:

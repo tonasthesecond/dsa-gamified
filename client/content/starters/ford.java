@@ -7,6 +7,9 @@ import java.util.Map;
  * 1-3 Wraith Ford. Wraiths drain your knight and heal themselves with it.
  * Keep the knight standing: on the cleric's turn, heal whoever is hurt.
  * The wiring is done; write hurtAlly().
+ * More to try once it works: the knight's taunt makes every wraith aim at him
+ * (state.get("self") has "statuses", such as {"taunt": {"turns": 2, ...}}),
+ * and a wraith's "intent" says whom it drains next.
  */
 public class Submission implements Strategy {
     /** Who fights: up to 3 ids from scouting.get("roster"). null: the level's own party. */
@@ -19,6 +22,7 @@ public class Submission implements Strategy {
         Map<String, Object> self = (Map<String, Object>) state.get("self");
         List<Map<String, Object>> allies = (List<Map<String, Object>>) state.get("allies");
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
+        // decide() runs for each of your units: "self" says which one this call is for.
         if (self.get("id").equals("cleric")) {
             String hurt = hurtAlly(self, allies);
             if (hurt != null) {
