@@ -40,18 +40,25 @@ State sample (`server/tests/state.json` is a full one):
 
 ```json
 {"turn": 1,
- "self":    {"id":"knight","name":"Knight","hp":34,"maxHp":34,"strength":6,"magic":0,"speed":4,"guard":0,"intent":null,
-             "moves":[{"id":"attack","name":"Attack","description":"Hit one enemy for 100% of your strength.","target":"enemy","targets":1}, ...],
-             "body":null,"crit":null},
- "allies":  [ ... ],
+ "self":    {"id":"knight","name":"Knight","hp":34,"maxHp":34,"strength":6,"magic":0,"speed":4,"guard":0,
+             "statuses":{},"intent":null,
+             "moves":[{"id":"attack","name":"Attack","description":"Hit one enemy for 100% of your strength. A crit adds 50%.","target":"enemy","targets":1}, ...],
+             "body":null,"crit":null,"unit":"knight","kit":null},
+ "allies":  [ ...your side, self included... ],
  "enemies": [{"id":"e3","name":"Wraith","hp":11,"maxHp":11,"strength":2,"magic":3,"speed":7,
-              "guard":0,"intent":"drain cleric","moves":[ ... ],"body":null,"crit":null}, ...],
+              "guard":0,"statuses":{"weaken":{"turns":1,"amount":40}},"intent":"drain cleric","moves":[ ... ],
+              "body":null,"crit":null,"unit":"wraith","kit":null}, ...],
  "rules":   []}
 ```
 
 Lists are fastest first. `intent` is the command that unit will send.
 `target` is who a move may hit (`enemy`, `ally`, `self`), `targets` how many
 ids it takes at most (0 for `self`). `guard` is damage absorbed before hp.
+`statuses` maps each status on the unit to `{"turns", "amount"}` (`{}` for
+none): `poison` (loses `amount` hp at each turn's start), `weaken` (its hits do
+`amount` percent less) and `taunt` (the AIs aim their enemy moves at it);
+`turns` is how many turn starts it has left. An enemy's `intent` already
+follows its tactics and any taunt.
 
 ## Bodies, crits and rules
 
@@ -188,5 +195,6 @@ The student's mistakes are `status: ok` with `error` = `{kind, message}`:
   with a per-call nonce the student never sees, so printing a fake one does
   nothing.
 - ~190 ms to start a battle, ~2 ms per `/decide` from Godot.
-- Not solved: student code runs in node with full machine access, and the
-  client is trusted with the result.
+- Student code runs in node inside bwrap (no network, read-only files, and
+  per-battle memory and process limits with `DSA_CGROUP=delegate`;
+  ARCHITECTURE.md 4.2). Not solved: the client is trusted with the result.

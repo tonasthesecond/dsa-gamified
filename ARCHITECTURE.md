@@ -13,7 +13,8 @@ to be built. Every component has a status:
 - **planned**: designed here, not written yet
 
 Detailed contracts: `docs/runner.md` (HTTP + student state), `docs/events.md`
-(battle log). How-to recipes: `DEVELOPMENT.md`. Agent rules: `CLAUDE.md`.
+(battle log). How-to recipes: `DEVELOPMENT.md`, an index of the guides in
+`docs/` (for content authors, `docs/content-guide.md`). Agent rules: `CLAUDE.md`.
 
 ---
 
@@ -108,12 +109,12 @@ the rules.
 |---|---|---|
 | `Game` (`main.tscn`, `game.gd`) | built | Shows one screen at a time (title, world, battle); the world is paused while another shows. The window stretches a 1152×648 base. |
 | `TitleScreen` | partial | Built: Continue (only with a save, showing levels cleared) and New game (asks first; the old save is kept as `.bak`). Built: a line saying whether the server answers `GET /health` and whether every battle slot is in use (`ServerStatus`, every 10 s while shown). Planned: Settings. |
-| `WorldMap` (`world/world_map.tscn`) | partial | A node map built from `content/campaign.json` (rebuilt when content reloads): a coloured region and heading per chapter, a `MapNode` per level (its monster's sprite, locked, open or cleared with its best turns), and paths along `requires`, dashed while closed. The hero stands on a node, walks along an open path in the direction pressed, and `interact` starts the level; the camera keeps it centred, a panel describes where it stands, and `Progress` remembers the node. NPCs (`MapNpc`, one guide per chapter, drawn as their `Character`) are stops off a level that talk on `interact`, with a "!" while they have a one-time scene to play. Story scenes play on arriving in a chapter, talking, and before a level, in a `DialogueBox` with the speaker's portrait. Debug builds: F9 opens every level. Planned: gates between chapters, a menu, mouse clicks on nodes. |
+| `WorldMap` (`world/world_map.tscn`) | partial | A node map built from `content/campaign.json` (rebuilt when content reloads): a region and heading per chapter in its colour with the chapter's `ChapterBackdrop` pattern and `MapProps` (seeded, gently moving), a `MapNode` per level (its monster's sprite, locked, open or cleared with its best turns), and paths along `requires`, dashed while closed. The hero stands on a node, walks along an open path in the direction pressed, and `interact` starts the level; the camera keeps it centred, a panel describes where it stands, and `Progress` remembers the node. NPCs (`MapNpc`, one guide per chapter, drawn as their `Character`) are stops off a level that talk on `interact`, with a "!" while they have a one-time scene to play. Story scenes play on arriving in a chapter, talking, and before a level, in a `DialogueBox` with the speaker's portrait. Debug builds: F9 opens every level. Planned: gates between chapters, a menu, mouse clicks on nodes. |
 | `BattleScreen` | built | The switchboard. It wires `CodePanel`, `BattleRunner`, `ReplaySystem` and `BattleDisplay` together and autoplays the replay. Layout: a header (Map button, level title, turn), the stage, then the editor beside the briefing (BBCode, quoted commands as code), so the briefing stays readable during a fight. Esc or Map saves the draft and goes back. |
 | `CodePanel` | built | Editor, Submit, replay controls, errors. Built: the player's draft per level, saved on Submit and Leave and restored on open, the level's starter code when there is no draft, the progress line (2.1), a `CodeEdit` with line numbers and Java highlighting (`JavaHighlighter`), Ctrl+Enter to submit, a compile error's line marked and scrolled to, the decision console (3.6), and **Save .java** / **Open .java** (`Submission.java`: a save or open dialog on desktop; on web a download and the browser's file picker, not yet tried in a browser), a backup since browser storage can be cleared; an opened file becomes the level's draft, and one without `class Submission` or over 200 KB is refused. |
-| `BattleDisplay` | built | One `UnitCard` per unit (`UnitSprite`, name, `HealthBar` with hp, a drain ghost and guard, a move slot showing the telegraphed intent faint and the move in use solid, and a `UnitPopup` on hover with its hp and how each answer about it was last judged), the unit's `BodyView` when it has a body, and a turn counter; the sprite is a `LookCatalog` sprite (or a ColorRect when missing) tinted by side; effects play on the target (a hit stamps the move's icon then blinks and shakes, heal pulses green, guard stamps the shield, numbers float up, a right crit floats `CRIT!`, any other answer its question with ✓ or ✗). Later: the `BodyView`s still planned (3.5). |
+| `BattleDisplay` | built | One `UnitCard` per unit (`UnitSprite`, name, `HealthBar` with hp, a drain ghost and guard, a move slot showing the telegraphed intent faint and the move in use solid, and a `UnitPopup` on hover with its hp and how each answer about it was last judged), the unit's `BodyView` when it has a body, and a turn counter; the sprite is a `LookCatalog` sprite (or a ColorRect when missing) tinted by side; effects play on the target (a hit stamps the move's icon then blinks and shakes, heal pulses green, guard stamps the shield, numbers float up, a right crit floats `CRIT!`, any other answer its question with ✓ or ✗), a status row (guard and each status as its icon with turns left), and a KO fade. The stage sits on the chapter's `ChapterBackdrop` (`ui/chapter_backdrop.gd`: the chapter colour as a gradient with a pattern per chapter, also used by the title and the map). Later: the `BodyView`s still planned (3.5). |
 | `Story` (`systems/story/`) | built | Which `StoryScene` plays at a moment: the first, in file order, whose trigger matches (`enter`, `talk`, `before`, `open`, `replay <event>`, `won`, `lost`) and whose conditions hold (`once`, `cleared`, `seen`, `level`, `outcome`, `losses`/`wins`/`turns` compared, `event` fields). Scenes chain with `>>`, fill in `{turns}` and the like, and point at parts of the battle screen, which a `Spotlight` lights while the replay waits. Tutorials, level intros, reactions and npc talk are all scenes. |
-| `Codex` | built | A reference over any screen (F1, or the Codex button on the title, the map and the battle header); it pauses the game. Pages (`CodexPages`): the `Strategy` API, the state shape, every move (generated), what Java works under TeaVM (checked against the real pipeline, 2026-11-18), and a page per monster met: its numbers and moves, its body with an example drawn from a fixed seed, its crit with that example's real answer, and a written worked example (`content/codex/units/`). A stage's `introduces` opens a new monster's page the first time its level opens, after the opening story. |
+| `Codex` | built | A reference over any screen (F1, or the Codex button on the title, the map and the battle header); it pauses the game. Pages (`CodexPages`): the `Strategy` API, the state shape, every move (generated) and a page per move the player can meet (its targets, cost, who knows it, the `Command` that uses it), what Java works under TeaVM (checked against the real pipeline, 2026-11-18), and a page per monster met: its numbers and moves, its body with an example drawn from a fixed seed, its crit with that example's real answer, its tactics in words, and a written worked example (`content/codex/units/`). A search box filters pages by title or text; `{{move:<id>|text}}` / `{{unit:<id>|text}}` in the markup are links. A stage's `introduces` opens a new monster's page the first time its level opens, after the opening story. |
 | `HoverUI` + `HoverComponent` | built | Hover popups on any Control or Area2D. |
 
 ### 3.2 Coordination (`globals/`, autoloads)
@@ -128,7 +129,7 @@ the rules.
 
 | component | status | role |
 |---|---|---|
-| `Battle` | built | Turn loop, turn order (speed), the one legality check `use_error`, `use`, the primitives (`deal_damage`, `heal`, `block`, `guard`), and `state_for` (what the student sees). No nodes, no `await`. Runs on a worker thread. |
+| `Battle` | built | Turn loop, turn order (speed), who an AI aims at (`aim`: a taunting opponent first), the one legality check `use_error`, `use`, the primitives (`deal_damage`, `heal`, `block`, `guard`, `add_status`, `remove_status`, `spend`, `set_kit`), statuses ticking at each turn's start, and `state_for` (what the student sees). No nodes, no `await`. Runs on a worker thread. |
 | `BattleLog`, `BattleResult`, `BattleSide`, `Combatant` | built | The log writer, the result, a side, and per-fight unit state. `Combatant` is the only thing that changes during a fight. |
 | `StudentCode` | built | How `StudentController` reaches student code: `ServerStudentCode` (blocking HTTP through `ServerConnection`) or `ScriptedStudentCode` (GDScript, for tests). |
 | `ReplaySystem` | built | A tape player over a finished log. It emits one signal per event, has no timers and no drawing. |
@@ -143,14 +144,14 @@ autoload reads them from its roots (shipped, then `user://content`, then
 below with `ResourceBuilder` (JSON keys = exported properties; mechanics named
 in `ResourceBuilder.TYPES`), checks references across files, and collects
 mistakes in `Content.errors` instead of failing. Debug builds reload with
-Ctrl+R. Code is written only for a new *kind* of thing. Format: DEVELOPMENT.md 3.4.
+Ctrl+R. Code is written only for a new *kind* of thing. Format: `docs/content.md`.
 
 | resource | status | what it is |
 |---|---|---|
-| `Move` + `Effect`s | built | A list of effects that scale off a user stat by `percent`. `crit_effects` run on a right crit answer. |
-| `UnitDef` + `Stats` | built | A kind of unit: name, stats, moves, and optionally a `body` (`Body`) and a `crit` (`Problem`). |
+| `Move` + `Effect`s | built | A list of effects that scale off a user stat by `percent`. `crit_effects` run on a right crit answer. Effects include the statuses `poison`, `weaken`, `taunt` (`StatusEffect`s, lasting `turns` turn starts) and `cleanse`. |
+| `UnitDef` + `Stats` | built | A kind of unit: name, stats, moves, `tactics` (for `TacticsController`), and optionally a `body` (`Body`), a `crit` (`Problem`) and a `kit`. |
 | `Level`, `LevelSide`, `LevelUnit`, `LevelRule` | built | A battle as data: sides, controllers, seed, turn limit, rules, `title`, `briefing`, and `starter_code`: a `.java` in `content/starters/` that compiles and plays as given, with the level's idea left as one TODO function (the export preset includes these files). |
-| `Controller`s | built | `TelegraphController` (AI) and `StudentController`. New AIs are subclasses. |
+| `Controller`s | built | `TelegraphController` (first move at the first opponent), `TacticsController` (`"tactics"`: the first of the unit's `Tactic`s that holds: a move, `aim` first or weakest, `every` n turns, `hp_under` a percent) and `StudentController`. The campaign's enemy sides use `tactics` from 1-2 on; the yard and the trials use `telegraph`. New AIs are subclasses. |
 | `Body`s | partial | Built: `ArrayBody`, `LinkedListBody`, `CyclicListBody` (a `linked_list` whose tail may loop back). Planned for the campaign: `SortedArrayBody`, `BracketStringBody`, `TreeBody` (node table), `GraphBody` (adjacency), `GridBody`. |
 | `Problem`s | partial | Built: `MiddleValueProblem`, `MinIndexProblem`, `MedianOfAllProblem`, `LowestHpTargetProblem`, `CycleStartProblem`. Planned: one per campaign idea (`IDEAS.md`). |
 | `Character`, `StoryScene` | built | `characters.json`: who speaks (name, look, colour, notes on their voice). `story/*.dlg`: scenes with triggers, conditions, lines, focus and `>>`. |
@@ -317,7 +318,8 @@ acceptable while there is no grading (section 1).
 | Battle log + envelope | `docs/events.md` | Fields and event types are only added. Any new event caused by a move carries `move`. |
 | Save file | `globals/progress.gd` | Has a `version` and migrates forward. A broken file is renamed to `.bak` and a fresh one is started. |
 
-Built: `spawn.body`, the `body` event, the `answer` event, `envelope.decisions`, the `busy`
+Built: `spawn.body`, the `body` event, the `answer` event, the `status` event and
+`damage.status`, `statuses` in the state, `envelope.decisions`, the `busy`
 status, `GET /health`.
 
 ---
@@ -382,10 +384,11 @@ that show the idea wins and the naive approach loses or is slower
   Godot next to the compile service) could re-run a submission and sign the
   result. Only `Server` and a new `/verify` route change. The rules are
   reused as they are.
-- **Status effects** (poison, stun, buffs): state on `Combatant`, a new
-  primitive on `Battle`, a new event with `move` (`DEVELOPMENT.md` 2.9).
+- **Status effects**: built for poison, weaken and taunt (`Combatant.statuses`,
+  `Battle.add_status`/`remove_status`, the `status` event). Another kind
+  (stun, a stat buff) follows the same path (`docs/battle.md` 2.9).
 - **Other games.** `Battle` takes plain sides, so a roguelike or an overworld
-  encounter can build battles without a `Level` (`DEVELOPMENT.md` 2.8).
+  encounter can build battles without a `Level` (`docs/battle.md` 2.8).
 
 ---
 
@@ -396,7 +399,7 @@ that show the idea wins and the naive approach loses or is slower
 | Godot owns every rule, the server none | Content and rules change in one place. The server stays a small, auditable sandbox. | One HTTP round trip per student move (2.1). |
 | TeaVM + node rather than a JVM per battle | It starts fast (~190 ms) and runs in a small process. An earlier WebAssembly attempt failed. | A subset of the Java library. `e2e.sh` is the only judge. |
 | Play first, then replay | Rules are separate from animation. Replays can step, skip and reset. Results are deterministic. | Nothing is shown until the battle ends, so a progress line is needed. |
-| Commands are strings, answers after `\|` | Students write one line. The server passes it through without knowing questions exist. | Parsing errors have to be explained well. |
+| Commands are Maps built with `Command` (`.use().at().crit()`) | Students write one line, and a typo is a compile error, not a parse error. The server passes the Map through as JSON without knowing questions exist. | An unknown key still has to be explained well (`StudentController.parse` names it). |
 | A wrong answer only misses its reward | Students experiment without being punished. | A wrong answer and no answer look the same. |
 | Progress in the browser, not on the server | No accounts, no personal data, no database. | Clearing browser data loses progress. Export/Import code is the mitigation. |
 | One origin behind Caddy | No CORS. Cross-origin isolation for threads. TLS in one place. | One host. That is enough for one course. |

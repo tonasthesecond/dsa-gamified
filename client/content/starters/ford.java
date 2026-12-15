@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 1-3 Wraith Ford. Wraiths drain your knight and heal themselves with it.
- * Keep the knight standing: on the cleric's turn, heal whoever is hurt.
+ * 1-3 Wraith Ford. Wraiths drain whoever moves first, your cleric, and heal
+ * themselves with it. On the cleric's turn, heal whoever is hurt.
  * The wiring is done; write hurtAlly().
  * More to try once it works: the knight's taunt makes every wraith aim at him
  * (state.get("self") has "statuses", such as {"taunt": {"turns": 2, ...}}),

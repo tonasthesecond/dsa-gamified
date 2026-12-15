@@ -1,6 +1,6 @@
 # Chapter 1, Basics: the training yard, the goblin camp and the wraith ford.
 # Ada runs the camp and teaches; the knight and the cleric are your party.
-# How this file works: see "Story files" in DEVELOPMENT.md.
+# How this file works: see "Story files" in docs/content.md.
 
 # --- Arriving ---
 
@@ -191,7 +191,7 @@ Ada: The cleric only heals when hurtAlly() returns an id. Return hers, or the kn
 ? losses >= 2
 -> editor
 Ada: Try hurtAlly() by hand. Cleric on 12 of 26 hp: is 12 * 2 < 26? Yes, so it returns "cleric".
-Ada: Check self as well as allies. The cleric isn't in her own allies list.
+Ada: Check self, then allies. allies holds the whole side, the cleric too, so either way she is checked.
 
 === ford.won.first
 @ won ford

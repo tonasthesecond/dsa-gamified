@@ -52,7 +52,7 @@ page opens the first time that level does. A new body kind gets a line in
 
 ## 4. The level
 
-`client/content/levels/<id>.json` (keys are the `Level` properties; see DEVELOPMENT.md 3.4):
+`client/content/levels/<id>.json` (keys are the `Level` properties; see docs/content.md and docs/content-guide.md):
 - `title` "N. Name" and a `briefing`: the goal, what is new, an example
   command with its answer (`` `Command.use("attack").at("e1").crit(4)` ``, in backticks so the briefing shows it as code).
 - `starter_code` = `starters/<id>.java` (in `client/content/starters/`): the Goblin Camp code plus

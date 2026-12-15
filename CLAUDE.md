@@ -33,11 +33,12 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   "Start server" button on the title and battle header runs `server/`'s `./gradlew run`,
   stopped when the game quits), `BattleRunner`, `HoverUI`, `Progress`
   (save file: clears, wins/losses, drafts, the map stop stood on, scenes seen),
-  `Codex` (the reference overlay, F1; pages from `systems/codex_pages.gd`; a level's enemies are
+  `Codex` (the reference overlay, F1; pages from `systems/codex_pages.gd`: written, one per move, one per
+  monster met; search; `{{move:<id>|text}}`/`{{unit:<id>|text}}` links; a level's enemies are
   "met", and a stage's `introduces` opens a monster's page the first time),
   `Content` (loads `client/content/`; `Content.level(id)`, `.unit`, `.move`,
   `.problem`, `.character`, `.campaign`, `.scenes()`, `.errors`).
-- `client/content/`: everything the game is made of, as plain files (DEVELOPMENT 3.4):
+- `client/content/`: everything the game is made of, as plain files (`docs/content.md`):
   `campaign.json` (chapters, stages with position and `requires`, npcs),
   `characters.json`, `recruits.json` (who can fight: unit, starts or trial, wage),
   `problems.json`, `levels/` `units/` `moves/` `*.json`,
@@ -76,7 +77,9 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   `Strategy` interface, `examples/` one case each for `e2e.sh`.
 - References: `ARCHITECTURE.md` (full product: built vs planned, deployment,
   security), `docs/runner.md` (HTTP + student state), `docs/events.md` (log),
-  `DEVELOPMENT.md` (recipes).
+  `DEVELOPMENT.md` (big picture + index of `docs/battle.md`, `client.md`, `content.md`,
+  `content-guide.md` (authors), `java.md`, `testing.md`, `checklists.md`; section numbers
+  kept). Old reports: `docs/archive/`.
 - `deploy/`: the systemd unit and Caddyfile; `scripts/deploy.sh <ssh host> <url>` ships
   both (no Docker: it blocks bwrap). Not yet run against a real host.
 
@@ -88,9 +91,14 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
 ## Key Patterns
 - **Moves are data**: a `Move` is a list of `Effect`s; effects scale off a
   user `Stats` stat by `percent` and change the battle only through `Battle`'s
-  primitives (`deal_damage`, `heal`, `block`, `guard`), which log the events.
+  primitives (`deal_damage`, `heal`, `block`, `guard`, `add_status`/`remove_status`,
+  `spend`/`set_kit`), which log the events.
+- **Statuses** `poison`, `weaken`, `taunt` live on `Combatant.statuses`, last `turns`
+  turn starts, tick in `Battle._tick_statuses`, log `status` events and show in the state.
 - **Controllers** decide for a side: `TelegraphController` (AI),
-  `StudentController` (reads the command Map). No `if enemy` anywhere.
+  `TacticsController` (`"tactics"`: the first of the UnitDef's `tactics` that holds),
+  `StudentController` (reads the command Map). No `if enemy` anywhere. AIs aim
+  via `Battle.aim`: a taunter, else first in turn order (the cleric, speed 6, before the knight).
 - **Commands**: students return a Map built with `Command`
   (`Command.use("attack").at("e1").crit(4).rule("median", 5.5)`); tests may write
   `"attack e1 | crit 4"`, which `ScriptedStudentCode` turns into one. `Battle.use_error` is the one
@@ -102,7 +110,7 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   only misses its reward, a wrong skill fizzles (the turn is spent); never an error.
 - **Party**: levels with `pick_party` ask the student's `party(scouting)` once; the
   roster (`Progress.roster()`) comes in the battle context; a trial (`"recruits"`)
-  adds a recruit when won. DEVELOPMENT 2.12.
+  adds a recruit when won. `docs/battle.md` 2.12.
 
 ## Common Tasks
 - New move: `content/moves/<id>.json` with effects, add to a unit's `moves`, icon in `content/art/icons/`.
@@ -117,9 +125,10 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   (`_campaign` for the campaign levels). Step by step: skill `new-level`.
 - Hover popup: a `HoverComponent` child on a Control or Area2D, `scene` set
   to a Control scene with an optional `setup(data)`; `HoverUI` shows it.
-- New AI: a `Controller` subclass in `resources/controllers/`, registered in `ResourceBuilder.TYPES`.
+- New AI: usually just `tactics` on the unit (`docs/battle.md` 2.7); else a `Controller` subclass
+  in `resources/controllers/`, registered in `ResourceBuilder.TYPES`.
 - New monster: a unit with `body` + `crit`; new question or structure: a
-  `Problem` or `Body` subclass (DEVELOPMENT.md 2.11), registered in
+  `Problem` or `Body` subclass (`docs/battle.md` 2.11), registered in
   `ResourceBuilder.TYPES` (a question also gets a `problems.json` entry). Its Codex page:
   `content/codex/units/<id>.txt` and `introduces` on its first stage. Ideas: `IDEAS.md`.
 - New dialogue or tutorial: a scene in `content/story/*.dlg`; first match per
