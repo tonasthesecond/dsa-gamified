@@ -4,17 +4,17 @@
 === lists.arrive
 @ enter lists
 ? once
-Pip: Oh! Hello! You're the one Ada keeps writing about. Pip. I map the tunnels. Mind your head.
-Pip: Everything down here is a worm, and every worm is a linked list. I'm not joking. It's the best place in the world.
+Pip: Hi! You're the one Ada keeps writing about. I'm Pip. I map the tunnels. Watch your head.
+Pip: Everything down here is a worm, and every worm's body is a linked list. Honestly. It's great.
 Cleric: It smells like a cellar.
-Pip: A cellar full of pointers! Come and find me up the tunnel once you've met one.
+Pip: Come and find me up the tunnel once you've met one.
 
 # --- 2-1 Worm Burrow ---
 
 === burrow.open
 @ open burrow
 ? once
-Pip: Worm Burrow! Worms shrug off ordinary hits. You have to know a worm before you can really hurt it.
+Pip: Worm Burrow. Worms shrug off ordinary hits. You have to read one before you can really hurt it.
 >> tutorial.crits
 
 === burrow.first_look
@@ -22,79 +22,94 @@ Pip: Worm Burrow! Worms shrug off ordinary hits. You have to know a worm before 
 ? level burrow
 ? once
 -> body:e1
-Pip: Look at it! That's its body, drawn in list order: start at head, follow next, stop at null.
-Pip: In your code it's a table, though. Nodes by id, in no order at all. You have to walk it, starting from body.get("head").
+Pip: That's its body, drawn in list order. Start at head, follow next, stop at null.
+Pip: In your code it's a table of nodes by id, in no order. You walk it from body.get("head").
 -> e1
-Pip: Send the value of its middle node as the crit. The middle, not the first! One pointer walks, one runs.
+Pip: The crit is the value of the middle node. The middle, not the first.
+
+=== burrow.coil
+@ replay guard
+? level burrow
+? event move coil
+? once
+-> target
+Pip: It's coiled up. Hits mostly soak in until its next turn. Another worm's a better target right now.
 
 === burrow.lost
 @ lost burrow
 ? losses >= 2
 ? once
-Pip: Stuck on the middle? Here's my trick. Two pointers start at head. Slow takes one step, fast takes two.
-Pip: When fast can't take two more, slow is standing on the middle. With an even count that's the second of the two middles, which is the one you want.
+Pip: Stuck on the middle? Two pointers, both start at head. Each step, slow moves one node and fast moves two.
+Pip: Stop when fast is null or fast's next is null. Slow is on the middle.
+Pip: With an even count that's the second of the two middles, which is the one the worm wants.
 
 === burrow.won.first
 @ won burrow
 ? once
-Pip: You found the middle! Every time! Do you know how long that took me? Don't answer.
-Pip: Next is the Ouroboros. Its tail bites back into its own list. I tied my best rope to its head once and walked. And walked.
+Pip: You found the middle every time. Took me a week the first time.
+Pip: Next is the Ouroboros. Its tail links back into its own list. I tied my best rope to its head once and started walking.
 Cleric: And?
 Pip: The rope ran out. The list didn't.
 
 === burrow.won
 @ won burrow
-Pip: {turns} turns! I'm writing that on the wall. Your best is {best}, by the way. I'm also writing that.
+Pip: {turns} turns. Your best is {best}.
 
 # --- 2-2 Ouroboros Pit ---
 
 === ouroboros.before
 @ before ouroboros
 ? once
-Pip: You're going in there? Right now? On purpose?
-Pip: Fine. Fine! I'll hold the lantern. From up here.
+Pip: You're going in now?
+Pip: Okay. I'll hold the lantern. From up here.
 
 === ouroboros.open
 @ open ouroboros
 ? once
-Pip: An ouroboros's body is a list like a worm's, but its tail usually links back to an earlier node. Walk it until null and you walk forever.
-Knight: I can walk forever, commander.
-Cleric: Please don't.
+Pip: Its body is a list like a worm's, but the tail usually links back to an earlier node. Follow next until null and you never stop.
 -> briefing
-Pip: The crit is the id of the node where it loops back: the first node you'd reach twice. Or "crit null", if this one does end.
+Pip: The crit is the id of the node where it loops back: the first node you'd reach twice. If this one does end, send .crit(null).
 -> editor
-Pip: You could keep a set of every id you've seen. But the real trick is the two pointers again. If fast ever lands on slow, it loops.
+Pip: You could keep a set of every id you've seen. Or use the two pointers again: if fast ever lands on slow, there's a loop.
 
 === ouroboros.first_look
 @ replay intent
 ? level ouroboros
 ? once
 -> body:e1
-Pip: See the orange line? That's the tail's next, going back. The node it points into is your answer.
+Pip: See the orange line? That's the tail's next, pointing back. The node it points to is your answer.
+
+=== ouroboros.swallow
+@ replay heal
+? level ouroboros
+? event move swallow
+? once
+-> target
+Pip: It swallowed. Whatever that bite took off you, it just got back.
 
 === ouroboros.lost
 @ lost ouroboros
 ? losses >= 2
 ? once
-Pip: Once fast meets slow inside the loop, put one pointer back at head. Walk both one step at a time. Where they meet is where the loop starts.
-Pip: I didn't believe it either. Draw it out. It works every time, and it needs no set at all.
+Pip: Once fast meets slow inside the loop, put one pointer back at head. Step both one node at a time. Where they meet is where the loop starts.
+Pip: I didn't believe it either. Draw it on paper. No set needed.
 
 === ouroboros.won.fast
 @ won ouroboros
 ? turns <= 15
 ? once
-Pip: It's a circle. I drew it! The best map I've ever made, and it's a circle.
-Pip: And that's {turns} turns. Fifteen or under. Ada wins the bet. Don't tell her I said "wins".
+Pip: It's a circle. Best map I've ever made, and it's a circle.
+Pip: {turns} turns. That's fifteen or under, so Ada wins the bet. I'm buying my own rope.
 
 === ouroboros.won.first
 @ won ouroboros
 ? once
-Pip: It's a circle. I drew it! The best map I've ever made, and it's a circle.
-Pip: {turns} turns, and Ada bet on fifteen or under. Ha! I win! Don't tell her I gloated.
+Pip: It's a circle. Best map I've ever made, and it's a circle.
+Pip: {turns} turns. Ada bet fifteen or under, so I win. She's buying the rope.
 
 === ouroboros.won
 @ won ouroboros
-Pip: Round and round in {turns}. Best {best}.
+Pip: Round the loop in {turns} turns. Best {best}.
 
 # --- Pip ---
 
@@ -102,37 +117,37 @@ Pip: Round and round in {turns}. Best {best}.
 @ talk pip
 ? cleared ouroboros
 ? once
-Pip: I finished my map! Look: head, along, along, along, and back round to n4. That's where my rope went.
-Pip: I'm going to frame it. Then I'm going to buy more rope.
+Pip: I finished the map. Head, along, along, along, and back round to n4. That's where my rope went.
+Pip: I'm pinning it up. Then I'm buying more rope.
 
 === pip.loop
 @ talk pip
 ? cleared burrow
 ? once
-Pip: The fast-and-slow trick does more than find middles, you know.
-Pip: If the list ends, fast falls off the end. If it loops, fast laps slow and lands on it. Same two pointers, both questions answered.
+Pip: The fast and slow pointers answer another question too.
+Pip: If the list ends, fast runs off the end. If it loops, fast laps slow and lands on it.
 
 === pip.hello
 @ talk pip
 ? once
-Pip: A pointer is just "where to go next". That's all a list is: a lot of "where to go next", and a head to start from.
-Pip: Never trust the order of the nodes table. It's shuffled. The only order is next, next, next.
-Knight: Next, next, next. Understood!
+Pip: A pointer just says where to go next. A list is a lot of those, plus a head to start from.
+Pip: Don't trust the order of the nodes table. It's shuffled. The only real order is next, next, next.
+Knight: Follow next. Understood.
 
 === pip.offer
 @ talk pip
 ? cleared burrow
 ? not recruited pip
-Pip: I've got a new rope. A good one. And I've been thinking: what if I came with you?
-Pip: Just me, though, first. Three slimes and an ogre, and my rope already tied to all of them. You tell me which knot to pull.
+Pip: I've got new rope. Good rope. I was thinking I could come with you.
+Pip: Try it with just me first. Three slimes and an ogre, rope tied to all of them. You tell me which knot to pull.
 => trial_pip
 
 === pip.joined
 @ talk pip
 ? recruited pip
 ? once
-Pip: I'm on your roster! Your party() can pick me: "pip". The rope's packed.
+Pip: I'm on your roster. Your party() can pick "pip". Rope's packed.
 
 === pip.again
 @ talk pip
-Pip: Slow moves one, fast moves two. When fast runs out, slow's in the middle. When fast meets slow, it loops.
+Pip: Slow moves one, fast moves two. If fast runs out, slow's in the middle. If fast meets slow, it loops.

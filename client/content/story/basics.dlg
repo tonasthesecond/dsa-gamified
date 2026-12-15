@@ -7,97 +7,114 @@
 === basics.arrive
 @ enter basics
 ? once
-Ada: There you are. Ada, quartermaster. I keep the ledger, the stores and, it seems, you.
-Knight: Commander! Knight, reporting. I await your orders.
-Cleric: He means that. Whatever you write, he does. Exactly that, and nothing else.
-Ada: That's how it works out here. Nobody swings a sword by hand: you write the orders, in Java, and they follow them to the letter.
-Ada: Arrows or WASD walk the paths. You're standing on the training yard; press E when you're ready. I'll be south of the camp if you need me.
+Ada: You made it. I'm Ada. I run the stores and keep the ledger.
+Ada: These two are your party.
+Knight: Knight. Ready when you are.
+Cleric: Cleric. One thing to know: he does exactly what the orders say.
+Ada: That's how it works here. You don't fight. You write the orders, in Java, and they carry them out as written.
+Ada: Arrow keys or WASD to walk. You're on the training yard; press E to start. I'll be south of the camp.
 
 # --- 1-1 Training Yard ---
 
 === yard.open
 @ open yard
 ? once
-Ada: Right. This is where orders get written.
+Ada: This is where you write orders.
 -> editor
-Ada: This is your code. Every turn, the game calls decide() for each of your units, and does whatever it returns.
-Ada: Right now it returns Command.use("pass"). Pass means: do nothing at all.
-Knight: I am very good at doing nothing, commander.
+Ada: This is your code. Each turn, the game calls decide() for each of your units and does what it returns.
+Ada: Right now it returns Command.use("pass"). Pass does nothing.
 -> briefing
-Ada: What each fight wants is written here. Read it before you write anything; reading is cheaper than losing.
+Ada: The briefing says what this fight wants. Read it before you change anything.
 -> submit
 Ada: Submit compiles your code and plays the fight. Ctrl+Enter does the same.
 -> none
-Ada: Send it as it is, first. Watch what "pass" gets you.
+Ada: Send it unchanged first, and see what passing gets you.
 
 === yard.first_look
 @ replay intent
 ? level yard
 ? once
 -> enemies
-Ada: There's the dummy. See the e1 next to its name? That's its id. Every order names its target by id.
+Ada: That's the dummy. The e1 next to its name is its id. Orders name their target by id.
 -> turn
-Ada: Five turns on the clock. Let's see how your orders do.
+Ada: You have five turns.
 
 === yard.lost.first
 @ lost yard
 ? outcome out_of_turns
 ? once
-Knight: Commander! Five turns, five passes. Exactly as ordered!
-Cleric: The dummy is unharmed. I think it's laughing at us.
+Knight: Five turns. I passed five times.
+Cleric: The dummy is fine.
 -> editor
-Ada: Code does what you wrote, not what you meant. Make it Command.use("attack").at("e1") and submit again.
+Ada: The code did what it said. Change it to Command.use("attack").at("e1") and submit again.
 
 === yard.lost.again
 @ lost yard
 ? outcome out_of_turns
 Knight: Passed again, commander. {losses} fights, not one swing.
 -> editor
-Ada: Make decide() return Command.use("attack").at("e1"). The move, then who it's aimed at. That's the whole job.
+Ada: decide() should return Command.use("attack").at("e1").
+Ada: use() names the move. at() names the target.
 
 === yard.won.first
 @ won yard
 ? once
-Knight: The dummy is defeated, commander! It did not fight back.
-Cleric: It's made of straw.
-Ada: That's the loop: read, write, submit, watch. Everything else is detail.
-Ada: East is the goblin camp. Goblins do fight back, and the cleric is coming with you.
+Knight: The dummy is down. It didn't fight back.
+Cleric: It's straw.
+Ada: That's the loop: read, write, submit, watch the replay.
+Ada: East is the goblin camp. Goblins hit back, so the cleric goes with you.
 
 === yard.won
 @ won yard
-Knight: Dummy defeated in {turns} turns, commander!
-Cleric: Again. It's still straw.
+Knight: Dummy down in {turns} turns.
 
 # --- 1-2 Goblin Camp ---
 
 === camp.open
 @ open camp
 ? once
-Cleric: Finally. I was getting bored at camp.
+Cleric: My turn to come along, then.
 -> editor
-Ada: Two of them now. decide() is called once for each, on its own turn, so the same code has to work for both.
-Ada: state.get("self") is the unit deciding right now. state.get("enemies") is the list of who's still standing, fastest first.
+Ada: Two units now. decide() runs once for each, on that unit's turn. The same code has to work for both.
+Ada: state.get("self") is the unit deciding. state.get("enemies") is everyone still standing, fastest first.
 -> briefing
-Ada: The starter already wins: everybody attacks the first enemy in the list. Submit it and watch.
-Cleric: I can heal, you know. Just saying.
+Ada: The starter already wins. Everyone attacks the first enemy in the list. Submit it and watch.
+Cleric: For the record, I can also heal.
 
 === camp.first_look
 @ replay intent
 ? level camp
 ? once
 -> enemies
-Ada: e1, e2 and e3. When e1 falls, the list shrinks and enemies.get(0) is whoever's next. Your code keeps up without you.
+Ada: Two goblins and a slime: e1, e2 and e3. When one falls it leaves the list, and enemies.get(0) is the next one.
 -> heroes
-Ada: The faint icon by each unit is what it means to do this turn. Enemies show you theirs in advance. In your code, it's their "intent".
+Ada: The faint icon over each unit is what it plans to do this turn. In your code that's its "intent".
+Ada: Enemies show theirs a turn ahead. Worth reading.
+
+=== camp.cheap_shot
+@ replay intent
+? level camp
+? event move cheap_shot
+? once
+-> target
+Cleric: That goblin is lining up a cheap shot. It hits harder, and it picks whoever of us has the least hp.
+
+=== camp.goo
+@ replay intent
+? level camp
+? event move goo
+? once
+-> target
+Cleric: The slime is about to goo someone. Whoever it gums up hits softer for a couple of turns.
 
 === camp.won.first
 @ won camp
 ? once
-Knight: Victory, commander! Three for three.
+Knight: All three down.
 Ada: {turns} turns. That goes in the ledger.
-Ada: Now. In that starter, the cleric spent the whole fight hitting goblins with a stick.
-Cleric: A mace. And I'm terrible with it.
-Ada: She can Command.use("heal").at("knight") instead. Try it. You'll need the habit at the ford.
+Cleric: And I spent the whole fight swinging a mace. Badly.
+Ada: Next time, try having her heal: Command.use("heal").at("knight"), or at("cleric") for herself.
+Ada: You'll need that at the ford.
 
 === camp.won
 @ won camp
@@ -106,66 +123,88 @@ Ada: Goblin Camp, {turns} turns. Your best is {best}.
 === camp.lost
 @ lost camp
 ? outcome lost
-Cleric: Well, that went badly.
+Cleric: That didn't work.
 -> editor
-Ada: If you changed the starter, look at who each unit attacks, and whether the cleric heals anyone. Every enemy id must be one that's still standing.
+Ada: If you changed the starter, check who each unit attacks and whether the cleric ever heals.
+Ada: Every target id has to be an enemy that's still standing.
 
 # --- 1-3 Wraith Ford ---
 
 === ford.before
 @ before ford
 ? once
-Ada: The ford's haunted. Wraiths. They don't hit hard, but they drink what they hit.
-Knight: I fear nothing, Ada!
-Ada: I know. That's what worries me.
+Ada: Wraiths at the ford. They don't hit hard, but they heal by whatever they take from you.
+Knight: I'll hold the line.
+Ada: I know. That's why the cleric is going too.
 
 === ford.open
 @ open ford
 ? once
-Ada: Three wraiths. Every hit they land on your knight heals the wraith that landed it.
-Knight: I shall stand firm, commander!
-Cleric: You'll stand firm right up until you fall over. Commander, let me heal him.
+Ada: Three wraiths. Each hit they land heals the wraith that landed it.
+Ada: Enemies here go for whoever on your side moves first. That's the cleric.
+Cleric: So I'll be healing myself as often as anyone.
 -> editor
-Ada: The starter already asks hurtAlly() on the cleric's turn. Right now it always answers null: nobody's hurt, keep swinging.
-Ada: Fill it in. Look at the cleric and at each ally, and return the id of anyone under half their maxHp.
+Ada: On the cleric's turn the starter asks hurtAlly(). It always returns null for now, so she always attacks.
+Ada: Fill it in. Check the cleric and each ally, and return the id of the first one under half their maxHp.
 -> briefing
-Ada: hp and maxHp are numbers in each unit's Map. "Under half" is hp * 2 < maxHp: no rounding to worry about.
+Ada: hp and maxHp are numbers in each unit's Map. "Under half" is hp * 2 < maxHp, so there's no rounding.
 
 === ford.first_look
 @ replay intent
 ? level ford
 ? once
 -> enemies
-Ada: See where their intents point? At the knight. All three of them, every turn.
-Cleric: So he's the one who needs looking after. Noted.
+Ada: Follow their intents. They're all aimed at the cleric.
+-> knight
+Knight: I can taunt. For two turns they'd have to aim at me.
+Cleric: Someone still has to heal. Taunt only changes who.
+
+=== ford.drain
+@ replay heal
+? level ford
+? event move drain
+? once
+-> target
+Ada: See its hp go up? That's the drain. What it takes off you, it keeps.
+
+=== ford.fade
+@ replay guard
+? level ford
+? event move fade
+? once
+-> target
+Cleric: It faded. Most of what hits it now gets soaked up until its next turn.
+Cleric: Hit a different one, if your code can tell.
 
 === ford.lost.first
 @ lost ford
 ? outcome lost
 ? once
-Knight: Commander... I have fallen. As, technically, ordered.
-Cleric: I watched him drop, and my orders said "attack e1". So I attacked e1.
+Knight: We're both down.
+Cleric: I was low and kept hitting e1. That's what the orders said.
 -> editor
-Ada: The cleric only heals when hurtAlly() names someone. Make it return "knight" when the knight's hp is under half.
+Ada: The cleric only heals when hurtAlly() returns an id. Return hers, or the knight's, when they're under half.
 
 === ford.lost
 @ lost ford
 ? outcome lost
 ? losses >= 2
 -> editor
-Ada: Check hurtAlly() by hand: knight on 15 of 34 hp. Is 15 * 2 under 34? Then it should say "knight". And don't forget the cleric herself.
+Ada: Try hurtAlly() by hand. Cleric on 12 of 26 hp: is 12 * 2 < 26? Yes, so it returns "cleric".
+Ada: Check self as well as allies. The cleric isn't in her own allies list.
 
 === ford.won.first
 @ won ford
 ? once
-Knight: The ford is ours! I did not fall even once!
-Cleric: Because someone finally let me do my job.
-Ada: That's the basics: read the state, decide, return an order. From here on, enemies carry their own data structures, and you'll want to read those too.
-Ada: North are Pip's tunnels: lists. South are Bea's stores: arrays. Either way. My money's on you.
+Knight: The ford is clear. Nobody fell.
+Cleric: Because I was allowed to heal.
+Ada: That's the basics. Read the state, decide, return an order.
+Ada: From here on, enemies carry data structures, and your code will need to read those too.
+Ada: North are Pip's tunnels: lists. South are Bea's stores: arrays. Either order works.
 
 === ford.won
 @ won ford
-Cleric: {turns} turns, and nobody fell over.
+Cleric: {turns} turns, and nobody fell.
 Ada: Ford, {turns}. Best {best}.
 
 # --- Ada ---
@@ -175,42 +214,42 @@ Ada: Ford, {turns}. Best {best}.
 @ talk ada
 ? cleared gatehouse
 ? once
-Ada: You opened it. The Gatehouse.
-Ada: My old company spent a whole season at that gate. Rams, ladders, a very loud sergeant. Not one of us thought to ask it for a median.
-Ada: I've written your turns in the ledger. Then I closed the book for a bit. Thank you, commander.
+Ada: You got the Gatehouse open.
+Ada: My company sat outside that gate for a whole season. Rams, ladders, a lot of shouting. Nobody thought to work out a median.
+Ada: Your turns are in the ledger. Thank you.
 
 === ada.bet
 @ talk ada
 ? cleared burrow
 ? not cleared ouroboros
 ? once
-Ada: Pip came by, very pleased with himself. We have a bet on how many turns the Ouroboros will take you.
-Ada: I said fifteen or under. Don't make me pay him. He'd only buy rope, and lose it down the same hole.
+Ada: Pip was here. We have a bet on how many turns the Ouroboros will take you.
+Ada: I said fifteen or under. He said more. The loser buys rope.
 
 === ada.past
 @ talk ada
 ? cleared ford
 ? once
-Ada: You write a tidy order. My old sergeant wrote his on his arm.
-Ada: I was a siege engineer, before the ledger. East of here there's a gate that takes its toll in numbers. We never learned to pay it.
-Ada: Learn lists from Pip and arrays from Bea. Then we'll see about that gate.
+Ada: Your orders are tidy. My old sergeant wrote his on his arm.
+Ada: I was a siege engineer before this. East of here is a gate that takes its toll in numbers. We never worked out how to pay it.
+Ada: Learn lists from Pip and arrays from Bea. Then we'll look at that gate.
 
 === ada.camp
 @ talk ada
 ? cleared camp
 ? not cleared ford
 ? once
-Ada: Goblin Camp's in the ledger. Neat work.
-Ada: The wraiths at the ford won't be so polite. Watch the cleric's turn: a heal at the right moment is worth three swings at the wrong one.
+Ada: Goblin Camp is in the ledger.
+Ada: The ford is harder. Watch the cleric's turns: one heal at the right time is worth more than three swings.
 
 === ada.hello
 @ talk ada
 ? once
-Ada: Quartermaster. Keeper of the ledger. Counter of spoons.
-Ada: Everything that happens out here goes in my book: who fought, what was sent, how many turns. Your code gets the same, every turn: one Map with everything in it.
-Ada: The yard's to the west, and that dummy won't lose by itself.
+Ada: Everything out here goes in my ledger: who fought, what they did, how many turns.
+Ada: Your code gets something similar every turn. One Map, state, with everything in it.
+Ada: The yard is west of here. Go and hit the dummy.
 
 === ada.again
 @ talk ada
-Ada: state.get("self") is whoever's deciding. "allies" and "enemies" are lists of Maps, and every Map has an "id" and an "hp".
-Ada: When in doubt, read the briefing. When still in doubt, come and bother me.
+Ada: state.get("self") is whoever's deciding. "allies" and "enemies" are lists of Maps, each with an "id" and an "hp".
+Ada: If you're stuck, read the briefing again. Then come and ask.
