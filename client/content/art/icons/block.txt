@@ -1,8 +1,8 @@
-.######.
-########
-###..###
-##....##
-###..###
-.######.
-..####..
-...##...
+.gggggg.
+gbbbbbbg
+gbbyybbg
+gbyyyybg
+gbbyybbg
+.gbbbbg.
+..gbbg..
+...gg...

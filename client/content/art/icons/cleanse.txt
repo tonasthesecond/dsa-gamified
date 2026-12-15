@@ -1,0 +1,8 @@
+#..c....
+..ccc..#
+.ccccc..
+.c#ccc..
+c#ccccc.
+ccccccc.
+.ccccc..
+..ccc...

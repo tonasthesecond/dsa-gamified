@@ -1,0 +1,19 @@
+// The colours every text sprite in units/ and icons/ may use: one `<char>=#rrggbb` per line.
+// `#` is always white ink (it takes the tint the game gives a sprite), `.` is empty.
+// A sprite may add or override colours for itself with the same lines above its grid.
+k=#1a1c2c  outline, eyes
+d=#4a5068  dark grey
+g=#9aa3b8  steel
+r=#c83c3c  red
+o=#e8873c  orange
+y=#f4d35e  yellow, gold
+n=#7a4a2a  brown
+t=#c89a64  tan, leather, wood
+s=#f0c8a0  skin
+e=#2f7a3f  dark green
+l=#8cd65a  light green
+b=#3b5dc9  blue
+c=#7ad0ec  cyan, ice
+p=#7a42b8  purple
+v=#c8a0f0  lavender
+m=#e07ab0  pink
