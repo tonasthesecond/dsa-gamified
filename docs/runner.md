@@ -77,12 +77,14 @@ without one have `"body": null, "crit": null`.
 | `kind` | fields |
 |---|---|
 | `array` | `values`: distinct whole numbers |
+| `sorted_array` | `values`: distinct whole numbers in increasing order; `target`: one of them |
 | `linked_list` | `head` (a node id), `nodes`: id → `{value, next}`, `next` null at the tail; table order is not list order. An Ouroboros's tail may instead point back to an earlier node (a cycle), so no `next` is null |
 
 | crit `id` | answer |
 |---|---|
 | `middle` | the middle node's value; with an even length, the second of the two middles |
 | `min_index` | the index of the smallest value, from 0 |
+| `target_index` | the index of `target` in the sorted `values`, from 0 |
 | `cycle_start` | the id of the node the list loops back to (the first reached twice from `head`), or `null` when it ends: `crit n4`, `crit null` |
 
 `rules` lists the level's own questions: `{"id", "description", "answer"}`,

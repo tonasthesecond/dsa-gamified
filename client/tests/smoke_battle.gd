@@ -32,7 +32,7 @@ func _ready() -> void:
 ## The recorded fixtures must match the same strategies written in GDScript.
 func _pipeline_recordings() -> void:
 	var students := {"smoke": _first_enemy, "demo": _demo_win, "worm_test": _worm_crit}
-	for level_id: String in ["yard", "camp", "ford", "burrow", "nest", "pecking_order", "gatehouse", "ouroboros"]:
+	for level_id: String in ["yard", "camp", "ford", "burrow", "nest", "pecking_order", "gatehouse", "ouroboros", "mimic_row"]:
 		students[level_id] = _campaign_student.bind("lowest")
 	for level_id: String in ["trial_mira", "trial_pip", "trial_wren"]:
 		students[level_id] = _recruit_student
@@ -258,8 +258,9 @@ func _swapped() -> void:
 
 ## A right crit answer adds the move's crit effects; a wrong, missing or garbled one is a plain hit, never an error.
 func _crits() -> void:
-	for level_id: String in ["worm_test", "swarm_test"]:
-		var answer := _worm_answer if level_id == "worm_test" else _swarm_answer
+	for level_id: String in ["worm_test", "swarm_test", "mimic_row_test"]:
+		var answer := _worm_answer if level_id == "worm_test" else (_sorted_answer if level_id == "mimic_row_test" else _swarm_answer)
+		var problem_id: String = {"worm_test": "middle", "swarm_test": "min_index", "mimic_row_test": "target_index"}[level_id]
 		var commands := {
 			"right": func(s: Dictionary) -> String: return "attack e1 | crit %s" % JSON.stringify(answer.call(s.enemies[0].body)),
 			"wrong": func(s: Dictionary) -> String: return "attack e1 | crit %d" % (answer.call(s.enemies[0].body) + 1000),
@@ -286,9 +287,10 @@ func _crits() -> void:
 		var right_answer: Dictionary = answers_logged.right
 		_check("%s: a right crit answer is logged with what was sent and expected" % level_id,
 			[right_answer.question, right_answer.problem, right_answer.right, right_answer.sent == right_answer.expected, right_answer.move],
-			["crit", "middle" if level_id == "worm_test" else "min_index", true, true, "attack"])
+			["crit", problem_id, true, true, "attack"])
 		var at_value: Variant = (_follow(first_body) if level_id == "worm_test" else first_body.values)[right_answer.at]
-		var expected_value: Variant = right_answer.expected if level_id == "worm_test" else (first_body.values as Array).min()
+		var expected_value: Variant = right_answer.expected if level_id == "worm_test" \
+			else (first_body.target if level_id == "mimic_row_test" else (first_body.values as Array).min())
 		_check("%s: `at` points at the answer in the body" % level_id, at_value, expected_value)
 		var wrong_answer: Dictionary = answers_logged.wrong
 		_check("%s: a wrong crit answer is logged as wrong, with the right one" % level_id,
@@ -453,7 +455,7 @@ func _campaign() -> void:
 	_check("ford: healing anyone under half wins (%d turns)" % _turns(ford_heal), ford_heal.won, true)
 	_check("ford: healing and picking the weakest wins too (%d turns)" % _turns(ford_best), ford_best.won, true)
 	_check("ford: a winning run stays under ~30 calls", _turns(ford_heal) * 2 <= 30, true)
-	for level_id: String in ["burrow", "nest", "pecking_order", "ouroboros"]:
+	for level_id: String in ["burrow", "nest", "pecking_order", "ouroboros", "mimic_row"]:
 		var slow := _battle(level_id, _campaign_student.bind("answers" if level_id == "pecking_order" else "naive")).run()
 		var fast := _battle(level_id, _campaign_student.bind("lowest")).run()
 		_check("%s: wins with and without its idea" % level_id, [slow.won, fast.won], [true, true])
@@ -652,7 +654,7 @@ func _tactics() -> void:
 	_check("swarm: a sting every 3rd turn", intents.call("e3").map(func(i: String) -> String: return i.get_slice(" ", 1)),
 		["attack", "attack", "sting", "attack", "attack", "sting"])
 	for used: Array in [["pecking_order", "goblin", "cheap_shot"], ["pecking_order", "slime", "goo"], ["ford", "wraith", "fade"],
-			["burrow", "worm", "coil"], ["nest", "swarm", "sting"], ["ouroboros", "ouroboros", "swallow"]]:
+			["burrow", "worm", "coil"], ["nest", "swarm", "sting"], ["mimic_row", "mimic_row", "cheap_shot"], ["ouroboros", "ouroboros", "swallow"]]:
 		var run := _battle(used[0], _campaign_student.bind("naive")).run()
 		_check("%s: the %s uses %s" % used, _events_of(run, "action").any(func(e: Dictionary) -> bool: return e.move == used[2]), true)
 	var swallowed := _battle("ouroboros", _campaign_student.bind("naive")).run()
@@ -800,6 +802,22 @@ func _swarm_answer(body: Dictionary) -> int:
 	return found.find(found.min())
 
 
+## Binary search for the body's target, written apart from TargetIndexProblem.
+func _sorted_answer(body: Dictionary) -> int:
+	var found: Array = body.values
+	var low := 0
+	var high := found.size() - 1
+	while low <= high:
+		var mid := (low + high) / 2
+		if found[mid] == body.target:
+			return mid
+		if found[mid] < body.target:
+			low = mid + 1
+		else:
+			high = mid - 1
+	return -1
+
+
 ## The id of the node a list loops back to, or null: a set of seen ids, written apart from CycleStartProblem.
 func _cycle_answer(body: Dictionary) -> Variant:
 	var seen := {}
@@ -851,6 +869,8 @@ func _campaign_student(state: Dictionary, kind: String) -> Dictionary:
 				command += " | crit %d" % _worm_answer(target.body)
 			"min_index":
 				command += " | crit %d" % _swarm_answer(target.body)
+			"target_index":
+				command += " | crit %d" % _sorted_answer(target.body)
 			"cycle_start":
 				var start: Variant = _cycle_answer(target.body)
 				command += " | crit %s" % ("null" if start == null else start)

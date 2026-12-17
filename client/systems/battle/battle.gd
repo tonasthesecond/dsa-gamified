@@ -204,6 +204,8 @@ func weakest(units: Array[Combatant]) -> Combatant:
 
 ## Returns the combatant with this id, or null.
 func find(id: Variant) -> Combatant:
+	if not id is String:
+		return null
 	for unit in combatants:
 		if unit.id == id:
 			return unit

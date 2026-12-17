@@ -44,6 +44,8 @@ public class Submission implements Strategy {
                 command.crit(found.get(found.size() / 2));
             } else if (crit.get("id").equals("cycle_start")) {
                 command.crit(cycleStart(body));
+            } else if (crit.get("id").equals("target_index")) {
+                command.crit(binarySearch(found, ((Number) body.get("target")).intValue()));
             } else {
                 command.crit(found.indexOf(Collections.min(found)));
             }
@@ -62,6 +64,23 @@ public class Submission implements Strategy {
             }
         }
         return command;
+    }
+
+    /** The index of target in the sorted list: look at the middle, keep the half it can be in. */
+    private static int binarySearch(List<Integer> sorted, int target) {
+        int lo = 0;
+        int hi = sorted.size() - 1;
+        while (lo <= hi) {
+            int mid = (lo + hi) / 2;
+            if (sorted.get(mid) == target) {
+                return mid;
+            } else if (sorted.get(mid) < target) {
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        return -1;
     }
 
     /** The id of the node a linked list loops back to, or null when it ends: Floyd's slow and fast pointers. */
@@ -94,7 +113,7 @@ public class Submission implements Strategy {
     @SuppressWarnings("unchecked")
     private static List<Integer> values(Map<String, Object> body) {
         List<Integer> found = new ArrayList<>();
-        if (body.get("kind").equals("array")) {
+        if (body.get("kind").equals("array") || body.get("kind").equals("sorted_array")) {
             for (Object value : (List<Object>) body.get("values")) {
                 found.add(((Number) value).intValue());
             }

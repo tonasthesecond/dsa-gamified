@@ -108,22 +108,33 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 
+[node name="Pause" type="Button" parent="VBox/Bar/Row/Replay" unique_id=1664100440]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Pause or resume the fight (F6)"
+text = "⏸ Pause"
+
 [node name="Step" type="Button" parent="VBox/Bar/Row/Replay" unique_id=1664100448]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Show the next event"
+tooltip_text = "Show the next event, pausing the fight (F7)"
 text = "Step"
+
+[node name="Speed" type="OptionButton" parent="VBox/Bar/Row/Replay" unique_id=1664100441]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "How fast the fight plays"
 
 [node name="Skip" type="Button" parent="VBox/Bar/Row/Replay" unique_id=1508836031]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Jump to the result"
+tooltip_text = "Jump to the result (F8)"
 text = "Skip to end"
 
 [node name="Reset" type="Button" parent="VBox/Bar/Row/Replay" unique_id=1808470799]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Watch the fight again from the start"
+tooltip_text = "Watch the fight again from the start (F4)"
 text = "Replay"
 
 [node name="SaveFile" type="Button" parent="VBox/Bar/Row" unique_id=1290354880]
@@ -140,6 +151,7 @@ tooltip_text = "Load a Submission.java into the editor (it replaces what is ther
 text = "Open .java"
 
 [node name="Keys" type="Label" parent="VBox/Bar/Row" unique_id=1290354872]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "Ctrl+Enter submits"

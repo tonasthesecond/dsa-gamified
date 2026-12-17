@@ -12,7 +12,8 @@
     {"level": "ouroboros", "chapter": "lists", "position": [520, -160], "requires": ["burrow"], "introduces": ["ouroboros"]},
     {"level": "nest", "chapter": "arrays", "position": [260, 160], "requires": ["ford"], "introduces": ["swarm"]},
     {"level": "pecking_order", "chapter": "arrays", "position": [520, 160], "requires": ["nest"]},
-    {"level": "gatehouse", "chapter": "arrays", "position": [780, 160], "requires": ["pecking_order"]}
+    {"level": "gatehouse", "chapter": "arrays", "position": [780, 160], "requires": ["pecking_order"]},
+    {"level": "mimic_row", "chapter": "arrays", "position": [1040, 160], "requires": ["gatehouse"], "introduces": ["mimic_row"]}
   ],
   "npcs": [
     {"id": "ada", "near": "camp", "position": [-260, 170]},

@@ -29,7 +29,7 @@ var _flash: Tween
 static func create(new_body: Dictionary) -> BodyView:
 	var view: BodyView
 	match new_body.get("kind"):
-		"array":
+		"array", "sorted_array":
 			view = ArrayBodyView.new()
 		"linked_list":
 			view = LinkedListBodyView.new()

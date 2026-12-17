@@ -17,7 +17,7 @@ right answer sent with a move aimed at it is a crit.
 | Ouroboros (**built**, 2-2) | linked list that may loop | node where the cycle starts, or null | Floyd's cycle detection |
 | Centipede | linked list | value k from the tail | two pointers |
 | Swarm (**built**, 3-1: the index) | array | index of the smallest value, or the array sorted | linear scan, sorting |
-| Mimic Row | sorted array + target k | index of k | binary search |
+| Mimic Row (**built**, 3-4) | sorted array + target k | index of k | binary search |
 | Serpent | rotated sorted array | index where it rotates | binary search |
 | Leech Trail | array of ints | largest subarray sum | Kadane |
 | Twin Imps | array + k | two indices that sum to k | hash map |

@@ -1,0 +1,11 @@
+{
+  "name": "Mimic Row",
+  "stats": {"hp": 34, "strength": 2, "speed": 1},
+  "moves": ["attack", "cheap_shot"],
+  "tactics": [
+    {"move": "cheap_shot", "aim": "weakest", "every": 3},
+    {"move": "attack"}
+  ],
+  "body": "sorted_array",
+  "crit": "target_index"
+}

@@ -73,18 +73,35 @@ func _ready() -> void:
 			_show_decision(replay.last_decision()))
 
 	replay.battle_loaded.connect(code_panel.show_battle)
-	code_panel.step_pressed.connect(replay.step)
+	code_panel.step_pressed.connect(func() -> void:
+		_pause(true)
+		replay.step())
 	code_panel.skip_pressed.connect(func() -> void:
-		_autoplay.stop()
+		_pause(true)
 		replay.skip_to_end())
 	code_panel.reset_pressed.connect(func() -> void:
 		replay.reset()
-		_autoplay.start())
+		_pause(false))
+	code_panel.pause_toggled.connect(_pause)
+	code_panel.speed_changed.connect(func(multiplier: float) -> void:
+		_autoplay.wait_time = step_seconds / multiplier)
+	code_panel.scrubbed.connect(scrub_to)
+	replay.battle_loaded.connect(func() -> void:
+		var result: Dictionary = replay.envelope.get("result", {})
+		code_panel.timeline.load_events(result.get("events", []), replay.envelope.get("decisions", []))
+		code_panel.set_paused(false))
+	replay.battle_reset.connect(func() -> void: code_panel.timeline.set_cursor(0))
+	replay.stepped.connect(func(_event: Dictionary) -> void:
+		if not replay.skipping:
+			code_panel.timeline.set_cursor(replay.cursor))
+	replay.ended.connect(func(won: bool, reason: String) -> void:
+		code_panel.timeline.set_cursor(replay.cursor)
+		code_panel.timeline.show_summary(won, reason))
 	%Leave.pressed.connect(leave)
 	code_panel.state_changed.connect(func(state: CodePanel.State) -> void:
 		%Leave.disabled = state == CodePanel.State.SUBMITTING)
 
-	_autoplay.wait_time = step_seconds
+	_autoplay.wait_time = step_seconds / code_panel.speed()
 	_autoplay.timeout.connect(func() -> void:
 		if not replay.step():
 			_autoplay.stop())
@@ -124,6 +141,30 @@ func open(level_id: String) -> void:
 	_pick.call_deferred("open", {"level": level})
 	if not introduced.is_empty():
 		_introduce.call_deferred(level_id, introduced[0])
+
+
+## Pauses the replay's autoplay (true) or resumes it (false, unless the battle is over).
+func _pause(paused: bool) -> void:
+	code_panel.set_paused(paused)
+	if paused or replay.is_finished():
+		_autoplay.stop()
+	else:
+		_autoplay.start()
+
+
+## Pauses and replays the battle up to just after event `count`, without effects; the timeline's scrub.
+func scrub_to(count: int) -> void:
+	if dialogue.active:
+		code_panel.timeline.set_cursor(replay.cursor)
+		return
+	_pause(true)
+	if count < replay.cursor:
+		replay.reset()
+	replay.skipping = true
+	while replay.cursor < count and replay.step():
+		pass
+	replay.skipping = false
+	code_panel.timeline.set_cursor(replay.cursor)
 
 
 ## Marks every enemy kind in `spec` as met, and returns those its campaign stage introduces that were new.

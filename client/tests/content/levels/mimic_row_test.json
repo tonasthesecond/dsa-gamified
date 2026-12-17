@@ -1,0 +1,13 @@
+{
+  "rng_seed": 14,
+  "max_turns": 3,
+  "shared_moves": ["pass", "block"],
+  "sides": [
+    {"team": "hero", "controller": "student", "units": [{"id": "hero", "unit": "hero"}]},
+    {
+      "team": "enemy",
+      "controller": "telegraph",
+      "units": [{"id": "e1", "unit": "mimic_row"}]
+    }
+  ]
+}

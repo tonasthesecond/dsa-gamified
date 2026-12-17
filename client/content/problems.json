@@ -12,6 +12,10 @@
     "type": "middle_value",
     "description": "The value of the middle node, following next from head. With an even length, the second of the two middles."
   },
+  "target_index": {
+    "type": "target_index",
+    "description": "The index, counting from 0, of the body's target in its sorted values. The target is always one of the values."
+  },
   "min_index": {
     "type": "min_index",
     "description": "The index of the smallest value, counting from 0."

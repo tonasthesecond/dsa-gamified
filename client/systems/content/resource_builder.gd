@@ -27,12 +27,14 @@ const TYPES := {
 	},
 	"Body": {
 		"array": preload("res://resources/bodies/array_body.gd"),
+		"sorted_array": preload("res://resources/bodies/sorted_array_body.gd"),
 		"linked_list": preload("res://resources/bodies/linked_list_body.gd"),
 		"cyclic_list": preload("res://resources/bodies/cyclic_list_body.gd"),
 	},
 	"Problem": {
 		"middle_value": preload("res://resources/problems/middle_value_problem.gd"),
 		"min_index": preload("res://resources/problems/min_index_problem.gd"),
+		"target_index": preload("res://resources/problems/target_index_problem.gd"),
 		"cycle_start": preload("res://resources/problems/cycle_start_problem.gd"),
 		"lowest_hp_target": preload("res://resources/problems/lowest_hp_target_problem.gd"),
 		"median_of_all": preload("res://resources/problems/median_of_all_problem.gd"),
@@ -142,7 +144,8 @@ func _value(property: Dictionary, data: Variant, where: String, current: Variant
 				return _fail(where, "expected a colour like \"#33aa66\"")
 			return Color.html(data)
 		TYPE_VECTOR2:
-			if not data is Array or data.size() != 2:
+			if not data is Array or data.size() != 2 or not (data[0] is float or data[0] is int) \
+					or not (data[1] is float or data[1] is int):
 				return _fail(where, "expected [x, y]")
 			return Vector2(data[0], data[1])
 		TYPE_PACKED_STRING_ARRAY:

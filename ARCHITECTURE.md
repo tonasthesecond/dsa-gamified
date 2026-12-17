@@ -333,7 +333,7 @@ Camp (targets by id, two units), 1-3 Wraith Ford (reading allies' hp, healing:
 attacking alone loses); 2-1 Worm Burrow (linked-list middle, fast/slow pointers), 2-2
 Ouroboros Pit (where a list loops back, Floyd's cycle detection); 3-1 Swarm
 Nest (array min index), 3-2 Pecking Order (lowest hp first), 3-3 Gatehouse
-(median of all values). Chapters 2 and 3 both open after Wraith Ford. Tutorials are story scenes on the
+(median of all values), 3-4 Mimic Row (index of a target in a sorted array, binary search). Chapters 2 and 3 both open after Wraith Ford. Tutorials are story scenes on the
 moment they matter: the editor, briefing and Submit on the first level, ids and
 intents on the first replay, crits when the first crit monster opens, the first
 right and wrong answer and body re-roll as they happen, rules at Pecking Order,

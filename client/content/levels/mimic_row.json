@@ -1,0 +1,25 @@
+{
+  "title": "3-4 Mimic Row",
+  "briefing": "Two mimics, each posing as a long row of numbers. A mimic's body is a sorted array with a target, {\"kind\": \"sorted_array\", \"values\": [3, 8, 15, ...], \"target\": 42}. Its weak point is the index of the target in values, counting from 0: `.crit(9)` on an attack at that mimic. The row is sorted, so you never need to read all of it: look at the middle, then keep the half the target must be in. That is binary search.",
+  "starter_code": "starters/mimic_row.java",
+  "rng_seed": 107,
+  "max_turns": 50,
+  "pick_party": true,
+  "budget": 6,
+  "shared_moves": ["pass", "block"],
+  "sides": [
+    {
+      "team": "hero",
+      "controller": "student",
+      "units": [{"id": "knight", "unit": "knight"}, {"id": "cleric", "unit": "cleric"}]
+    },
+    {
+      "team": "enemy",
+      "controller": "tactics",
+      "units": [
+        {"id": "e1", "unit": "mimic_row"},
+        {"id": "e2", "unit": "mimic_row"}
+      ]
+    }
+  ]
+}

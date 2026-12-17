@@ -8,11 +8,21 @@ signal submit_pressed(source: String)
 signal step_pressed
 signal skip_pressed
 signal reset_pressed
+## The player paused (true) or resumed (false) the replay.
+signal pause_toggled(paused: bool)
+## The player picked a replay speed, as a multiple of the normal one.
+signal speed_changed(multiplier: float)
+## The player moved to just after event `count` with the timeline.
+signal scrubbed(count: int)
 ## Code was loaded from a .java file; BattleScreen saves it as the level's draft.
 signal code_imported(source: String)
 ## The state changed; BattleScreen keeps Leave disabled while SUBMITTING.
 signal state_changed(state: State)
 
+## The replay speeds the Speed menu offers, as multiples of the normal pace.
+const SPEEDS := [0.5, 1.0, 2.0, 4.0]
+## A longer error is cut to this many lines (the full text is its tooltip).
+const ERROR_LINES := 6
 const ERROR_LINE := Color(0.6, 0.12, 0.1, 0.45)
 ## A decide() written before commands were Maps: it no longer compiles.
 const OLD_DECIDE := "public\\s+String\\s+decide\\s*\\("
@@ -25,6 +35,8 @@ var state: State = State.IDLE
 ## The code the editor starts with, for a level with no draft yet.
 var starter: String = ""
 
+## Under the editor while a battle replays: scrub through its events, read its log and result.
+var timeline := ReplayTimeline.new()
 var _error_lines: Array[int] = []  # editor lines (from 0) marked as errors
 ## Above the editor while the code is an old draft: what changed, and a button to take the new starter.
 var _notice: PanelContainer
@@ -54,6 +66,24 @@ func _ready() -> void:
 	_editor.text_changed.connect(_clear_error_line)
 	_submit.pressed.connect(submit)
 	%Step.pressed.connect(step_pressed.emit)
+	%Pause.toggle_mode = true
+	%Pause.toggled.connect(func(paused: bool) -> void:
+		set_paused(paused)
+		pause_toggled.emit(paused))
+	for speed: float in SPEEDS:
+		%Speed.add_item("%s×" % String.num(speed))
+	%Speed.select(SPEEDS.find(1.0))
+	%Speed.item_selected.connect(func(index: int) -> void: speed_changed.emit(SPEEDS[index]))
+	timeline.scrubbed.connect(scrubbed.emit)
+	_editor.get_parent().add_child(timeline)
+	_editor.get_parent().move_child(timeline, _error.get_index())
+	_error.mouse_filter = Control.MOUSE_FILTER_STOP
+	_error.max_lines_visible = ERROR_LINES
+	_error.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_bind_key(%Pause, KEY_F6)
+	_bind_key(%Step, KEY_F7)
+	_bind_key(%Skip, KEY_F8)
+	_bind_key(%Reset, KEY_F4)
 	%Skip.pressed.connect(skip_pressed.emit)
 	%Reset.pressed.connect(reset_pressed.emit)
 	%SaveFile.pressed.connect(export_code)
@@ -61,6 +91,26 @@ func _ready() -> void:
 	_build_notice()
 	_build_console()
 	_set_state(State.IDLE)
+
+
+## Shows the Pause button as pausing (true) or playing (false), without emitting pause_toggled.
+func set_paused(paused: bool) -> void:
+	%Pause.set_pressed_no_signal(paused)
+	%Pause.text = "▶ Play" if paused else "⏸ Pause"
+
+
+## The playback speed the Speed menu shows, as a multiple.
+func speed() -> float:
+	return SPEEDS[%Speed.selected]
+
+
+## Makes `key` press `button`, wherever the focus is (the editor included).
+func _bind_key(button: Button, key: Key) -> void:
+	var shortcut := Shortcut.new()
+	var event := InputEventKey.new()
+	event.keycode = key
+	shortcut.events = [event]
+	button.shortcut = shortcut
 
 
 ## Sends the code, unless it is already being sent.
@@ -169,7 +219,7 @@ func _pick_web_file() -> void:
 
 
 func _show_file_problem(message: String) -> void:
-	_error.text = message
+	_set_error(message)
 	_set_state(State.ERROR)
 
 
@@ -214,7 +264,7 @@ func _build_console() -> void:
 	_console_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_console_title.modulate = Color(0.75, 0.88, 1.0)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 72
+	scroll.custom_minimum_size.y = 40
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_console_text = Label.new()
 	_console_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -254,7 +304,7 @@ func show_waiting(waited_ms: int) -> void:
 
 ## Shows that the server could not be reached.
 func show_transport_error(reason: String) -> void:
-	_error.text = "Could not reach the server: %s" % reason
+	_set_error("Could not reach the server: %s. Is it running? Your code is kept; Submit tries again." % reason)
 	_set_state(State.ERROR)
 
 
@@ -265,7 +315,7 @@ func show_submission_error(message: String, line: int) -> void:
 		_mark_error_line(int(found.get_string(1)))
 	message = RegEx.create_from_string("^Submission\\.java:\\d+: (error: )?").sub(message, "")
 	message = RegEx.create_from_string("\\n\\d+ errors?\\s*$").sub(message, "").strip_edges(false, true)
-	_error.text = message if line < 1 else "Line %d: %s" % [line, message]
+	_set_error(message if line < 1 else "Line %d: %s" % [line, message])
 	if line >= 1 and line <= _editor.get_line_count():
 		_mark_error_line(line)
 		_editor.set_caret_line(line - 1)
@@ -285,7 +335,7 @@ func _mark_error_line(line: int) -> void:
 ## Shows why the code lost a battle (it threw, returned null or a bad command) under the editor, keeping
 ## the replay controls; the box under it holds that decide() call.
 func show_battle_error(message: String) -> void:
-	_error.text = "Your code lost the battle: %s" % message
+	_set_error("Your code lost the battle: %s" % message)
 	_error.show()
 
 
@@ -305,6 +355,12 @@ func show_idle() -> void:
 	_set_state(State.IDLE)
 
 
+## Shows `message` under the editor; its tooltip holds all of it when the label cuts it short.
+func _set_error(message: String) -> void:
+	_error.text = message
+	_error.tooltip_text = message
+
+
 func _set_state(new_state: State) -> void:
 	state = new_state
 	_submit.disabled = state == State.SUBMITTING
@@ -314,6 +370,10 @@ func _set_state(new_state: State) -> void:
 	if state == State.SUBMITTING:
 		_status.text = "Compiling…"
 	_replay.visible = state == State.REPLAYING
+	timeline.visible = state == State.REPLAYING
+	%Keys.visible = state != State.REPLAYING and state != State.SUBMITTING
+	if state != State.REPLAYING:
+		set_paused(false)
 	_error.visible = state == State.ERROR
 	if state == State.SUBMITTING or state == State.IDLE:
 		_console.hide()

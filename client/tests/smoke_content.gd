@@ -54,7 +54,7 @@ func _builder() -> void:
 	_check_has("an unknown key names the class and lists its keys", builder.errors, "units/oops.json: hp: UnitDef has no \"hp\"")
 	_check_has("a missing reference names the id", builder.errors, "units/oops.json: moves[1]: no Move \"meteor\"")
 	_check_has("a wrong number type", builder.errors, "units/oops.json: stats.speed: expected a whole number")
-	_check_has("an unknown type lists the known ones", builder.errors, "units/oops.json: body: \"type\" must be one of array, linked_list, cyclic_list")
+	_check_has("an unknown type lists the known ones", builder.errors, "units/oops.json: body: \"type\" must be one of array, sorted_array, linked_list, cyclic_list")
 
 
 ## StoryParser: the format, and a mistake reported with its file and line.

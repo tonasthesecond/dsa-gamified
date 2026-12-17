@@ -1,0 +1,21 @@
+## How to find the target's index
+
+The row is sorted, so you never need to look at every value. Look at the middle one. If it is the target, you are done. If the target is smaller, throw away the right half; if larger, the left half. Repeat. Fifteen values take at most four looks; a million take twenty.
+
+```
+List<Object> values = (List<Object>) body.get("values");
+int target = ((Number) body.get("target")).intValue();
+int lo = 0;
+int hi = values.size() - 1;
+while (lo <= hi) {
+    int mid = (lo + hi) / 2;
+    int value = ((Number) values.get(mid)).intValue();
+    if (value == target) {
+        return mid;
+    } else if (value < target) {
+        lo = mid + 1;
+    } else {
+        hi = mid - 1;
+    }
+}
+```

@@ -28,7 +28,7 @@ func parse(text: String, file: String) -> Array[StoryScene]:
 	var scene: StoryScene = null
 	var pointing := ""
 	var number := 0
-	for raw in text.split("\n"):
+	for raw in text.trim_prefix("\ufeff").split("\n"):
 		number += 1
 		var line := raw.strip_edges()
 		if line.is_empty() or line.begins_with("#"):

@@ -16,6 +16,7 @@ const HEADING_COLOR := "#ffd94d"
 ## What each kind of body is, by the Body script's class name.
 const BODY_KINDS := {
 	"ArrayBody": "an array: `values`, a list of distinct whole numbers.",
+	"SortedArrayBody": "a sorted array: `values`, distinct whole numbers in increasing order, and `target`, one of them.",
 	"LinkedListBody": "a singly linked list: `head` is the first node's id, and `nodes` maps each id to `{value, next}`. The table is not in list order, and `next` is `null` at the tail.",
 	"CyclicListBody": "a linked list whose tail may point back to an earlier node, so following `next` can go round forever. When it does, no `next` is `null`.",
 }

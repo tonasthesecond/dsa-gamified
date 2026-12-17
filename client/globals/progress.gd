@@ -27,7 +27,7 @@ func is_cleared(level_id: String) -> bool:
 
 ## The fewest turns a win on this level took, or 0 if it is not cleared.
 func best_turns(level_id: String) -> int:
-	return int(_data.cleared.get(level_id, {}).get("turns", 0))
+	return _count(_data.cleared.get(level_id, {}).get("turns"))
 
 
 ## Records a win, keeping the fewest turns.
@@ -42,19 +42,19 @@ func mark_cleared(level_id: String, turns: int) -> void:
 ## Counts one finished battle on this level, won or lost.
 func record_result(level_id: String, won: bool) -> void:
 	var counts: Dictionary = _data.results.get(level_id, {"wins": 0, "losses": 0})
-	counts["wins" if won else "losses"] = int(counts["wins" if won else "losses"]) + 1
+	counts["wins" if won else "losses"] = _count(counts.get("wins" if won else "losses")) + 1
 	_data.results[level_id] = counts
 	_save()
 
 
 ## How many battles on this level were lost.
 func losses(level_id: String) -> int:
-	return int(_data.results.get(level_id, {}).get("losses", 0))
+	return _count(_data.results.get(level_id, {}).get("losses"))
 
 
 ## How many battles on this level were won.
 func wins(level_id: String) -> int:
-	return int(_data.results.get(level_id, {}).get("wins", 0))
+	return _count(_data.results.get(level_id, {}).get("wins"))
 
 
 ## True while nothing is cleared and no code is saved: a new player.
@@ -150,10 +150,10 @@ func _read(file_path: String) -> Dictionary:
 	if not FileAccess.file_exists(file_path):
 		return _fresh()
 	var parsed: Variant = _migrated(JSON.parse_string(FileAccess.get_file_as_string(file_path)))
-	if parsed is Dictionary and parsed.get("version") == float(VERSION) \
+	if parsed is Dictionary and parsed.get("version") is float and parsed.version == float(VERSION) \
 			and parsed.get("cleared") is Dictionary and parsed.get("drafts") is Dictionary and parsed.get("at") is String \
 			and parsed.get("flags") is Dictionary and parsed.get("results") is Dictionary \
-			and parsed.get("recruited") is Dictionary:
+			and parsed.get("recruited") is Dictionary and _well_formed(parsed):
 		return parsed
 	# Unreadable or from another version: keep it aside rather than lose it.
 	DirAccess.rename_absolute(file_path, file_path + ".bak")
@@ -163,7 +163,7 @@ func _read(file_path: String) -> Dictionary:
 
 ## Brings an older save up to VERSION, one version at a time; anything else is returned as it was.
 static func _migrated(parsed: Variant) -> Variant:
-	if not parsed is Dictionary:
+	if not parsed is Dictionary or not parsed.get("version") is float:
 		return parsed
 	if parsed.get("version") == 1.0:  # v2 added where the player stands
 		parsed.version = 2.0
@@ -178,6 +178,25 @@ static func _migrated(parsed: Variant) -> Variant:
 		parsed.version = 5.0
 		parsed.recruited = {}
 	return parsed
+
+
+## A number read from a save as a whole number; anything else is 0.
+static func _count(value: Variant) -> int:
+	return int(value) if value is float or value is int else 0
+
+
+## True when what the accessors read inside a save has the type they expect.
+static func _well_formed(data: Dictionary) -> bool:
+	for entry: Variant in data.cleared.values():
+		if not entry is Dictionary:
+			return false
+	for entry: Variant in data.drafts.values():
+		if not entry is String:
+			return false
+	for entry: Variant in data.results.values():
+		if not entry is Dictionary:
+			return false
+	return true
 
 
 func _save() -> void:

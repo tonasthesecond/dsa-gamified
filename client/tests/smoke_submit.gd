@@ -13,6 +13,7 @@ const CASES := [
 	["pecking_order", "res://tests/fixtures/campaign.java", "res://tests/fixtures/pecking_order.json"],
 	["gatehouse", "res://tests/fixtures/campaign.java", "res://tests/fixtures/gatehouse.json"],
 	["ouroboros", "res://tests/fixtures/campaign.java", "res://tests/fixtures/ouroboros.json"],
+	["mimic_row", "res://tests/fixtures/campaign.java", "res://tests/fixtures/mimic_row.json"],
 	["trial_mira", "res://tests/fixtures/recruits.java", "res://tests/fixtures/trial_mira.json"],
 	["trial_pip", "res://tests/fixtures/recruits.java", "res://tests/fixtures/trial_pip.json"],
 	["trial_wren", "res://tests/fixtures/recruits.java", "res://tests/fixtures/trial_wren.json"],

@@ -139,7 +139,74 @@ Bea: Go and tell her. She's waited long enough.
 @ won gatehouse
 Warden: TOLL PAID IN {turns} TURNS. PASS.
 
+# --- 3-4 Mimic Row ---
+
+=== mimic_row.before
+@ before mimic_row
+? once
+Bea: Past the gate, the road runs through a market. Half the stalls aren't stalls.
+Bea: Sorted rows of numbers. Mimics. They sit in order so you'll waste your afternoon reading them.
+
+=== mimic_row.open
+@ open mimic_row
+? once
+Bea: A mimic's body is a sorted array, plus a target. The crit is the index of the target.
+-> briefing
+Bea: You could read every value until you find it. Don't. It's sorted.
+Bea: Look at the middle one. Too small, the target is on the right. Too big, the left. Throw the other half away.
+-> editor
+Bea: Each look halves what's left. Fifteen values: four looks at most.
+
+=== mimic_row.first_look
+@ replay intent
+? level mimic_row
+? once
+-> body:e1
+Bea: Sorted, left to right. The target's in there.
+Bea: Middle first. Then half. Then half again.
+
+=== mimic_row.right
+@ replay answer
+? level mimic_row
+? event question crit
+? event right true
+? once
+-> target
+Bea: That's its place. It'll redraw, a new row and a new target.
+
+=== mimic_row.wrong
+@ replay answer
+? level mimic_row
+? event question crit
+? event right false
+? once
+-> target
+Bea: Not that index. Count from zero, and send the index, not the value.
+
+=== mimic_row.lost
+@ lost mimic_row
+? losses >= 2
+? once
+Bea: lo = 0, hi = size - 1. While lo <= hi: mid = (lo + hi) / 2.
+Bea: values[mid] equal to target, return mid. Smaller, lo = mid + 1. Larger, hi = mid - 1.
+
+=== mimic_row.won.first
+@ won mimic_row
+? once
+Bea: Half, half, half. Good.
+Bea nods, once.
+
+=== mimic_row.won
+@ won mimic_row
+Bea: Mimics down in {turns} turns.
+
 # --- Bea ---
+
+=== bea.search
+@ talk bea
+? cleared mimic_row
+? once
+Bea: Binary search. A sorted row, and each look throws half away. Remember it for anything sorted.
 
 === bea.gate
 @ talk bea
