@@ -40,8 +40,9 @@ func card(id: String) -> UnitCard:
 # --- Events ---
 
 func _on_reset() -> void:
-	for old: UnitCard in _cards.values():
-		old.queue_free()
+	if stage:
+		for column_name in ["%HeroColumn", "%EnemyColumn"]:
+			_clear_column(stage.get_node(column_name))
 	_cards.clear()
 	_left_team = ""
 	_last_actor = ""
@@ -50,10 +51,21 @@ func _on_reset() -> void:
 		_show_turn(0)
 
 
+## Takes every card out of a column at once (queue_free alone leaves them there until the frame ends).
+func _clear_column(column: Node) -> void:
+	for old in column.get_children():
+		column.remove_child(old)
+		old.queue_free()
+
+
 func _on_spawned(event: Dictionary) -> void:
 	print("spawn: %s" % event)
 	if not stage:
 		return
+	if _cards.has(event.unit):  # a unit has one card, however often its spawn is replayed
+		var stale: UnitCard = _cards[event.unit]
+		stale.get_parent().remove_child(stale)
+		stale.queue_free()
 	if _left_team.is_empty():
 		_left_team = event.team
 	var left: bool = event.team == _left_team

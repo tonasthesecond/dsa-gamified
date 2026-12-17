@@ -8,6 +8,7 @@ func _ready() -> void:
 	display.listen_to(replay)
 	display.max_turns = 50
 	failed = _check_unknown_body() or failed
+	failed = _check_double_spawn(replay, display) or failed
 	failed = _check_wrong_answer() or failed
 	for fixture in ["smoke", "camp", "burrow", "nest", "gatehouse", "ouroboros"]:
 		failed = _check_replay(replay, display, fixture) or failed
@@ -36,11 +37,17 @@ func _check_replay(replay: ReplaySystem, display: BattleDisplay, fixture: String
 		failed = _fail(display.card(id).shows_move(), "%s: %s still shows a move after the end" % [fixture, id]) or failed
 
 	var ids := replay.unit_ids()
+	var in_columns: int = display.stage.get_node("%HeroColumn").get_child_count() + display.stage.get_node("%EnemyColumn").get_child_count()
+	failed = _fail(in_columns != ids.size(), "%s: %d cards on the stage for %d units" % [fixture, in_columns, ids.size()]) or failed
 	replay.reset()
+	in_columns = display.stage.get_node("%HeroColumn").get_child_count() + display.stage.get_node("%EnemyColumn").get_child_count()
+	failed = _fail(in_columns != 0, "%s: %d cards still on the stage right after reset" % [fixture, in_columns]) or failed
 	for id in ids:
 		failed = _fail(display.card(id) != null, "%s: card %s left after reset" % [fixture, id]) or failed
 	replay.skip_to_end()
 	failed = _check_cards(replay, display, fixture + " skipped") or failed
+	in_columns = display.stage.get_node("%HeroColumn").get_child_count() + display.stage.get_node("%EnemyColumn").get_child_count()
+	failed = _fail(in_columns != ids.size(), "%s: %d cards after reset and skip for %d units" % [fixture, in_columns, ids.size()]) or failed
 	return failed
 
 
@@ -145,3 +152,16 @@ func _expect(texture: Texture2D, side: int, key: String) -> bool:
 		printerr("art: %s needs a %dx%d sprite, got %s" % [key, side, side, texture.get_size() if texture else "none"])
 		return true
 	return false
+
+
+## A spawn seen twice without a reset (a stale or repeated replay) leaves one card per unit, not two.
+func _check_double_spawn(replay: ReplaySystem, display: BattleDisplay) -> bool:
+	replay.load_battle(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/yard.json")))
+	replay.step()
+	replay.step()
+	var event: Dictionary = replay._events[0]
+	replay.spawned.emit(event)
+	var count: int = display.stage.get_node("%HeroColumn").get_child_count()
+	var failed := _fail(count != 1, "double spawn left %d hero cards" % count)
+	replay.reset()
+	return failed
