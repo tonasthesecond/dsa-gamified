@@ -172,7 +172,7 @@ Ada: Eleven sacks. I'm going to count them twice. The camp's been on thin porrid
 Cleric: Quick question. Is a mace all I'm good for out there, or can the book have me do something smarter?
 Ada: It can. Command.use("heal").at("knight") sends a heal to the Knight, or at("cleric") if it's for herself.
 Cleric: So I could be healing on purpose, every turn it matters?
-Ada: If somebody writes it, yes. You only do what the book says, so any healing you did in there, somebody wrote.
+Ada: If somebody writes it, yes. If anyone got healed in there, somebody wrote that into the book.
 Knight: Commander, I'd like to be healed at some point.
 Ada: Then get the Cleric to do it. The ford is next, and I'd have her healing before you get there.
 
@@ -218,7 +218,8 @@ Cleric: He walked into it for ten minutes. Because the book said forward.
 Ada: The wraiths don't hit that hard, but they heal themselves with whatever they take from you. So a long fight is theirs.
 Knight: Then I'll hold the line!
 Cleric: He will. Right up until it breaks him.
-Ada: So let's not let it. This is the first fight where the book has to keep people alive, not just kill things.
+Ada: So let's not let it. Somebody has to be watching who's hurt, and that somebody is the book.
+Cleric: That's me, isn't it.
 
 === ford.open
 @ open ford
@@ -293,7 +294,7 @@ Ada: Do the same for the Knight. Then write it as a loop over allies.
 @ won ford
 ? once
 Knight: The ford is ours!
-Cleric: And I'm still standing. That was the healing, not luck.
+Cleric: And I'm still standing. I'd like it noted that I healed on purpose this time.
 Knight: You look relieved.
 Cleric: The Temple sent me out with the Company as a medic. Then the Company got recalled, and the Temple told me to come home too.
 Ada: She didn't.

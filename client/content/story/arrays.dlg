@@ -104,7 +104,7 @@ Wren: Goblins, a slime and a wraith.
 Bea: That's Wren. She watches the road for me, and she talks less than I do.
 Wren: They moved in when the gate shut. They've made it theirs. Whoever's lowest gets hit first. It's how they keep order.
 Cleric: That's horrible.
-Wren: It works. That's why you should learn it.
+Wren: Picking on the weakest works for them. Learn it before they use it on you.
 
 === pecking_order.open
 @ open pecking_order
@@ -159,11 +159,10 @@ Knight: Weakest first, every turn. It felt very organised.
 Bea: It is. That's why they do it.
 Cleric: And now we do it back.
 The Cleric bandages a scratch on the Knight's arm.
-Knight: Thank you. You're very good at that.
+Knight: Thanks. I didn't even feel that one.
+Cleric: That's the problem.
 Cleric: The Temple wrote again. Same letter as the last four. Come home, it says.
 She folds it small and tucks it in her belt instead of throwing it away.
-Knight: Hold on, is your arm all right? You're favouring it.
-Cleric: Hold still.
 
 === pecking_order.won.again
 @ won pecking_order
@@ -183,7 +182,7 @@ Bea: I sold you forty ladders for that gate, remember. Ada still owes me for mos
 Cleric: Is he the one who shut it?
 Bea: Nobody knows who shut it. He holds it. That's all he does.
 Cleric: Has Ada said anything about the rope?
-Bea: Pip told her. Three tugs, slow, and she made him say it twice. She hasn't said a word about it since.
+Bea: Pip told her. Three tugs, slow, and she made him say it twice. She hasn't said much about it since.
 Knight: Should I knock?
 Bea: Knock if you like. I'd save the knuckles.
 
@@ -227,8 +226,8 @@ Bea: If the count is even, add the two middle ones, at count/2 minus one and cou
 ? not outcome compile_error
 ? losses >= 2
 ? once
-Bea: The gathering's done for you, so it's the middle pick that's off. Is the pile's count odd or even? Even means the mean of the two middle ones, so 21.5, not 21.
-Bea: If you're sure about that and it still bounces, print the sorted pile and its count, and find the middle by hand. Then check what median() hands back.
+Bea: The gathering's done for you, so it's the middle pick that's off. Print the sorted pile and its count, and find the middle by hand.
+Bea: Then check that against what median() hands back. If they differ, that's your bug.
 
 === gatehouse.won.first
 @ won gatehouse
@@ -249,8 +248,7 @@ Bea: Someone worked out that sum, Ada. And paid it.
 Ada: Did they come back?
 Warden: NO ONE HAS COME OUT.
 Ada says nothing for a moment. Then she closes the ledger.
-Ada: Three slow tugs on a rope. That was our all's-well signal, and he was the only one who ever pulled it slow.
-Ada: Everyone else pulled fast, like they'd be caught. He made us do it again till we copied him.
+Ada: Three slow tugs on a rope was our all's-well signal. Hale was the only one who ever pulled it slow.
 Cleric: You think it's him?
 Ada: I think I'm not crossing him off yet.
 Knight: Ada, would you like the lantern? I've been holding it for you since noon.
@@ -351,11 +349,11 @@ Bea: Halve the row on every look. Check the middle, and the answer tells you whi
 @ won mimic_row
 ? once
 Knight: Commander, there's a light on in one of those windows!
-Bea: That's Harrow. Somebody's home.
+Bea: That's Harrow. Somebody's home. I'm going back for lamp oil before dark, though. I'm not walking in there with half a can.
 Cleric: Somebody lit a lamp in a market that's been shut for three years.
 Bea: A rider caught up with me at the gate. The merchants' clerk is on the road behind him, and he'll be here by Thursday to witness the company in the town. If the market's still shut when he arrives, the offer goes home with him.
 Cleric: Thursday's soon.
-Bea: It is.
+Bea: It is. He's the clerk's last stop before the offer leaves, so there's no second visit.
 Cleric: And Hale?
 Bea: I don't know. Ask the lamp.
 Ada has come up the street behind you with her ledger. She looks at the window for a long time.
@@ -380,7 +378,7 @@ Bea: Mimics down in {turns} turns. Best is {best}.
 ? once
 Bea is at the storehouse, filling a can from the oil barrel.
 Bea: I came back for lamp oil. It'll be dark in Harrow before the day's out, and I'm not walking in there with half a can.
-Bea: There's a chandler's stall on Harrow's main street, right under that lit window. My sister's stall is next to it. She sells thread. I've written to her every month for three years, and I've never had a letter back.
+Bea: There's a chandler's stall on Harrow's main street, right under that lit window. My sister's stall is next to it. She sells thread. I've written to her every month for three years and never had a letter back. I send them anyway.
 Bea: A lamp means somebody found oil, and the chandler's is where oil would be. That's all I know, and I won't say more until I've seen it.
 Bea: Once this can's full, I'm right behind you.
 

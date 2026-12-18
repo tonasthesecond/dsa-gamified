@@ -60,7 +60,7 @@ Pip: That one coiled up! Most of what hits it now just soaks in until its next t
 ? losses >= 3
 Pip: Three tries. Okay, here's nearly all of it. Make two markers, slow and fast, and start both at the head.
 Pip: Each round, slow moves to its next link once and fast moves twice. Stop when fast has nowhere left to go. Slow is sitting on the heart.
-Pip: Then send slow's value, not its id. And if the chain has an even number of links, slow ends up on the second middle one, which is the one you want.
+Pip: Then send slow's value, not its id. Print both markers each round, so you can see where they are when fast runs out.
 
 === burrow.lost
 @ lost burrow
@@ -245,7 +245,7 @@ Pip: I could squeeze down that tunnel myself, you know. But I'd be alone in the 
 ? once
 Pip: What am I drawing? Arrows, mostly. Each chalk mark only knows where the next tunnel is, so you can't tell the order from how they're lying on the ground. It's next, then next, then next.
 Knight: Then I follow next. Understood!
-Pip: You'd make a good surveyor. Don't tell the miners, they'd want you back.
+Pip: You'd make a good surveyor. Don't tell the miners, they'd try to hire you.
 
 === pip.joined
 @ talk pip

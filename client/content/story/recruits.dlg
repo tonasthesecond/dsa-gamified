@@ -71,6 +71,7 @@ Mira: Nothing broke. A wrong skill order costs you the turn and that's it.
 @ lost trial_mira
 ? not outcome error
 ? not outcome compile_error
+? outcome out_of_turns
 ? losses >= 3
 Mira: Third time. It's one if. If mana is under 3, return the meditate order. Otherwise, return the fireball order you already have.
 
@@ -78,6 +79,7 @@ Mira: Third time. It's one if. If mana is under 3, return the meditate order. Ot
 @ lost trial_mira
 ? not outcome error
 ? not outcome compile_error
+? outcome out_of_turns
 ? losses >= 2
 ? once
 -> editor
@@ -87,6 +89,7 @@ Mira: Print my mana at the top of decide and compare it with the replay. Find th
 @ lost trial_mira
 ? not outcome error
 ? not outcome compile_error
+? outcome out_of_turns
 ? once
 Mira: Ten turns and the golem's still standing. It never even swung at me, so it's not about surviving. Something in my casting went wrong. Watch the replay for where I stopped.
 -> editor
@@ -169,6 +172,7 @@ Wren: It stopped. That target had less hp than the one before it, so everything 
 @ lost trial_wren
 ? not outcome error
 ? not outcome compile_error
+? outcome out_of_turns
 ? losses >= 3
 Wren: Third time. Sort a copy of the list so that the lowest hp comes first. Compare two enemies by their hp, and the lower one goes ahead. Either List.sort with a comparator or a swap loop works.
 Wren: Name the first four of the sorted list. The starter already does that part.
@@ -177,6 +181,7 @@ Wren: Name the first four of the sorted list. The starter already does that part
 @ lost trial_wren
 ? not outcome error
 ? not outcome compile_error
+? outcome out_of_turns
 ? losses >= 2
 ? once
 -> editor
@@ -186,6 +191,7 @@ Wren: Print the sorted ids with each one's hp beside it. Find the arrow that sto
 @ lost trial_wren
 ? not outcome error
 ? not outcome compile_error
+? outcome out_of_turns
 ? once
 Wren: The volley stopped early. Watch which arrow it was.
 -> editor
@@ -224,6 +230,7 @@ Pip: A pulled knot comes off, so everything behind it moves up by one. Count aga
 @ lost trial_pip
 ? not outcome error
 ? not outcome compile_error
+? outcome out_of_turns
 ? losses >= 3
 Pip: Three. Okay. Start k at 0 and cur at the rope's head. While the knot at cur isn't tied to your target, add one to k and move cur to its next. If cur ever becomes null, return -1. When you stop, return k.
 Pip: Look each knot up in nodes by its id, the same way you did with the worm.
@@ -232,6 +239,7 @@ Pip: Look each knot up in nodes by its id, the same way you did with the worm.
 @ lost trial_pip
 ? not outcome error
 ? not outcome compile_error
+? outcome out_of_turns
 ? losses >= 2
 ? once
 -> editor
@@ -241,6 +249,7 @@ Pip: Print k and the knot you stopped on. If that knot isn't tied to the ogre, y
 @ lost trial_pip
 ? not outcome error
 ? not outcome compile_error
+? outcome out_of_turns
 ? once
 Pip: Did the ogre last too long? It hits hard, so the knot you pull first matters. Watch which one the rope pulled.
 -> editor
