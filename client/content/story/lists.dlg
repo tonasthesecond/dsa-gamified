@@ -1,12 +1,13 @@
 # Chapter 2, Lists: the worm burrow and the ouroboros pit.
 # Pip surveys the tunnels, talks fast and is scared of the Ouroboros, which ate his rope.
 # His map stops at the pit; past it, the tunnel runs under the wall into Harrow.
+# Winning the pit chains into pip.rope, which the Gatehouse needs (campaign.json).
 # The story, the voices and the standards every scene is held to: docs/story.md.
 
 === lists.arrive
 @ enter lists
 ? once
-North of the camp, the road climbs into bare hills full of old mine tunnels. A guy is crawling around at the mouth of the biggest one, drawing little squares on the ground in chalk.
+A guy is crawling around at the mouth of a mine tunnel, drawing little squares on the ground in chalk.
 Pip: Stop! Don't move your left foot. Chalk.
 Pip: Sorry, you can move it, just go around. There's a hole under there I haven't marked yet, and I'd rather not have to add you to the map.
 Pip: Wait, are you Ada's new commander? She sent a note ahead. It said "competent, probably." From Ada, that's practically a parade.
@@ -16,9 +17,10 @@ Cleric: Four sheets of what, exactly?
 Pip: Tunnel! Three years of tunnel. And here's the good part, it actually matters to you. The wall of Harrow runs along the bottom of these hills, and the tunnels go right under it. I've been looking for a way under that gate since before you even heard of it.
 Cleric: And have you found one?
 Pip: I found the way. I just haven't found the end of it. My map stops at a pit near the wall. I'll tell you about the pit later, when I've worked up to it.
-Pip: The problem today is closer. The first tunnel's full of worms. I can't tell where one worm ends and the next one starts, so I can't finish the sheet, and I'm terrible in a fight. I was hoping you could help.
+Knight: Why not go in with a lantern, like me?
+Pip: Because I'm terrible in a fight, and the first tunnel's full of worms. I can't tell where one worm ends and the next one starts, so I can't finish the sheet. I was hoping you could help.
 Knight: We'd be happy to! Where do we start?
-Pip: Through the arch right behind me. I'll be up on the hill with the chalk, where I can see the way out.
+Pip: Through the arch right behind me. I'll be standing at the arch with the chalk, where I can see the way out.
 
 # --- 2-1 Worm Burrow ---
 
@@ -26,8 +28,11 @@ Pip: Through the arch right behind me. I'll be up on the hill with the chalk, wh
 @ open burrow
 ? once
 Pip: I'll shout from the arch, if that's okay. A worm looks like one long creature, but it's actually a chain of links. Each link only knows about the link after it, and that's all that holds the worm together.
-Pip: Which is also its weakness! You can cut a chain anywhere, but the middle link is the one all the others hang from. That's the heart. Hit the heart and the worm really feels it. Hit anything else and it barely notices.
-Pip: Finding the heart in a chain isn't as easy as it sounds, and the briefing has the details. Read it before you write anything.
+Cleric: So where do we hit it?
+Pip: The middle link. It's the one the others hang from, so it's the heart. Hit the heart and the worm really feels it. Hit anything else and it barely notices.
+Knight: How do I find the middle of something that looks like one long creature?
+Pip: With two fingers, one slow, one fast. The Codex draws it out, and I'll show you when you need it. The briefing has what the book needs: you send me the value in the middle link.
+-> briefing
 >> tutorial.crits
 
 === burrow.first_look
@@ -38,7 +43,7 @@ Pip: Finding the heart in a chain isn't as easy as it sounds, and the briefing h
 Pip: That's its chain, drawn from the head down. You start at the head, follow each link to the next one, and stop when there isn't a next. People call that a linked list.
 Pip: Your book doesn't get it drawn like this, though. It gets a pile of links all shuffled up, like I tipped out a box of rope, plus the name of the head. The order only exists in what each link says comes next.
 -> e1
-Pip: What you send is the value in the middle link. Not the first, not the last. The middle.
+Pip: That one in the middle is the one you want. Its value is what you send.
 
 === burrow.coil
 @ replay guard
@@ -67,7 +72,7 @@ Pip: I don't know what that means yet. I'd like to find out with a company next 
 
 === burrow.won
 @ won burrow
-Pip: Worms down in {turns} turns. Your best is {best}.
+Pip: Worms down in {turns} turns! Best is {best}. I've started a tally on the wall.
 
 # --- 2-2 Ouroboros Pit ---
 
@@ -76,7 +81,8 @@ Pip: Worms down in {turns} turns. Your best is {best}.
 ? once
 Pip: This is the pit. I've stood on this edge four times, and four times I went home.
 Pip: Everything I've lowered into it is gone. My best rope, my second best rope, a lantern, one boot. I used to think the tunnel was long. Now I think it's alive and curled up.
-Pip: I'll hold the lantern from up here, where I can see the way out. I'm not proud of that.
+Knight: Would you like me to hold your lantern?
+Pip: I'll hold it. From up here. I'm not proud of that.
 
 === ouroboros.open
 @ open ouroboros
@@ -109,23 +115,58 @@ Pip: It swallowed! Whatever that bite took off us, it just took right back.
 Pip: This is the part I didn't believe either. Once fast has met slow inside the loop, put one of them back at the head. Then move both of them one link at a time. Where they meet next is where the loop starts.
 Pip: Draw it out with dots and arrows. You don't need to keep a record of anything.
 
+# The win scenes are alike on purpose: the bet line (if Ada's bet was heard), then the shared circle scene, then the rope.
 === ouroboros.won.fast
 @ won ouroboros
 ? turns <= 15
+? seen ada.bet
 ? once
-Pip: It's a circle! I've been drawing that pit as a tunnel for three years, and it's a circle.
 Pip: {turns} turns. Fifteen or fewer, so Ada wins, and I'm buying the rope. Gladly. I know exactly where to run it.
+>> ouroboros.circle
+
+=== ouroboros.won.slow
+@ won ouroboros
+? turns > 15
+? seen ada.bet
+? once
+Pip: {turns} turns. Ada said fifteen or fewer, so I win and she's buying the rope. I know exactly where I'm running it.
+>> ouroboros.circle
 
 === ouroboros.won.first
 @ won ouroboros
-? turns > 15
 ? once
-Pip: It's a circle! I've been drawing that pit as a tunnel for three years, and it's a circle.
-Pip: {turns} turns. Ada said fifteen or fewer, so I win and she's buying the rope. I know exactly where I'm running it.
+Pip: You got it. You actually got it.
+>> ouroboros.circle
+
+=== ouroboros.circle
+Pip: It's a circle! My rope never ran out. It was going round. I've been drawing that pit as a dead end for three years, and it's a circle.
+Knight: So where did the rope go?
+Pip: Round and round. That's why my map stops there. I drew a dead end where there's a loop.
+Cleric: Then the way out isn't at the end of the pit. It's somewhere along the loop.
+Pip: And the tunnel goes on from there! Now that I know it's a loop, I can find where it leaves. Give me a minute and my rope.
+>> pip.rope
+
+=== pip.rope
+Pip ties his rope to a stake and lowers it into the pit. It runs out slowly, a long way in.
+Pip: That's the end of it. It went under the wall, I think. It's...
+Pip stops. The rope jerks in his hands.
+Pip: Something pulled back.
+Knight: Pulled back?
+Pip: Three tugs. Slow and even.
+Knight: Three tugs is the Company's all's-well signal. Sergeant Hale taught it to us.
+Cleric: Don't say that out loud yet.
+Knight: Was it a secret?
+Cleric: It isn't a secret. It's Ada's.
+Pip: Wait, so somebody's on the other end of my rope.
+Knight: Should we pull back? It could be a trap.
+Cleric: Pip, answer it. Three, slow. If someone down there knows the signal, they'll know it back.
+Pip: My hands are shaking. Okay. Three.
+Pip tugs the rope three times, slowly. Nothing. Then, a long moment later, three slow tugs come back.
+Pip: I have to tell Ada. She's going to want to hear this.
 
 === ouroboros.won
 @ won ouroboros
-Pip: The Ouroboros fell in {turns} turns. Your best is {best}.
+Pip: The Ouroboros fell in {turns} turns. Best is {best}. It's still a circle.
 
 # --- Pip ---
 
@@ -133,16 +174,9 @@ Pip: The Ouroboros fell in {turns} turns. Your best is {best}.
 @ talk pip
 ? cleared ouroboros
 ? once
-Pip: So I ran the rope through! Past the pit, along the tunnel, all the way under the wall. I didn't think it'd reach, and it did, and then something on the other end pulled back.
-Pip: Three tugs. Slow and even, like somebody who'd done it before and wanted me to know.
-Pip: I told Ada. She asked me to say it again, and then she very politely asked me to go away.
-Pip: I don't know what I said, but I want to be there when you get through that gate.
-
-=== pip.loop
-@ talk pip
-? cleared burrow
-? once
-Pip: Here's the thing about slow and fast, they tell you the shape of the chain. If it ends, fast just runs off the end. If it loops, fast laps slow and lands on it. Same two fingers, two different answers.
+Pip: I told Ada about the rope. She asked me to say it again, and then she very politely asked me to go away.
+Pip: I don't know what I said wrong. Three tugs. That's all I said.
+Pip: I want to be there when you get through that gate. I'd like to know who's on the other end.
 
 === pip.hello
 @ talk pip
@@ -150,22 +184,38 @@ Pip: Here's the thing about slow and fast, they tell you the shape of the chain.
 Pip: You asked what I do down here. I look for what points where. Take my chalk. This square says the next tunnel is north, and the square in that tunnel says the next one is east. Each mark only knows one thing, where to go next. A chain is just a pile of those marks, plus the one you start from.
 Pip: That's why the worms are so hard. You can't judge a chain by how it's lying on the ground. The only order that counts is next, then next, then next.
 Knight: Then I follow next. Understood!
-Pip: That's honestly all of it. Everything else is knowing when to stop.
+Pip: That's about it. Everything else is knowing when to stop.
+
+=== pip.loop
+@ talk pip
+? cleared burrow
+? once
+Pip: I slept in the burrow last night. First time in a year. Didn't hear a thing.
+Pip: Fifth sheet now. It's got the whole tunnel on it, from the arch to the bend. I keep looking at it.
 
 === pip.offer
 @ talk pip
 ? cleared burrow
 ? not recruited pip
-Pip: Okay, so I got new rope. Good rope. And I've been thinking I'd like to come with you, instead of just drawing where you went.
-Pip: Let me show you first. Three slimes and an ogre, with my rope already tied to all four. You write the orders that tell me which knot to pull.
+Pip: I've been saving for a proper rope, but I've got a length that'll do for now. And I've been thinking I'd like to come with you, instead of just drawing where you went.
+Pip: Bea says I'm worth two a job, which is more than I've ever earned drawing squares.
+Pip: Let me show you first. Three slimes and an ogre, with that rope already tied to all four. You write the orders that tell me which knot to pull.
 => trial_pip
 
 === pip.joined
 @ talk pip
 ? recruited pip
 ? once
-Pip: I'm on your roster now! Put "pip" in the list your party() returns and I'll come. The rope's packed.
+Pip: I'm on your roster now. Two a job, and I'll carry my own chalk. The rope's packed.
+Pip: I'll be the one near the back. Not that I'm scared. I just... want to see the whole fight.
+
+=== pip.packed
+@ talk pip
+? recruited pip
+Pip: I'm packed. Say when.
 
 === pip.again
 @ talk pip
-Pip: Slow moves one, fast moves two. If fast runs out, slow's in the middle. If fast meets slow, there's a loop.
+Pip: The sheet's coming along. I'd show you, but it's not finished. The first tunnel's still full of worms, so it stops at the arch.
+Pip: Come back when they're down.
+

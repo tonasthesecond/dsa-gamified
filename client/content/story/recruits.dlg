@@ -1,34 +1,53 @@
-# Recruits: Mira (by the ford) and Wren (by the pecking order) wait on the map; Pip's offer is in lists.dlg.
-# Talking offers a trial ("=> trial_<id>"); winning it puts them on the roster, for party() to pick.
+# Recruits: Mira (by the ford) and Wren (on the map by the pecking order) wait on the map; Pip's offer is in lists.dlg.
+# Talking offers a trial ("=> trial_<id>"); winning it puts them on the roster, and tutorial.party explains party().
 # Each wants something: Mira an employer who won't waste her, Wren one who ranks before acting.
 # The story, the voices and the standards every scene is held to: docs/story.md.
 
 # --- Mira ---
 
+=== mira.harrow
+@ talk mira
+? cleared mimic_row
+? recruited mira
+? once
+Mira: Is that a lamp, in Harrow? I'm not saying I'm sentimental. But I'd like to see who lit it.
+Mira: And I'm on the clock, so let's not stand around.
+
+=== mira.wait
+@ talk mira
+? not cleared ford
+A woman in a travelling cloak sits on a boulder by the ford, counting on her fingers.
+Mira: Don't mind me. I'm watching the water, and I'd like to see how your crossing goes first.
+Mira: Come and find me afterward.
+
 === mira.hello
 @ talk mira
+? cleared ford
 ? once
 ? not recruited mira
-A woman in a travelling cloak is sitting on a boulder by the ford, counting on her fingers. There's a purse on her belt, and she's looking at it like it just disappointed her.
-Mira: You're the one who beat the wraiths. I watched from here. Don't worry, I didn't help myself to any of it. I just wanted to know who I was looking at.
+Mira hops down from her boulder, still counting something on her fingers.
+Mira: You're the one who beat the wraiths. I watched from here. I just wanted to know who I was looking at.
 Mira: Mira. Hedge-mage, for hire, between employers right now. I've had two this year, and neither of them knew what mana was.
-Mira: Think of it like a purse. Everything I cast comes out of it, it refills slowly, and when it's empty I'm just a woman standing in a field with her hands out. Both of them had me dry by the second fight. They charged in, spent everything on the first thing they saw, and then wondered why I was standing there with nothing.
-Mira: I watched your Knight do exactly what he was told. Which means the whole outfit depends on whoever's doing the telling. So, do you count?
-Mira: Show me you do, and I'll think about it.
+Cleric: What's mana?
+Mira: Think of it as a purse. Everything I cast comes out of it, it refills slowly, and when it's empty I'm just a woman standing in a field with her hands out.
+Mira: Both of them had me dry by the second fight. They charged in, spent everything on the first thing they saw, and then wondered why I was standing there with nothing. And neither paid me.
+Knight: That sounds terrible.
+Mira: It was. So here's what I want. Someone who checks the purse before they give orders, and pays the full two a job when I earn it. If the gate opens, Harrow's market opens, and so do the spell sellers, which would be nice. But I'd settle for a commander who counts.
+Mira: I've watched your Knight do exactly what he's told. So the whole outfit depends on you. Show me you can count, and I'll think about it.
 >> mira.offer
 
 === mira.offer
 @ talk mira
 ? not recruited mira
-Mira: Here's the test. A golem. It won't hit back, but it has sixty-four hp, and you get ten turns. Keep me casting.
-Mira: Don't think of it as easy. It's the only test I trust. If you can't keep one mage in mana for ten turns, you won't manage it for three people at once.
+Mira: Here's the test. A golem. It won't hit back, but it has sixty-four hp, and you get ten turns. Keep me casting, and don't run me dry.
+Mira: If you can't keep one mage in mana for ten turns, you won't manage it for three people at once.
 => trial_mira
 
 === mira.joined
 @ talk mira
 ? recruited mira
-Mira: Put "mira" in the list your party() returns when you want me. I'll be counting.
-Mira: Oh, and I know Chill. Two mana, and whatever it hits does less damage for two turns.
+Mira: I'm on your roster. Two a job. Put "mira" in the party when you want me, and I'll be counting.
+Mira: And if something big keeps hitting us, I can cast Chill. Two mana, and whatever it hits does less damage for two turns. It costs me a turn I'd otherwise spend on Fireball, so save it for when it matters.
 
 === trial_mira.open
 @ open trial_mira
@@ -45,37 +64,55 @@ Mira: So check my mana before you decide. Under three, Meditate. Otherwise, Fire
 ? once
 -> mira
 Mira: That's what I was talking about. I didn't have the mana, so nothing happened and the turn got spent.
-Mira: Don't worry, nothing broke. A wrong skill order costs you the turn and that's it.
+Mira: Nothing broke. A wrong skill order costs you the turn and that's it.
 
 === trial_mira.lost
 @ lost trial_mira
 ? once
 -> editor
-Mira: Read my mana first, every turn. Three or more, Fireball. Less than that, Meditate. It changes every turn, so you can't read it once and trust it.
+Mira: Read my mana first, every turn. It changes every turn, so you can't read it once and trust it.
 
 === trial_mira.won
 @ won trial_mira
 ? once
-Mira: Down in {turns} turns, and I never ran dry. You can count. I'm in.
--> editor
-Mira: To bring me into a fight, your Submission needs a second method, party(). The game asks it once, before the first turn, who's coming.
-Mira: It's given a Map called scouting with your roster, the enemies and the level's rules, and it returns up to three ids, like List.of("knight", "mira"). Return null and you keep the level's usual pair.
-Mira: The starters from here on already have one, and it returns null until you change it.
+Mira: Down in {turns} turns, and I never ran dry. You count. I'm in.
+Mira: Two a job, like I said. Don't spend me on trash.
+>> tutorial.party
 
 === trial_mira.won.again
 @ won trial_mira
-Mira: Trial done in {turns} turns. Your best is {best}.
+Mira: Trial done in {turns} turns. Your best is {best}. I was never short.
 
 # --- Wren ---
 
+=== wren.harrow
+@ talk wren
+? cleared mimic_row
+? recruited wren
+? once
+Wren: I saw the lamp. I've watched that wall three years. It wasn't lit before.
+Wren: I'll shoot whatever's in the street.
+
+=== wren.wait
+@ talk wren
+? not cleared pecking_order
+Wren is sitting very still on a stack of crates by the road, a long bow across her knees.
+Wren: Clear the field first. I'll watch.
+Wren: Then we can talk.
+
 === wren.hello
 @ talk wren
+? cleared pecking_order
 ? once
 ? not recruited wren
-A tall woman is sitting completely still on a stack of crates outside the storehouse, a long bow across her knees. She's clearly been watching you since you crossed the yard, and she lets you get all the way to the bottom of the crates before she says anything.
-Wren: I'm Wren. I watch the road for Bea, and I shoot whatever comes down it.
-Wren: I've been watching you work. You pick your targets by whoever's closest. I loose four arrows a turn, and if they go in the wrong order, I've wasted them. I don't waste arrows. I make every one myself.
-Wren: What I want is someone who looks at all of them first. Not the nearest. The one that matters, in the order it matters.
+Wren hasn't moved from her crates. She follows you with her eyes as you come up the road.
+Wren: I watched the field. You look at all of them first. Most don't.
+Cleric: Most people don't look at all the enemies before they swing?
+Wren: Most go for the nearest. I loose four arrows a turn, and if they go in the wrong order, I've wasted them. I don't waste arrows. I make every one myself.
+Wren: What I want is someone who ranks before acting. Not the nearest. The one that matters, in the order it matters.
+Knight: How do you know which one matters?
+Wren: Count their hp. Then rank them.
+Wren: I'm the most expensive on your roster. Three a job.
 Wren: Show me you can rank before you act, and I'll shoot for you.
 >> wren.offer
 
@@ -84,11 +121,14 @@ Wren: Show me you can rank before you act, and I'll shoot for you.
 ? not recruited wren
 Wren: Four slimes. Five turns. Only me.
 Wren: Sort them first. Once you know which one's weakest, every arrow has somewhere to go.
+Wren: Don't read them in the order they come. They won't be in hp order.
+=> trial_wren
 
 === wren.joined
 @ talk wren
 ? recruited wren
-Wren: I'm on your roster. My wage is three, the highest, so mind Bea's budget when you pick.
+Wren: I'm on your roster. Three a job. Put "wren" in your party when you want me.
+Wren: I'll be at the back. I see more from there.
 
 === trial_wren.open
 @ open trial_wren
@@ -97,7 +137,7 @@ Wren: I'm on your roster. My wage is three, the highest, so mind Bea's budget wh
 Wren: Volley looses up to four arrows at the ids you name, in the order you name them.
 Wren: There's one condition. Each target has to have at least as much hp as the one before it. The first one that doesn't stops the volley, and the arrows after it stay in the quiver.
 -> editor
-Wren: So sort them by hp, lowest first, and name them in that order. Do it fresh every turn. Their hp changes after every volley.
+Wren: So sort them by hp, lowest first, and name them in that order. Their hp changes after every volley.
 
 === trial_wren.partial
 @ replay fizzle
@@ -110,19 +150,17 @@ Wren: It stopped. That target had less hp than the one before it, so everything 
 @ lost trial_wren
 ? once
 -> editor
-Wren: Lowest hp first, up to four ids, in that order. Every turn.
+Wren: Print the ids after you sort. The hp behind them should only go up. If it doesn't, the sort is wrong.
 
 === trial_wren.won
 @ won trial_wren
 ? once
-Wren: Good. I'll come.
-Wren: Bea pays wages, and the chest has a limit for each job. Whoever you take has to fit inside it.
--> editor
-Wren: Your party() sees both in its scouting Map: a "wage" on each person on the roster, and a "budget" on the level, which is null when there's no limit. Add up the wages of whoever you pick, and keep the total at or under the budget.
+Wren: Four arrows, four hits. I'll come.
+>> tutorial.party
 
 === trial_wren.won.again
 @ won trial_wren
-Wren: Trial done in {turns} turns. Your best is {best}.
+Wren: Trial done in {turns} turns. Best is {best}.
 
 # --- Pip's trial (his offer is in lists.dlg) ---
 
@@ -130,7 +168,7 @@ Wren: Trial done in {turns} turns. Your best is {best}.
 @ open trial_pip
 ? once
 -> pip
-Pip: That's the new rope, already tied to all four. It's in my kit, so you read it with self.get("kit").get("rope").
+Pip: That's the rope I told you about, already tied to all four. It's in my kit, so you read it with self.get("kit").get("rope").
 Pip: It's a chain, like a worm's. Start at the head, follow next, stop at null. The nodes are shuffled again, so don't read them from the top. Each knot also says which enemy it's tied to.
 -> editor
 Pip: To pull one, order Command.use("pull").args(k), where k is how many knots along from the head. The head itself is 0.
@@ -154,8 +192,9 @@ Pip: Walk the rope the way you'd walk a worm. Start at the head, follow next, co
 @ won trial_pip
 ? once
 Pip: You pulled it! Right on the ogre's knot!
-Pip: I'm coming. Put "pip" in the list your party() returns, and I'll bring the rope.
+Pip: I'm coming. And I'll bring the rope.
+>> tutorial.party
 
 === trial_pip.won.again
 @ won trial_pip
-Pip: Trial done in {turns} turns. Your best is {best}.
+Pip: Trial done in {turns} turns! Best is {best}.

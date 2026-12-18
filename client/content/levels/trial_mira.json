@@ -1,6 +1,6 @@
 {
   "title": "Trial: Mira",
-  "briefing": "Mira fights alone against a golem that never hits back but takes a lot of hitting: it has 64 hp, and you have 10 turns. Fireball does 220% of her magic and costs 3 mana. She starts with 2 mana, gets 1 back at the start of every turn up to a maximum of 6, and Meditate gives her 2 more. A Fireball without the mana for it fizzles: the turn is gone and nothing happens. Read her mana from `self.get(\"kit\")` and choose: `Command.use(\"fireball\").at(\"e1\")` or `Command.use(\"meditate\")`.",
+  "briefing": "Mira is a mage, and she fights alone here against a golem. It never hits back, but it takes a lot of hitting: it has 64 hp, and you've got 10 turns to bring it down.\n\nHer big move is Fireball, which does 220% of her magic and costs 3 mana. She starts with 2 mana, gets 1 back at the start of every turn up to a maximum of 6, and Meditate gives her 2 more. If you cast Fireball without the mana for it, it fizzles. The turn is spent and nothing happens. So read her mana from `self.get(\"kit\")` and decide each turn between `Command.use(\"fireball\").at(\"e1\")` and `Command.use(\"meditate\")`.",
   "starter_code": "starters/trial_mira.java",
   "rng_seed": 201,
   "max_turns": 10,

@@ -1,6 +1,6 @@
 ## How to find the middle
 
-A worm's body is a linked list, and you can only reach its nodes by following next from head, so you can't just index into the middle. The trick is to walk two pointers at once: `slow` moves one node at a time and `fast` moves two. When `fast` has run out of list, `slow` has gone exactly half as far, so it is standing on the middle node. With an even number of nodes, that is the second of the two middle ones, which is the one the Worm wants.
+A worm's body is a linked list, and you can only reach its nodes by following next from head, so you can't just jump to the middle. The trick is to walk two pointers at once: `slow` moves one node at a time, and `fast` moves two. When `fast` runs out of list, `slow` has gone exactly half as far, so it's standing on the middle node. With an even number of nodes, that's the second of the two middle ones, which is the one the worm wants.
 
 ```
 String slow = (String) body.get("head"), fast = slow;
@@ -10,6 +10,6 @@ while (fast != null && next(nodes, fast) != null) {
 }
 ```
 
-Here `next(nodes, id)` stands for a small helper you write yourself: it looks up that node in the `nodes` table and returns the id its `next` points to. When you have found the middle node, its `value` is your crit.
+In that code, `next(nodes, id)` stands for a small helper you write yourself. It looks up that node in the `nodes` table and returns the id its `next` points to. Once you've found the middle node, its `value` is your crit.
 
-The `nodes` table is not in list order, so never walk it from the top. Always start at `head` and follow `next`.
+One more thing to watch out for: the `nodes` table isn't in list order, so never walk it from the top. Always start at `head` and follow `next`.

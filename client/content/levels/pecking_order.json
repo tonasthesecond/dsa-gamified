@@ -1,6 +1,6 @@
 {
   "title": "3-2 Pecking Order",
-  "briefing": "This level has no bodies and no answer to send. Its rule rewards who you hit: attack the enemy with the least hp and the blow lands 50% harder. The game judges this from your target alone. Be careful: the order of state.get(\"enemies\") is by speed, not by hp, so the weakest enemy is not always first. Compare all of their hp every turn, because it changes as the fight goes on. The starter is wired up already; write weakest().",
+  "briefing": "This level has no bodies and no answer to send. Instead, there's a rule about who you hit. If you attack the enemy with the least hp, the blow lands 50% harder. The game works that out from your target alone, so you don't have to send anything extra.\n\nThe catch is that state.get(\"enemies\") is ordered by speed, not by hp, so the weakest enemy isn't always the first one on the list. Compare all of their hp every turn, because it changes as the fight goes on. The starter is already wired up, so all that's left is writing weakest().",
   "starter_code": "starters/pecking_order.java",
   "rng_seed": 104,
   "max_turns": 50,

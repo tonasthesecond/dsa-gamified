@@ -1,6 +1,6 @@
 {
   "title": "1-1 Training Yard",
-  "briefing": "A straw dummy stands in the yard, and your knight is your only fighter. Every turn the game calls decide() and does exactly what it returns. Return `Command.use(\"attack\").at(\"e1\")` to attack the dummy, whose id is e1. The starter returns `Command.use(\"pass\")` instead, which does nothing at all. Submit it unchanged first to see what that looks like, then change it and submit again. You have five turns to bring the dummy down.",
+  "briefing": "This is a straw dummy, and it's the easiest fight you'll get. Your knight is the only unit on your side, and the dummy is the only enemy. Every turn, the game calls your decide() method and does exactly what it returns. Nothing more, nothing less.\n\nThe starter returns `Command.use(\"pass\")`, which means the knight just stands there. Go ahead and submit it unchanged first so you can see what that looks like. Then swap it for `Command.use(\"attack\").at(\"e1\")`. That tells the knight to attack the enemy whose id is e1, which is the dummy. You've got five turns to bring it down, which is plenty.",
   "starter_code": "starters/yard.java",
   "rng_seed": 100,
   "max_turns": 5,

@@ -7,13 +7,11 @@
 # The cleric and knight say it, since they are in every fight.
 === tutorial.crits
 ? once
-Cleric: Heads up, everything out here has a weak point. Whether we hit it depends on your book. The scouts call it a crit.
--> briefing
-Cleric: The briefing tells you what to ask each kind of monster. You send your answer with .crit() on the same order as the attack, like Command.use("attack").at("e1").crit(4).
+Cleric: One thing before we start. Everything out here has a weak point, and we only hit it if the book tells us where. The scouts call that a crit.
 Knight: If the answer's right, I hit half again as hard!
-Cleric: And a right answer changes the monster's shape, so the next question has a new answer. A wrong answer just means no bonus. There's no penalty, so send your best guess every time.
+Cleric: You send the answer on the same order as the attack, like Command.use("attack").at("e1").crit(4). A wrong answer just means no bonus, so send your best guess every time.
 -> editor
-Cleric: The starter has all the wiring done. One function is left blank, and filling it in is the whole level.
+Cleric: And a right answer changes the monster's shape, so the next question has a new answer. The starter has everything wired up except one function, marked TODO. Filling that in is the whole level.
 
 === tutorial.first_crit
 @ replay answer
@@ -39,7 +37,7 @@ Cleric: I know you did. The swing wasn't the wrong part.
 @ replay body
 ? once
 -> body:target
-Cleric: It's got a new shape after that crit, so it needs a new answer. Work it out again every turn. Don't reuse the last one.
+Cleric: It's got a new shape after that crit, so it needs a new answer. Work it out again every turn, and don't reuse the last one.
 
 # --- Your side ---
 
@@ -48,13 +46,15 @@ Cleric: It's got a new shape after that crit, so it needs a new answer. Work it 
 ? event move heal
 ? once
 -> target
-Cleric: There, all patched up. Heals stop at a unit's max hp, so don't waste one on someone who's nearly full.
+Knight: I feel better already.
+Cleric: That's the idea. A heal stops at max hp, so don't spend one on someone who's nearly full.
 
 === tutorial.first_guard
 @ replay guard
 ? once
 -> target
-Cleric: That's a guard. It soaks up damage before any of it reaches hp, and it lasts until that unit's next turn.
+Knight: So it's a shield that wears off?
+Cleric: A guard soaks up damage before any of it reaches hp, and it's gone at that unit's next turn.
 
 # --- When things go wrong ---
 
@@ -73,15 +73,15 @@ Ada: The red line is where it got lost. Usually it's a missing semicolon or quot
 ? once
 -> error
 Cleric: The orders just stopped partway through the fight.
-Ada: Something in the book threw an exception while the soldiers were using it, and that counts as a loss. The message tells you what happened and, usually, where.
-Ada: Most of the time it's a null where you expected a Map, or an index past the end of a list. Try System.out.println to see what you're actually holding. Whatever it prints shows up under the editor during the replay.
+Ada: The book threw an exception, and that counts as a loss. The message says what happened and usually where.
+Ada: The usual suspects are a null where you expected a Map, or an index past the end of a list. Add a System.out.println to see what you're holding. It shows up under the editor during the replay.
 
 === tutorial.out_of_turns
 @ lost *
 ? outcome out_of_turns
 ? once
 -> turn
-Ada: We ran out of turns. If the orders were working but too slowly, there's probably something in the briefing that makes each hit count for more, and you haven't used it yet.
+Ada: Out of turns. The orders aren't wrong, they're slow. Reread the briefing for something that makes each hit count for more.
 
 === tutorial.party_down
 @ lost *
@@ -95,5 +95,16 @@ Ada: Watch it again, and use Step to go one action at a time. Find the turn wher
 @ lost *
 ? losses >= 3
 ? once
-Ada: That's {losses} tries. Don't worry, that's not failing, that's just how a book gets written.
-Ada: Read the briefing again, slowly. Then go find whoever's keeping an eye on this stretch of road. A "!" over someone means they've got something new to say.
+Ada: That's {losses} tries. Read the briefing again, slowly, and use Step in the replay to find the turn that went wrong.
+Ada: Then go find whoever's keeping an eye on this stretch of road. A "!" over someone means they've got something new to say.
+# --- Bringing recruits along ---
+
+# Chained from each trial's win, once; Ada talks from the camp.
+=== tutorial.party
+? once
+A note from Ada is tucked into the order book, in her cramped handwriting.
+Ada: Recruits don't tag along on their own. Your book needs a second method, party(). The game asks it once, before the first turn, who's coming.
+Cleric: Do the starters have one?
+Ada: They all do. It returns null, which means the level's usual pair, so nothing changes until you edit it.
+Ada: It's handed scouting, a Map with your roster, the enemies and the level's rules. Return up to three ids, like List.of("knight", "mira").
+Ada: And Bea won't pay for a crowd. Each person on the roster has a "wage" in scouting, and the level has a "budget", which is null when there's no limit. Add up the wages of whoever you pick, and keep the total at or under the budget.

@@ -1,34 +1,44 @@
 # Chapter 3, Arrays: the swarm nest, the pecking order and the gatehouse.
 # Bea keeps the stores and the chest, counts from zero, and lost her bees to the nest.
-# The Warden guards the gate and remembers the last person who paid.
+# The Warden guards the gate and remembers the last person who paid: a sergeant and six.
+# The gatehouse needs Pip's chapter too (campaign.json): his rope is why Bea's chapter ends at the gate.
 # The story, the voices and the standards every scene is held to: docs/story.md.
 
 === arrays.arrive
 @ enter arrays
 ? once
-South of the camp, the old toll road runs between stone walls. A long storehouse is built into the hillside beside it, with shelves up to the rafters and labels in neat, square handwriting on everything. A broad woman is walking down the aisle with a lamp and a tally stick, and she doesn't turn around when you come in.
+Bea is walking down a storehouse aisle with a lamp and a tally stick. She doesn't turn around.
 Bea: You'll be Ada's new commander. She sent word. Shut the door behind you, the damp gets in.
-Bea: I'm Bea. I keep the stores for the whole Reach, plus the pay chest, plus the tab for what the Company owes. Ada's been paying me in promises for two winters, and I keep letting her. It's not charity. We want the same thing.
-Bea: You're here about the Gatehouse. So is everybody, and every one of them asks me first which shelf the grain is on.
-Cleric: Which shelf is the grain on?
-Bea: Shelf four.
+Bea: I'm Bea. I keep the stores for the whole valley, plus the pay chest, plus the tab for what the camp owes. Ada's been paying me in promises for two winters, and I keep letting her.
+Cleric: Why do you keep letting her?
+Bea: If she's right, I get paid. If she's wrong, I'd have lost it anyway. The merchants downriver pay the camp's debts once a company gets through the gate. The camp owes me most of them. And once Harrow's market is back, I can sell something besides what's on these shelves.
+Bea: So I want the gate open. Same as everybody. The difference is I've got a chest to pay you out of.
+Knight: Is that honey I smell?
+Bea: Was.
+Cleric: Was?
+Bea: I kept bees. Twenty hives out back. When the gate shut, the swarms went down the road to the old nest and stopped being bees. They're something else now. They sting worse, and they're still in there.
+Knight: I'm sorry, Bea.
+Bea: Don't be. Go clear it. That's where I'd start.
+Bea: Also, every one of you will ask me which shelf the grain is on, so I'll save you the trouble. Shelf four.
 Cleric: But the first shelf by the door is labelled zero.
-Bea: It's how many steps in from the door. Shelf zero is right by the door, because it's no steps in. Shelf one is a step in. Shelf four is four steps in, and anyone who counts from the door will always find it. That's all an index is.
+Bea: It's how many steps in from the door. Shelf zero is by the door, because it's no steps in. Shelf one is a step in. Shelf four is four steps in, and anyone counting from the door will find it.
 Knight: So the fifth shelf along is shelf four!
 Bea: You'll do.
-Bea: I'll say this plainly, because Ada won't. The whole valley's dying because of that gate, and she can't see past it. I'd like her to stop being the only one who can't. Get me through, and I'll make sure she's paid what she's owed.
-Bea: Also, I can't count half this stock properly anymore. Some of it went off to the old nest this spring. It's down the road. That's where I'd start.
 
 # --- 3-1 Swarm Nest ---
 
 === nest.open
 @ open nest
 ? once
-Bea: It's a swarm. A row of bees, every bee carrying a number, held together by whichever number is smallest. The runt. Hit it and the whole row feels it.
-Bea: What you send me is where it sits, how many steps in from the door. The place, not the number. Plenty of people mix those up.
+Cleric: So, Bea. What are we dealing with?
+Bea: A swarm. A row of bees, every bee with a number, held together by the smallest one. The runt.
+Knight: Why the runt?
+Bea: Hit it and the whole row feels it.
+Cleric: So we aim for the runt.
+Bea: You tell me where it sits. How many steps in from the door.
+Knight: The number it's carrying?
+Bea: No. The place. Plenty of people mix those up.
 -> briefing
-Bea: And a word about money. Everything that fights costs me. Every soldier draws a wage from the chest, and every job has a budget I won't go over.
-Bea: The Knight and the Cleric ride free, they're the Company. Anyone else, the book has to ask for by name, and their wages have to fit the budget. I'll tell you what each of them costs when you meet them.
 >> tutorial.crits
 
 === nest.first_look
@@ -37,7 +47,8 @@ Bea: The Knight and the Cleric ride free, they're the Company. Anyone else, the 
 ? once
 -> body:e1
 Bea: The numbers are along the top. Underneath is how far in each one sits. Zero, one, two.
-Bea: Go down the row once. Keep the place of the smallest one you've seen so far. Every time you find a smaller one, that's the new place.
+Cleric: So the top is what each bee's carrying, and the bottom is where it's standing.
+Bea: That's it.
 
 === nest.poison
 @ replay damage
@@ -58,25 +69,41 @@ Bea: When you reach the end, send best. Not the number at best. That's the mista
 === nest.won.first
 @ won nest
 ? once
-Bea: One pass, and one thing remembered. That's most of what there is to arrays.
+Knight: It's quiet.
 Bea nods, once, and looks at the empty nest a little longer than she needs to.
-Bea: They were good bees.
+Bea: First time since the spring.
+Cleric: Bea, about your bees...
+Bea: They were good bees. They'd have gone home, if the gate hadn't shut.
+Cleric: I'm sorry.
+Bea: Me too. But I've got twenty empty hives and a market to reopen. You'll do. Come on, there's a field down the road I'd like looked at.
 
 === nest.won
 @ won nest
-Bea: Nest cleared in {turns} turns. Your best is {best}.
+Bea: Nest cleared in {turns} turns. Best is {best}. You'll do.
 
 # --- 3-2 Pecking Order ---
+
+=== pecking_order.before
+@ before pecking_order
+? once
+Bea: This is the old drovers' field, past the fifth marker. Cattle used to wait here before the market.
+Cleric: What's waiting here now?
+Wren: Goblins, a slime and a wraith.
+Bea: That's Wren. She watches the road for me, and she talks less than I do.
+Wren: They moved in when the gate shut. They've made it theirs. Whoever's lowest gets hit first. It's how they keep order.
+Cleric: That's horrible.
+Wren: It works. Which is why I'd like you to learn it.
 
 === pecking_order.open
 @ open pecking_order
 ? once
-Bea: Some fields have a custom, a way of fighting that everybody on them follows whether they like it or not. Here it's the pecking order.
+Bea: Here's what the field does. If you hit the enemy with the least hp, the blow lands harder. You don't send me anything extra for it. It just depends on who you pick.
 -> briefing
-Bea: It's under RULES in the briefing. A hit on whoever has the least hp lands harder. You don't send me anything for it, it just depends on who you hit.
-Bea: The list comes in speed order, not hp order, so the weakest one won't be at the front. Check all of them before you choose.
+Bea: The catch is the list comes in speed order, not hp order. So the weakest one won't be at the front. Check every one of them before you choose.
 Cleric: So we kick whoever's already down.
-Bea: They do it to you. They've been doing it for years. The goblins save their Cheap Shot for your lowest, and you've seen who that was.
+Bea: They do it to you. The goblins save their Cheap Shot for your lowest.
+-> editor
+Bea: The starter has one blank function, weakest(). It should return the enemy with the least hp, out of all of them.
 
 === pecking_order.right
 @ replay answer
@@ -85,7 +112,7 @@ Bea: They do it to you. They've been doing it for years. The goblins save their 
 ? event right true
 ? once
 -> target
-Bea: Least hp, harder hit. That's the custom paying out.
+Bea: Least hp, harder hit. That's the field paying out.
 
 === pecking_order.wrong
 @ replay answer
@@ -100,17 +127,30 @@ Bea: Check all of them before you pick. Not just the first one on the list.
 === pecking_order.won
 @ won pecking_order
 ? once
-Bea: Weakest first, every turn. That's the whole custom.
+Knight: Weakest first, every turn. It felt very organised.
+Bea: It is. That's why they do it.
+Cleric: And now we do it back.
+Bea: Wren watched the whole thing from the fence. She says you looked at all of them before you chose.
+Cleric: Is that a compliment?
+Bea: From Wren, it's a reference.
+
+=== pecking_order.won.again
+@ won pecking_order
+Bea: Field cleared in {turns} turns. Best is {best}.
 
 # --- 3-3 Gatehouse ---
 
 === gatehouse.before
 @ before gatehouse
 ? once
-The road ends at the wall. The Gatehouse is a squat tower of black stone with the gate shut beneath it, and a pale figure is standing in front of it like a toll collector.
-Bea: That's the Warden. I've known him thirty years, since before I ran the stores, and he's never once been polite.
-Bea: He's what's holding the gate, not what shut it. He has one rule. Every hit struck in front of him pays a toll, and if it's paid right it lands. If it's paid wrong, it bounces.
-Bea: Ada's company spent a whole season hitting that gate as hard as they could. It was never the hits he wanted.
+The road ends at a black stone tower, with a pale figure standing in front of the shut gate.
+Bea: That's the Warden. I've known him thirty years, since before I ran the stores. He's never once been polite.
+Cleric: Is he the one who shut it?
+Bea: Nobody knows who shut it. He holds it. That's all he does.
+Bea: Ada's company hit that gate for a whole season, with everything they had. It never cared.
+Cleric: And Pip's rope went under this wall and somebody on the other side pulled it back. So somebody's alive in there.
+Bea: Three tugs?
+Nobody answers her.
 
 === gatehouse.open
 @ open gatehouse
@@ -120,11 +160,16 @@ Warden: THE TOLL IS THE MEDIAN OF EVERY VALUE IN EVERY BODY BEFORE ME.
 Cleric: Does he always talk like that?
 Bea: Yes. You get used to it.
 -> briefing
-Bea: It's a custom, like the pecking order, except this one's strict. Get the median wrong and the hit bounces. You pay it by adding it to the order, like this: .rule("median", 21.5).
-Bea: Take every value from every body in front of you, worms and swarms both, and put them in one pile. Sort it. The middle one is the toll. If there's an even count, it's halfway between the two in the middle, and you don't round it. 21.5 is 21.5.
+Cleric: What's a median?
+Bea: Put every value in one pile, from every body in front of you. Worms and swarms both. Sort it. The middle one is the toll.
+Knight: And if the pile's even?
+Bea: Halfway between the two in the middle. Don't round it. 21.5 is 21.5.
+Cleric: And how do we pay?
+Bea: On the order. Like this: .rule("median", 21.5).
 -> editor
 Bea: Crits still count. They go on the same order: .crit(4).rule("median", 21.5).
-Bea: A crit changes a body, so work out the toll again every turn. The starter gathers the values for you. What's left is median().
+Cleric: And if the crit changes a body?
+Bea: Then the toll changes with it. The starter gathers the values for you. What's left is median().
 
 === gatehouse.bounce
 @ replay blocked
@@ -132,7 +177,7 @@ Bea: A crit changes a body, so work out the toll again every turn. The starter g
 ? once
 -> target
 Warden: TOLL UNPAID. THE BLOW IS REFUSED.
-Cleric: Wrong median. Check the even case first, and then check you counted every body, not just the one we hit.
+Cleric: Wrong median. Was the pile even? Then the toll sits halfway between the two in the middle.
 
 === gatehouse.lost
 @ lost gatehouse
@@ -145,10 +190,32 @@ Bea: If you're sure about the method and it still bounces, print the pile and co
 @ won gatehouse
 ? once
 Warden: TOLL PAID. PASS.
-Warden: ONE HAS PAID THIS BEFORE YOU. A SERGEANT AND SIX. THEY WENT IN. NOBODY HAS PAID SINCE.
-Bea: A sergeant. That'll be Hale.
-Knight: The gate's open, commander! Ada needs to hear this.
-Bea: Go and tell her yourself. She'll want to see your face when you say it.
+Knight: The gate's open, commander!
+Ada comes up the road with her ledger under one arm.
+Ada: I heard it from camp. Nobody's heard that gate open in three years.
+>> gatehouse.won.ada
+
+=== gatehouse.won.ada
+Warden: ONE HAS PAID THIS BEFORE YOU. A SERGEANT AND SIX. THEY WENT IN.
+Ada: Hale.
+Ada: Six. The way I wrote it in the ledger.
+Bea: Did you know he'd gotten as far as paying?
+Ada: I knew he went in. I figured the gate just let him, the way it lets in weather.
+Bea: Someone worked out that sum, Ada. And paid it.
+Ada: Did they come back?
+Warden: NO ONE HAS COME OUT.
+Ada says nothing for a moment. Then she closes the ledger.
+Ada: Three slow tugs on a rope. He always did it slow.
+Cleric: You think it's him?
+Ada: I think I'm not crossing him off yet.
+Knight: Ada, would you like the lantern? I've been holding it for you since noon.
+Ada: Keep it. We'll need it inside.
+Cleric: She's coming in with us?
+Ada: Once I've squared the camp's books. I'm not leaving them half open.
+Bea: I'm coming up too. Someone has to count what's in there.
+Ada: So that's the toll. A median. We sat out here a whole season with rams and ladders, and it wanted arithmetic.
+Bea: Whoever went in first knew the sum.
+Ada: Hale never told me where he learned it.
 
 === gatehouse.won
 @ won gatehouse
@@ -159,27 +226,36 @@ Warden: TOLL PAID IN {turns} TURNS. PASS.
 === mimic_row.before
 @ before mimic_row
 ? once
-Inside the wall is a long street, and the street is a market. Stalls line both sides with their awnings still up and their shelves still full, under three years of dust. Nothing moves.
+Inside the wall, a long street of shuttered stalls lies under three years of dust.
+Knight: Commander, the lantern's earned its keep. It's the only light on this whole street.
+Cleric: It's noon.
+Knight: It's very dark.
 Bea: Don't buy anything. Half those stalls aren't stalls. They're mimics, laid out as long rows of numbers, sorted, so you'll stand there reading them one by one until the afternoon's gone.
 Bea: I've been doing this a long time, and I'd still rather not walk into that street without a plan.
 
 === mimic_row.open
 @ open mimic_row
 ? once
-Bea: A mimic's row is sorted, smallest to largest, and somewhere in it is the number it's pretending to be, its target. The weak point is wherever that sits. How many steps in from the door.
+Bea: A mimic's row is sorted, smallest to largest. Somewhere in it is the number it's pretending to be. That's its target.
+Cleric: And that's the weak point?
+Bea: Wherever that sits. How many steps in from the door.
 -> briefing
-Bea: You could walk the row from the door until you find it. Don't. It's sorted. Go to the middle.
+Knight: So we walk along it until we find it!
+Bea: Don't. It's sorted. Go to the middle.
+Cleric: Then what?
 Bea: If the middle is too small, the target's further in, so throw away everything before it. If it's too big, throw away everything after. Then do the same to what's left.
 -> editor
-Bea: Every look cuts the row in half. Fifteen numbers take four looks at most, and a million take twenty.
+Knight: Fifteen numbers is how many looks?
+Bea: Four, at most. A million is twenty.
 
 === mimic_row.first_look
 @ replay intent
 ? level mimic_row
 ? once
 -> body:e1
-Bea: Smallest to largest, left to right. The target's in there somewhere.
-Bea: Middle first. Then the middle of the half that's left. Then again.
+Bea: Smallest to largest, left to right. The target's in there somewhere, and the row's drawn just as it sits.
+Knight: It looks very tidy.
+Bea: Sorted rows do.
 
 === mimic_row.right
 @ replay answer
@@ -188,7 +264,8 @@ Bea: Middle first. Then the middle of the half that's left. Then again.
 ? event right true
 ? once
 -> target
-Bea: That's its place. Watch, it redraws itself. New row, new target, so you'll need to search again.
+Bea: That's its place. Look, it's redrawing itself.
+Cleric: It's got a whole new row.
 
 === mimic_row.wrong
 @ replay answer
@@ -209,14 +286,23 @@ Bea: If the number at mid is the target, send mid. If it's smaller, lo becomes m
 === mimic_row.won.first
 @ won mimic_row
 ? once
-Bea: Half, then half, then half. That's the whole trick.
-Bea nods, once.
 Knight: Commander, there's a light on in one of those windows!
 Bea: That's Harrow. Somebody's home.
+Cleric: Somebody lit a lamp in a market that's been shut for three years.
+Bea: A rider caught up with me at the gate. The merchants downriver say the camp's debts clear once the company's been through. Through, not just to the gate. All the way into the town.
+Cleric: And Hale?
+Bea: I don't know. Ask the lamp.
+Ada has come up the street behind you with her ledger. She looks at the window for a long time.
+Knight: Ada! You made it. Would you like the lantern? It's the only light on this street, apart from that window.
+Ada: I said keep it, at the gate. I've changed my mind.
+Ada takes the lantern.
+Ada: I told the baker I'd settle up by Thursday. He's going to be annoyed.
+Cleric: He'll live.
+Ada: Keep walking. I'll be right behind you.
 
 === mimic_row.won
 @ won mimic_row
-Bea: Mimics down in {turns} turns. Your best is {best}.
+Bea: Mimics down in {turns} turns. Best is {best}.
 
 # --- Bea ---
 
@@ -224,34 +310,40 @@ Bea: Mimics down in {turns} turns. Your best is {best}.
 @ talk bea
 ? cleared mimic_row
 ? once
-Bea: Binary search. A sorted row, and every look throws half of it away. Keep it for anything that comes in order.
+Bea: That lamp. I know that window. It's the chandler's. Whoever lit it knew where the oil was kept.
+Bea: My sister kept the stall next door. She'd have known where the oil was too. I won't say any more, in case I'm wrong.
 
 === bea.gate
 @ talk bea
 ? cleared gatehouse
+? not cleared mimic_row
 ? once
-Bea: So he let you through.
-Bea: I was there the night the company gave up on that gate. Ada sat on an upturned barrel for an hour and didn't say a word. She won't tell you what it means to her, so I will. A lot.
+Bea: I'm counting what we'll need to carry in. Oil, rope, bread. Nobody's been in there for three years.
+Bea: I was at the camp the night Ada's company gave up on that gate. She sat on an upturned barrel for an hour and didn't say a word. She won't tell you what it means to her, so I will. A lot.
 
 === bea.median
 @ talk bea
 ? cleared pecking_order
+? not cleared gatehouse
 ? once
-Bea: The gate wants a median. Sort everything and take the middle.
-Bea: With an even count, it's halfway between the middle two. Don't round it.
+Bea: Wren says you fight like someone who counts. Good. The gate's going to want counting.
+Bea: Ada thinks it wants something. I think it wants everything, put in one pile.
 
 === bea.scan
 @ talk bea
 ? cleared nest
+? not cleared pecking_order
 ? once
-Bea: Keep the place of the best one so far. Most of what you'll do with a row is that. One pass, one thing remembered.
+Bea: I walked past the nest this morning. Quiet. I stood there a while.
+Bea: There's a field further down the road, with goblins in it. I'd like you to look at that next.
 
 === bea.hello
 @ talk bea
 ? once
-Bea: The nest is down the road, past the third marker. Don't go in picking at single bees. Look at the whole row once, then decide what you want from it.
-Bea: And keep the Cleric near the front. They sting.
+Bea: The nest is down the road, past the third marker. Don't go picking at single bees. Look at the whole row once, then decide what you want from it.
+Bea: And keep the Knight in front. They sting, and he's the one who'll take it.
 
 === bea.again
 @ talk bea
-Bea: Count from zero. For most things, one pass and keep the best so far. For the gate, sort everything and take the middle.
+Bea: Count from zero. The chest's not going anywhere.
+Bea: Come back when you've got something to tell me.

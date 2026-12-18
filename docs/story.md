@@ -12,8 +12,7 @@ Java"). The party does what the book says literally, played for humour, not as
 a solemn oath. Narration is short plain action lines ("Ada hands you a thick
 book. You take it."). Scenes are chatty, with back-and-forth, interruptions and
 reactions. The Warden stays ALL CAPS. The Hale/bees/lamp plot stays, with a
-lighter touch. Where the sections below say otherwise (no "Java", the oath as
-solemn, wistful tone), this section wins.
+lighter touch. Where the sections below say otherwise, this section wins.
 
 ## Premise
 
@@ -24,23 +23,25 @@ ladders, never worked out what the gate wanted, and was recalled. Ada stayed, on
 a contract that pays the camp's debts if the company gets through.
 
 The player is the fourth commander on that contract. The last one read it and
-went home.
+went home. Hale is introduced on the required path (`basics.arrive`): Ada was in
+"the Company", the Knight and Cleric are the last who stayed, and she keeps his
+name in the ledger ("that's accounting").
 
 **The goal** is to open the Gatehouse and find out whether Hale is alive.
 **The gate** wants a number, the median of everything in front of it, so the road
-to it runs through the two kinds of thing the Reach is built from: chains
+to it runs through the two kinds of thing the valley is built from: chains
 (Pip's tunnels, lists) and rows (Bea's stores, arrays).
 
 **Why the party obeys code.** The company is *sworn to the letter*: a soldier
 does what the order book says, exactly, and nothing it doesn't. A company that
 keeps to the letter cannot be talked out of a plan by a frightened officer, and
 cannot improvise either, so the book has to be right. This is the fiction for
-"the computer does what you wrote". Nobody says "Java", "program" or "bug" in
-the story; the order book is the editor, `decide` is the question each soldier
-asks it, and a mistake is a bad order. A real term (compiler, null, linked list)
-is named only where the student needs the word itself.
+"the computer does what you wrote". Java is named openly
+and treated as a quaint ancient craft; the order book is the editor, `decide` is
+the question each soldier asks it, and a mistake is a bad order. Real terms
+(compiler, null, linked list) are named where the student needs the word itself.
 
-**Why monsters have data.** Everything in the Reach has a shape, and every shape
+**Why monsters have data.** Everything in the valley has a shape, and every shape
 has a weak point. A worm is a chain whose heart is its middle link. A swarm is a
 row of numbered bees held together by its runt. An ouroboros is a chain that
 bites its own tail. A mimic is a sorted row copying something real. The crit is
@@ -54,11 +55,11 @@ bites its own tail. A mimic is a sorted row copying something real. The crit is
 | Method | yard, camp | Write, send, watch, fix. The camp's oats are the first small win |
 | Pressure | ford | The book must keep people alive, not only kill things |
 | Choice | `ford.won.first` | The road forks: Pip north, Bea south |
-| Secret | `ada.past` | Hale, and what the gate cost her |
-| Hope | `pip.map` | Pip's rope through the tunnel is pulled from the far end: three tugs, which the company used to mean "all well" |
+| Secret | `ford.won.first` | Ada's guess: the gate wants something, from both chains and rows |
+| Hope | `pip.rope` (required: the Gatehouse needs both chapters) | Pip's rope through the tunnel is pulled from the far end: three tugs, which the company used to mean "all well" |
 | Cost | nest | The swarms were Bea's bees |
-| Opening | gatehouse | The Warden: "the last to pay was a sergeant and six" |
-| Hook out | `mimic_row.won.first`, `ada.harrow` | A lamp in a window in Harrow |
+| Opening | `gatehouse.won.first/.ada` | The Warden: "a sergeant and six... no one has come out"; Ada closes the ledger, the Knight offers the lantern |
+| Hook out | `mimic_row.won.first`, `ada.harrow` | A lamp in a window in Harrow; the merchants' debts clear once the company is through |
 
 Money is real: the contract pays the camp, Bea holds the chest, every recruit has
 a wage and every job a budget. That is the fiction for `budget` and `wage`.

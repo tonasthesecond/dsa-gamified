@@ -1,6 +1,6 @@
 # The state
 
-Every time the game calls `decide`, it passes in one `Map<String, Object>` that describes the whole battle as it stands right now:
+Every time the game calls `decide`, it hands you one `Map<String, Object>` called the state. It describes the whole battle as it stands right now, and it looks like this:
 
 ```
 {"turn": 1,
@@ -10,7 +10,7 @@ Every time the game calls `decide`, it passes in one `Map<String, Object>` that 
  "rules":   [ ...the level's questions... ]}
 ```
 
-Lists are in turn order, fastest first. Every unit looks like this:
+The lists are in turn order, fastest first. Every unit in them looks like this:
 
 ```
 {"id": "e3", "name": "Wraith", "unit": "wraith",
@@ -21,15 +21,15 @@ Lists are in turn order, fastest first. Every unit looks like this:
  "body": null, "crit": null, "kit": null}
 ```
 
-- `intent` is the command that enemy has planned for its turn. It chooses at the start of the turn, before anyone acts, so you can see it coming.
-- `guard` is damage that the unit absorbs before its hp is touched.
-- `statuses` maps each status on a unit to `{"turns", "amount"}`: `poison` (loses `amount` hp at each turn's start), `weaken` (its hits do `amount`% less), `taunt` (enemies aim at it). `{}` when it has none.
-- `body` is a monster's data structure and `crit` the question about it (`{"id", "description"}`); both are `null` for units without one.
-- For each move, `target` says who it may be aimed at (`enemy`, `ally` or `self`), and `targets` says how many ids it takes at most.
+- `intent` is the command that an enemy has planned for its turn. It chooses at the start of the turn, before anyone acts, so you get to see what's coming.
+- `guard` is the amount of damage the unit soaks up before its hp is touched.
+- `statuses` maps each status on a unit to `{"turns", "amount"}`: `poison` (loses `amount` hp at each turn's start), `weaken` (its hits do `amount`% less), `taunt` (enemies aim at it). It's `{}` when the unit has none.
+- `body` is a monster's data structure, and `crit` is the question about it (`{"id", "description"}`). Both are `null` for units that don't have one.
+- For each move, `target` says who it can be aimed at (`enemy`, `ally` or `self`), and `targets` says the most ids it takes.
 
 ## Reading it in Java
 
-Values are Maps, Lists, Strings, numbers, Booleans and `null`. Whole numbers arrive as `Integer` or `Long` and others as `Double`, so read numbers through `Number`:
+Everything in the state is a Map, a List, a String, a number, a Boolean or `null`. Whole numbers can arrive as `Integer` or `Long`, and other numbers as `Double`, so the safe way to read a number is through `Number`:
 
 ```
 Map<String, Object> self = (Map<String, Object>) state.get("self");
@@ -37,8 +37,8 @@ int hp = ((Number) self.get("hp")).intValue();
 List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
 ```
 
-Reading a key that isn't there throws, naming the key; use `containsKey` for keys that may be missing. Add `@SuppressWarnings("unchecked")` above `decide` to quiet the cast warnings.
+If you read a key that isn't there, it throws an error that names the key, so use `containsKey` for keys that might be missing. Also, those casts will make Java complain, so add `@SuppressWarnings("unchecked")` above `decide` to quiet the warnings.
 
 ## Rules
 
-Some levels have rules, each described as `{"id", "description", "answer"}`. When `answer` is true, answer the rule with `.rule(id, value)` on your command. When `answer` is false, the rule is judged from your move alone (for example, whom you chose to attack), so there is nothing to send.
+Some levels have rules, and each one is described as `{"id", "description", "answer"}`. When `answer` is true, you answer the rule by adding `.rule(id, value)` to your command. When `answer` is false, the game judges the rule from your move alone (for example, from whom you chose to attack), so there's nothing extra to send.
