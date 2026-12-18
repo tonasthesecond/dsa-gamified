@@ -62,6 +62,9 @@ var _web_import: JavaScriptObject
 func _ready() -> void:
 	starter = _editor.text
 	_editor.syntax_highlighter = JavaHighlighter.new()
+	# Brackets and quotes typed inside a comment are not auto-closed.
+	_editor.add_comment_delimiter("//", "", true)
+	_editor.add_comment_delimiter("/*", "*/")
 	_editor.gui_input.connect(_on_editor_input)
 	_editor.text_changed.connect(_clear_error_line)
 	_submit.pressed.connect(submit)
@@ -132,6 +135,55 @@ func set_source(text: String) -> void:
 	_editor.text = text
 	_editor.clear_undo_history()
 	_notice.hide()
+
+
+# --- Editing ---
+
+## Comments out the selected lines (or the caret's), or uncomments them when every one already is.
+func toggle_comment() -> void:
+	if not _editor.editable:
+		return
+	var from := _editor.get_caret_line()
+	var to := from
+	var selected := _editor.has_selection()
+	if selected:
+		from = _editor.get_selection_from_line()
+		to = _editor.get_selection_to_line()
+		if to > from and _editor.get_selection_to_column() == 0:
+			to -= 1
+	var code_lines: Array[int] = []
+	for at in range(from, to + 1):
+		if not _editor.get_line(at).strip_edges().is_empty():
+			code_lines.append(at)
+	if code_lines.is_empty():
+		code_lines.append(from)
+	var indent := -1
+	var commented := true
+	for at in code_lines:
+		var text := _editor.get_line(at)
+		var lead := text.length() - text.lstrip(" \t").length()
+		indent = lead if indent < 0 else mini(indent, lead)
+		commented = commented and text.substr(lead).begins_with("//")
+	var column := _editor.get_caret_column()
+	var caret_shift := 0
+	_editor.begin_complex_operation()
+	for at in code_lines:
+		var text := _editor.get_line(at)
+		var new_text: String
+		if commented:
+			var slash := text.find("//")
+			var width := 3 if text.substr(slash, 3) == "// " else 2
+			new_text = text.substr(0, slash) + text.substr(slash + width)
+		else:
+			new_text = text.substr(0, indent) + "// " + text.substr(indent)
+		if at == _editor.get_caret_line():
+			caret_shift = new_text.length() - text.length()
+		_editor.set_line(at, new_text)
+	_editor.end_complex_operation()
+	if selected:
+		_editor.select(from, 0, to, _editor.get_line(to).length())
+	else:
+		_editor.set_caret_column(maxi(column + caret_shift, 0))
 
 
 # --- Files ---
@@ -380,12 +432,20 @@ func _set_state(new_state: State) -> void:
 	state_changed.emit(state)
 
 
-## Ctrl+Enter submits from the editor.
+## The editor's shortcuts: Ctrl+Enter submits, Ctrl+/ comments.
 func _on_editor_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key and key.pressed and not key.echo and key.keycode in [KEY_ENTER, KEY_KP_ENTER] and key.is_command_or_control_pressed():
-		_editor.accept_event()
-		submit()
+	if not key or not key.pressed or not key.is_command_or_control_pressed() or key.alt_pressed:
+		return
+	match key.keycode:
+		KEY_ENTER, KEY_KP_ENTER:
+			if not key.echo:
+				submit()
+		KEY_SLASH, KEY_KP_DIVIDE:
+			toggle_comment()
+		_:
+			return
+	_editor.accept_event()
 
 
 func _clear_error_line() -> void:

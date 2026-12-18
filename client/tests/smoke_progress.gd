@@ -13,6 +13,7 @@ func _ready() -> void:
 	_broken_files()
 	_campaign()
 	await _drafts()
+	await _editor()
 	await _screens()
 	_clean()
 	Progress.use_file(Progress.DEFAULT_PATH)
@@ -139,6 +140,74 @@ func _drafts() -> void:
 	panel.show_waiting(2500)
 	_check("a busy server: the status says it waits", panel.get_node("%Status").text, "Server busy, waiting for a turn… (2 s)")
 	game.queue_free()
+
+
+## The editor: auto-closed brackets, Ctrl+/ comments, Tab indents.
+func _editor() -> void:
+	_clean()
+	Progress.use_file(FILE)
+	var game: Game = load("res://main.tscn").instantiate()
+	add_child(game)
+	await get_tree().process_frame
+	game.title.get_node("%NewGame").pressed.emit()
+	game.world.level_chosen.emit("camp")
+	await get_tree().process_frame
+	var screen: BattleScreen = game.battle
+	var panel := screen.code_panel
+	var editor: CodeEdit = panel.get_node("%Editor")
+
+	panel.set_source("class A {\n}\n")
+	editor.grab_focus()
+	editor.set_caret_line(0)
+	editor.set_caret_column(9)
+	_type("{")
+	_check("{ closes itself", editor.get_line(0), "class A {{}")
+	panel.set_source("void f() {}")
+	editor.grab_focus()
+	editor.set_caret_column(10)
+	_key(KEY_ENTER)
+	_check("Enter inside {} indents the new line and keeps } below", [editor.get_line(1), editor.get_line(2)], ["    ", "}"])
+	panel.set_source("")
+	editor.grab_focus()
+	for typed in ["(", "[", "\""]:
+		_type(typed)
+	_check("( [ \" close themselves", editor.text, "([\"\"])")
+
+	panel.set_source("int a;\n    int b;\nint c;")
+	editor.select(0, 0, 1, 3)
+	_key(KEY_SLASH, true)
+	_check("Ctrl+/ comments the selected lines", editor.text, "// int a;\n//     int b;\nint c;")
+	_key(KEY_SLASH, true)
+	_check("Ctrl+/ again uncomments them", editor.text, "int a;\n    int b;\nint c;")
+	editor.deselect()
+	editor.set_caret_line(1)
+	panel.toggle_comment()
+	_check("no selection: the caret's line, at its indent", editor.get_line(1), "    // int b;")
+	editor.undo()
+	_check("one Ctrl+Z undoes it", editor.get_line(1), "    int b;")
+	editor.select(0, 0, 2, 6)
+	_key(KEY_TAB)
+	_check("Tab indents the selection", editor.text, "    int a;\n        int b;\n    int c;")
+	_key(KEY_TAB, false, true)
+	_check("Shift+Tab unindents it", editor.text, "int a;\n    int b;\nint c;")
+
+	game.queue_free()
+
+
+func _type(text: String) -> void:
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.unicode = text.unicode_at(0)
+	get_viewport().push_input(event)
+
+
+func _key(keycode: Key, ctrl := false, shift := false) -> void:
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.keycode = keycode
+	event.ctrl_pressed = ctrl
+	event.shift_pressed = shift
+	get_viewport().push_input(event)
 
 
 ## The game opens on the title; Continue only with a save; a level opens its battle over a paused world and Leave returns.

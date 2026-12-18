@@ -45,6 +45,7 @@ caret_blink = true
 highlight_current_line = true
 draw_tabs = true
 gutters_draw_line_numbers = true
+indent_use_spaces = true
 indent_automatic = true
 auto_brace_completion_enabled = true
 auto_brace_completion_highlight_matching = true
