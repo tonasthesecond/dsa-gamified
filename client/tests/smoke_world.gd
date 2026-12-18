@@ -70,7 +70,7 @@ func _first_visit(game: Game) -> void:
 	var arrive := Content.scene("basics.arrive")
 	_check("the first visit plays the chapter's arrival", [world.dialogue.active, world.dialogue.text()],
 		[true, arrive.line(0).text])
-	_check("the speaker is shown by name", world.dialogue.speaker(), "Ada")
+	_check("the speaker is shown by name (narration has none)", world.dialogue.speaker(), arrive.line(0).speaker)
 	Input.action_press("move_right")
 	world._process(0.0)
 	Input.action_release("move_right")
@@ -105,12 +105,12 @@ func _walking(world: WorldMap) -> void:
 	world.refresh()
 	_check("right walks to the ford", [world.step(Vector2.RIGHT, false), world.at], [true, "ford"])
 	_check("up-right walks to burrow", [world.step(Vector2(1, -1), false), world.at], [true, "burrow"])
-	_check("a new chapter plays its arrival", [world.dialogue.active, world.dialogue.speaker()], [true, "Pip"])
+	_check("a new chapter plays its arrival", [world.dialogue.active, world.dialogue.speaker()], [true, Content.scene("lists.arrive").line(0).speaker])
 	_dismiss(world.dialogue)
 	_check("right from burrow: ouroboros is still locked", world.step(Vector2.RIGHT, false), false)
 	_check("down-left walks back to the ford", [world.step(Vector2(-1, 1), false), world.at], [true, "ford"])
 	_check("down-right walks to nest", [world.step(Vector2(1, 1), false), world.at], [true, "nest"])
-	_check("the arrays chapter's arrival plays", world.dialogue.speaker(), "Bea")
+	_check("the arrays chapter's arrival plays", world.dialogue.speaker(), Content.scene("arrays.arrive").line(0).speaker)
 	_dismiss(world.dialogue)
 	_check("right from nest: pecking order is still locked", [world.step(Vector2.RIGHT, false), world.at], [false, "nest"])
 	_check_contains("the panel names the chapter", world.describe(), "3. Arrays")
@@ -194,8 +194,11 @@ func _battle_story(game: Game) -> void:
 	game.show_battle("camp")
 	await get_tree().process_frame
 	_check("camp's open scene plays", battle.dialogue.text(), Content.scene("camp.open").line(0).text)
-	battle.dialogue.advance()
-	battle.dialogue.advance()
+	# Advance until a line with a spotlight shows, however many lines come before it.
+	for _i in 12:
+		if battle.spotlight.visible and battle.spotlight.lit == battle.code_panel.get_node("%Editor"):
+			break
+		battle.dialogue.advance()
 	await get_tree().process_frame
 	_check("a line pointing at the editor lights it",
 		[battle.spotlight.visible, battle.spotlight.lit == battle.code_panel.get_node("%Editor"), battle.spotlight.target.has_area()], [true, true, true])
@@ -235,7 +238,7 @@ func _battle_story(game: Game) -> void:
 	battle.replay.load_battle(envelope)
 	battle.replay.skip_to_end()
 	_check("the next loss plays the repeat, with the count filled in",
-		[battle.dialogue.speaker(), battle.dialogue.text()], ["Knight", "Passed again, commander. 2 fights, not one swing."])
+		[battle.dialogue.speaker(), battle.dialogue.text()], ["Knight", "I passed again, commander. That's 2 fights without a swing."])
 	_dismiss(battle.dialogue)
 	battle.replay.load_battle(_fixture("compile_error"))
 	_check("a compile error plays its lesson", battle.dialogue.text(), Content.scene("tutorial.compile_error").line(0).text)

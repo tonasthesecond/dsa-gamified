@@ -4,10 +4,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Trial: Pip. His kit has a rope, a linked list of knots each tied to an enemy:
+ * Trial: Pip. His kit holds a rope, which is a linked list of knots that are each tied to an enemy:
  *   {"head": "r3", "nodes": {"r1": {"target": "e2", "next": null}, "r3": {"target": "e4", "next": "r1"}, ...}}
- * Command.use("pull").args(k) pulls the knot k places from the head (0 is the head)
- * and hits whoever it is tied to. The wiring finds the strongest enemy; write ropeIndex().
+ * Command.use("pull").args(k) pulls the knot that is k places from the head (0 is the head)
+ * and hits whoever that knot is tied to. The wiring already finds the strongest enemy;
+ * what is left for you is ropeIndex(), which says where that enemy's knot is on the rope.
  */
 public class Submission implements Strategy {
     @SuppressWarnings("unchecked")
@@ -29,11 +30,12 @@ public class Submission implements Strategy {
         return Command.use("pull").args(k);
     }
 
-    /** How many knots from the head the knot tied to target is (0 for the head), or -1 if none is. */
+    /** Returns how many knots from the head the knot tied to target is (0 for the head), or -1 if no knot is tied to it. */
     @SuppressWarnings("unchecked")
     int ropeIndex(Map<String, Object> rope, String target) {
         Map<String, Object> nodes = (Map<String, Object>) rope.get("nodes");
-        // TODO: start at rope.get("head") and follow "next", counting, until a knot's "target" is target.
+        // TODO: start at rope.get("head") and follow "next", counting as you go, until you reach
+        // a knot whose "target" is target. The line below is only a placeholder.
         return nodes.isEmpty() ? -1 : 0;
     }
 }

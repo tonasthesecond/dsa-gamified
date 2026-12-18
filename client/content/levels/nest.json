@@ -1,6 +1,6 @@
 {
   "title": "3-1 Swarm Nest",
-  "briefing": "Three swarms. A swarm's body is an array, {\"values\": [12, 3, 40, ...]}, and its weak point is the index of the smallest value: `.crit(1)` on an attack at that swarm. Each enemy's \"crit\" says which question it asks, so one decide() can answer worms and swarms alike.",
+  "briefing": "Three swarms. A swarm's body is an array of numbers, {\"values\": [12, 3, 40, ...]}, and its weak point, its crit, is the index of the smallest value (the runt), counting from 0. In that example the smallest is 3, which sits at index 1, so you would send `.crit(1)` on an attack at that swarm. Each enemy's \"crit\" field says which question it asks, so one decide() can answer worms and swarms alike. Swarms also sting, and the poison costs hp each turn until the cleric's cleanse removes it. The starter is wired up already; write minIndex().",
   "starter_code": "starters/nest.java",
   "rng_seed": 103,
   "max_turns": 50,

@@ -1,6 +1,6 @@
 ## How to find the smallest value's index
 
-Go through `values` once, remembering the index of the smallest value seen so far. Indices count from 0.
+The crit asks for the position of the smallest value, not the value itself. Go through `values` once, and keep the index of the smallest value you have seen so far. Whenever you meet a smaller one, replace the index. Indexes count from 0, so the first value is at index 0.
 
 ```
 List<Object> values = (List<Object>) body.get("values");
@@ -11,3 +11,5 @@ for (int i = 1; i < values.size(); i++) {
     }
 }
 ```
+
+When the loop finishes, `best` is your crit. For `[12, 3, 40]` it is 1, because 3 is the smallest and sits at index 1.

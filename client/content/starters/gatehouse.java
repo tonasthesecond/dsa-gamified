@@ -5,13 +5,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 3-3 Gatehouse. Every attack needs the median of every value in every enemy
- * body, or it bounces: .rule("median", 21.5). Bodies change after a crit,
- * so compute it every turn. Write median(); add crits from earlier levels if
- * you like: .crit(4).rule("median", 21.5).
+ * 3-3 Gatehouse. Every attack needs the median of every value in every enemy body, or it
+ * bounces off: .rule("median", 21.5). Bodies change after a crit, so compute it again on
+ * every turn. The values are already gathered for you; what is left is median(). You can
+ * also add crits from earlier levels to the same order: .crit(4).rule("median", 21.5).
  */
 public class Submission implements Strategy {
-    /** Who fights: up to 3 ids from scouting.get("roster"). null: the level's own party. */
+    /**
+     * Who fights. Return up to 3 ids taken from the "id" of each Map in scouting.get("roster"),
+     * keeping the total of their wages within scouting.get("budget"). Return null to use the
+     * level's own party, which is what this does until you change it.
+     */
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }
@@ -19,7 +23,7 @@ public class Submission implements Strategy {
     @SuppressWarnings("unchecked")
     public Map<String, Object> decide(Map<String, Object> state) {
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        // Gather every value from every enemy's body, arrays and linked lists alike.
+        // Gather every value from every enemy's body, whether it is an array or a linked list.
         List<Integer> all = new ArrayList<>();
         for (Map<String, Object> enemy : enemies) {
             all.addAll(values((Map<String, Object>) enemy.get("body")));
@@ -27,13 +31,13 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) enemies.get(0).get("id")).rule("median", median(all));
     }
 
-    /** The middle value once sorted; with an even count, the mean of the two middles. */
+    /** Returns the middle value once sorted. With an even count, it is the mean of the two middle values (21.5, not 21). */
     static double median(List<Integer> all) {
-        // TODO: sort a copy and pick the middle.
+        // TODO: sort a copy of the list, then pick the middle value (or the mean of the middle two).
         return all.get(0);
     }
 
-    /** Every value in a body: an "array" body's values, or a "linked_list" body's nodes. */
+    /** Returns every value in one body: an "array" body's values, or the values of a "linked_list" body's nodes. */
     @SuppressWarnings("unchecked")
     static List<Integer> values(Map<String, Object> body) {
         List<Integer> found = new ArrayList<>();

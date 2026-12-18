@@ -1,6 +1,6 @@
 ## How to find the middle
 
-Walk the list from `head` with two pointers: `slow` moves one node at a time, `fast` two. When `fast` can't take two more steps, `slow` is on the middle node. With an even length that is the second of the two middles, which is the one the Worm wants.
+A worm's body is a linked list, and you can only reach its nodes by following next from head, so you can't just index into the middle. The trick is to walk two pointers at once: `slow` moves one node at a time and `fast` moves two. When `fast` has run out of list, `slow` has gone exactly half as far, so it is standing on the middle node. With an even number of nodes, that is the second of the two middle ones, which is the one the Worm wants.
 
 ```
 String slow = (String) body.get("head"), fast = slow;
@@ -10,4 +10,6 @@ while (fast != null && next(nodes, fast) != null) {
 }
 ```
 
-The `nodes` table is not in list order: always follow `next`, starting from `head`.
+Here `next(nodes, id)` stands for a small helper you write yourself: it looks up that node in the `nodes` table and returns the id its `next` points to. When you have found the middle node, its `value` is your crit.
+
+The `nodes` table is not in list order, so never walk it from the top. Always start at `head` and follow `next`.

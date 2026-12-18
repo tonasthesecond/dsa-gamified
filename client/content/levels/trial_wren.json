@@ -1,6 +1,6 @@
 {
   "title": "Trial: Wren",
-  "briefing": "Wren fights alone against four slimes, in 5 turns. `Command.use(\"volley\").at(\"e3\", \"e1\", \"e2\", \"e4\")` looses an arrow at each, 70% of her strength apiece, in the order named, but only while each target has at least the hp of the one before. The first one out of order stops the volley. Sort them by hp, lowest first, every turn.",
+  "briefing": "Wren fights alone against four slimes, and you have 5 turns. `Command.use(\"volley\").at(\"e3\", \"e1\", \"e2\", \"e4\")` looses an arrow at each of them, in the order named, for 70% of her strength apiece. But a target is only hit while it has at least the hp of the one before it, and the first one out of order stops the volley, so the arrows after it are never fired. Sort the slimes by hp, lowest first, on every turn. The starter is wired up already; write byHp().",
   "starter_code": "starters/trial_wren.java",
   "rng_seed": 214,
   "max_turns": 5,

@@ -1,6 +1,6 @@
 {
   "title": "3-3 Gatehouse",
-  "briefing": "The gate takes a toll: every attack needs the median of every value in every enemy body, or it bounces off. Send it as `.rule(\"median\", 21.5)`, next to a crit if you have one: `Command.use(\"attack\").at(\"e1\").crit(4).rule(\"median\", 21.5)`. Bodies change after each crit, so compute it fresh every turn.",
+  "briefing": "The gate charges a toll on every attack: the median of every value in every enemy body, worms and swarms alike. Send it with `.rule(\"median\", 21.5)`, or the attack bounces off. To find it, put all of the values in one list, sort it and take the middle one. With an even count, take the mean of the two middle values. A crit can go on the same order: `Command.use(\"attack\").at(\"e1\").crit(4).rule(\"median\", 21.5)`. Bodies change after each crit, so work the median out fresh every turn. The starter gathers the values for you; write median().",
   "starter_code": "starters/gatehouse.java",
   "rng_seed": 105,
   "max_turns": 50,

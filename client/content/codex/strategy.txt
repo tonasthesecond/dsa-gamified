@@ -1,6 +1,6 @@
 # Your code
 
-Your code is one class, `Submission`, in the default package (no `package` line). The game makes a new one for every battle, so its fields last for that battle only.
+Your code is one class, called `Submission`, in the default package, which means it has no `package` line. The game makes a fresh one for every battle, so anything you store in its fields lasts for that battle only.
 
 ```
 import dsagame.api.Command;
@@ -18,17 +18,17 @@ public class Submission implements Strategy {
 
 ## decide(state)
 
-Called once for each of your units, on its turn. `state` describes the whole field (see **The state**), and you return a **command**: which move to use, and on whom.
+The game calls this once for each of your units, on that unit's turn. `state` describes the whole field (see **The state**), and you return a **command**, which says which move to use and who it is aimed at.
 
 ## Command
 
-Build it with `Command`; each part is optional except the move.
+Build a command with `Command`. The move is required, and every other part is optional.
 
-- `Command.use("attack")`: the move, by its id (see **Moves**).
-- `.at("e1")` or `.at("e1", "e2")`: the targets, by unit id.
-- `.crit(4)`: your answer to the target's crit question (see a monster's page).
-- `.rule("median", 5.5)`: your answer to one of the level's rules.
-- `.args(0, 3)`: a move's own input, for a recruit's skill.
+- `Command.use("attack")`: the move, written as its id (see **Moves**).
+- `.at("e1")` or `.at("e1", "e2")`: the targets, written as unit ids. Moves that need no target, such as `block`, leave this out.
+- `.crit(4)`: your answer to the target's crit question. Each monster's Codex page explains what its question is.
+- `.rule("median", 5.5)`: your answer to one of the level's rules (see **The state**).
+- `.args(0, 3)`: a move's own input, used by recruits' skills, such as which knot Pip should pull.
 
 ```
 Command.use("heal").at("knight")
@@ -36,12 +36,12 @@ Command.use("attack").at("e2").crit(4)
 Command.use("block")
 ```
 
-A wrong crit or rule answer only misses its reward; it is never an error. A move the unit doesn't have, or a target that isn't there, ends the battle with an error that says why.
+A wrong crit or rule answer only loses its reward. It is never an error. A move the unit doesn't have, or a target that isn't there, is a mistake in the order itself, and it ends the battle with an error message that says why.
 
 ## party(scouting)
 
-On levels where you pick who fights, `party` runs once before the first `decide`. Return up to `scouting.get("slots")` ids from `scouting.get("roster")`, or `null` for the level's own party. Without a `party` method you get the level's party.
+On levels where you pick who fights, the game calls `party` once, before the first `decide`. `scouting` holds the level's `slots` (how many you may bring), its `budget` (the most wages you may spend, or `null` for no limit), your `roster` (a list of Maps, each with an `id` and a `wage`), plus the `enemies` and `rules`. Return up to `slots` ids from the roster, or `null` to keep the level's own party. If your class has no `party` method, you get the level's own party.
 
 ## Printing
 
-`System.out.println` works: what each `decide()` call printed shows under the editor while the battle replays, next to what it returned.
+`System.out.println` works. Whatever each `decide()` call printed is shown under the editor while the battle replays, next to the order it returned. It is the quickest way to see what your variables really hold.

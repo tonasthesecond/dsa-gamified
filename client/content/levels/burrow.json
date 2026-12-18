@@ -1,6 +1,6 @@
 {
   "title": "2-1 Worm Burrow",
-  "briefing": "Worms are tough, and plain attacks only chip at them. Each worm's \"body\" is a linked list: {\"head\": \"n2\", \"nodes\": {\"n2\": {\"value\": 4, \"next\": \"n5\"}, ...}}. The table is not in list order, so follow next from head. Send the middle value as the crit, `Command.use(\"attack\").at(\"e1\").crit(4)`, for 50% more damage. A crit grows the worm a new body.",
+  "briefing": "Worms are tough, and plain attacks only chip at them. To hurt one properly, find its weak point, its crit: the value of the middle link of its body. A worm's body is a linked list: {\"head\": \"n2\", \"nodes\": {\"n2\": {\"value\": 4, \"next\": \"n5\"}, ...}}. The table is not in list order, so start at the head and follow next until it is null. With an even number of nodes, the middle is the second of the two. Send the answer with `Command.use(\"attack\").at(\"e1\").crit(4)` for 50% more damage. A right crit gives the worm a new body, so work it out again every turn. The starter is wired up already; write middle().",
   "starter_code": "starters/burrow.java",
   "rng_seed": 102,
   "max_turns": 50,

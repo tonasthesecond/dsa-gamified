@@ -1,6 +1,6 @@
 {
   "title": "1-2 Goblin Camp",
-  "briefing": "Your knight and cleric each call decide() on their turn. Return a command: the move, then its targets, like `Command.use(\"attack\").at(\"e1\")` or `Command.use(\"heal\").at(\"knight\")`. Read state.get(\"enemies\") for who is left, and state.get(\"self\") for who is deciding. The starter code already wins; try keeping the cleric healing instead.",
+  "briefing": "Your knight and cleric each call decide() on their own turn, so the same code has to give orders to both of them. Return a command made from a move and its target, like `Command.use(\"attack\").at(\"e1\")` or `Command.use(\"heal\").at(\"knight\")`. Read state.get(\"enemies\") to see who is still standing, and state.get(\"self\") to see which of your units is deciding. The starter already wins by having everyone attack the first enemy. Once you have seen that, try making the cleric heal an ally who is hurt, and attack only when nobody needs healing.",
   "starter_code": "starters/camp.java",
   "rng_seed": 101,
   "max_turns": 50,

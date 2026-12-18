@@ -1,6 +1,6 @@
 ## How to find the target's index
 
-The row is sorted, so you never need to look at every value. Look at the middle one. If it is the target, you are done. If the target is smaller, throw away the right half; if larger, the left half. Repeat. Fifteen values take at most four looks; a million take twenty.
+The crit asks for the index of the target in the row, counting from 0. You could check the values one by one, but the row is sorted, so there is a much faster way. Look at the middle value. If it is the target, you are done. If it is smaller than the target, the target must be in the right half, so throw the left half away. If it is larger, throw the right half away. Then repeat on what is left. This is called binary search. Fifteen values take at most four looks, and a million take only twenty.
 
 ```
 List<Object> values = (List<Object>) body.get("values");
@@ -19,3 +19,5 @@ while (lo <= hi) {
     }
 }
 ```
+
+`lo` and `hi` mark the part of the row that could still hold the target. Each time round the loop, they move past `mid`, so the part that is left gets about half as long.

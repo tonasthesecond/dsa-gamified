@@ -3,54 +3,54 @@
     "name": "You",
     "look": "Hero",
     "color": "#e8e8f0",
-    "about": "The commander. Never fights: writes the orders the party follows, in Java. Never speaks on screen; the others talk to you, plainly, and react to what your code made them do."
+    "about": "The fourth commander on Ada's contract. Never fights: writes the order book the party follows. Never speaks on screen; the others talk to you directly and react to what the book made them do."
   },
   "knight": {
     "name": "Knight",
     "look": "Knight",
     "color": "#8fb0ff",
-    "about": "Voice: short, plain reports of what he did and how many times. Takes every order literally and carries it out without comment; the reminder that code does what you wrote. Cares about doing it right and about the cleric. Never jokes on purpose, never guesses, never complains, rarely says 'commander'."
+    "about": "Voice: sincere, literal, upbeat. Does exactly what the order book says and reports it without blame; the joke is the gap between what was written and what was meant, never him being stupid. Loyal to the commander and the cleric. Never sarcastic, never guesses, never complains. Modern casual speech."
   },
   "cleric": {
     "name": "Cleric",
     "look": "Cleric",
     "color": "#ffc9a3",
-    "about": "Voice: dry and brief. Says what went wrong and why, in one line. The sharpest in the party; wants to heal and hates being left to swing a mace. Fond of the knight, never says so. Never cheers, never gushes, never explains twice."
+    "about": "Voice: dry, quick, protective. Resents swinging a mace when she could heal. Fond of the knight and never says so; her sarcasm points at situations, not at people who are trying. Explains a mistake in a sentence and says what to check. Modern casual speech."
   },
   "ada": {
     "name": "Ada",
     "look": "Guide",
     "color": "#f2d98c",
-    "about": "Voice: calm, complete sentences, one point per line; the teacher of chapter 1. Quartermaster and ledger-keeper, once a siege engineer; her old company gave up on the Gatehouse and she wants it open. Records turns without fuss and has a bet with Pip on the Ouroboros. Never hurries, never exaggerates, never praises more than 'neat' or 'tidy'."
+    "about": "Voice: dry, brisk, modern and a bit overworked; runs the camp (supplies, paperwork, complaints). Her old sergeant Hale went through the Gatehouse with six people and she keeps his name in the ledger without saying why. Never praises more than 'tidy'. Modern casual speech; names Java openly."
   },
   "pip": {
     "name": "Pip",
     "look": "Pip",
     "color": "#99f2a6",
-    "about": "Voice: quick, a little breathless, concrete: tunnels, rope, next and head. Maps the burrows and loves anything with a pointer. Scared of the Ouroboros, which took his best rope, and says so. Teaches by describing what he does with his hands. Never uses long words, never pretends to be calm."
+    "about": "Voice: warm, quick, concrete, easily excited; trails off when scared. Surveyor of the tunnels, whose map stops at the pit that ate his best rope. Explains with what he does with his hands. Modern casual speech."
   },
   "bea": {
     "name": "Bea",
     "look": "Guide",
     "color": "#99bfff",
-    "about": "Voice: few words, flat, statements not questions. Keeps the stores and the bees that became swarms; counts from zero and expects you to. Her approval is a nod. Knows the warden of old and isn't impressed by him. Never praises out loud beyond 'Good', never repeats herself."
+    "about": "Voice: slow, spare, plain, dry humour. Keeps the stores and the pay chest. Her bees went into the old nest and came out as swarms; she doesn't say how it hurts. Counts from the door and expects you to. Approval is 'You'll do'. Modern casual speech."
   },
   "warden": {
     "name": "Warden",
     "look": "Wraith",
     "color": "#ff8a7a",
-    "about": "Voice: all capitals, formal, no contractions. The Gatehouse itself: cares only for the toll, the median of every value before it. Never explains, never speaks about anything but the toll."
+    "about": "Voice: all capitals, formal, no contractions. The Gatehouse itself: cares only for the toll, the median of every value before it. Never explains, but never forgets who paid last: a sergeant and six."
   },
   "mira": {
     "name": "Mira",
     "look": "Mira",
     "color": "#d9a3ff",
-    "about": "Voice: practical and a little pleased with herself; talks about mana like money in a purse, with numbers. A hedge-mage for hire who has never run dry because she checks first. Never says 'probably', never casts without counting."
+    "about": "Voice: brisk, practical, a little pleased with herself; talks about mana like money in a purse. Between employers because the last two spent her dry. Wants someone who counts before they act. Modern casual speech."
   },
   "wren": {
     "name": "Wren",
     "look": "Wren",
     "color": "#a3e6c8",
-    "about": "Voice: clipped, short sentences, no exclamation marks. Bea's lookout and an archer; ranks everything and hates waste, an arrow out of order is an arrow lost. Never small talk, never more words than needed."
+    "about": "Voice: precise and calm, short sentences, no exclamation marks. Bea's lookout and an archer. Hates waste, so wants someone who ranks before acting. No small talk, but she says why. Modern casual speech."
   }
 }

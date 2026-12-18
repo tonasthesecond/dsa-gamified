@@ -1,6 +1,6 @@
 {
   "title": "2-2 Ouroboros Pit",
-  "briefing": "Each ouroboros's \"body\" is a linked list like a worm's, but its tail usually links back to an earlier node, so following next until null never ends. The crit is the id of the node where the list loops back, the first node you reach twice, or null when the list does end: `.crit(\"n4\")` or `.crit(null)`. A set of the ids you have seen finds it; Floyd's slow and fast pointers find it with no set at all.",
+  "briefing": "An ouroboros's body is a linked list like a worm's, but its tail usually links back to an earlier node, so following next until null never ends. Its weak point, the crit, is the id of the node where the list loops back, which is the first node you reach a second time. If a list does end, send null. For example, `.crit(\"n4\")` or `.crit(null)`. You can keep a set of the ids you have seen, or use Floyd's slow and fast pointers, which need no set at all. The starter is wired up already; write cycleStart().",
   "starter_code": "starters/ouroboros.java",
   "rng_seed": 106,
   "max_turns": 50,

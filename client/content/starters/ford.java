@@ -4,15 +4,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 1-3 Wraith Ford. Wraiths drain whoever moves first, your cleric, and heal
- * themselves with it. On the cleric's turn, heal whoever is hurt.
- * The wiring is done; write hurtAlly().
- * More to try once it works: the knight's taunt makes every wraith aim at him
- * (state.get("self") has "statuses", such as {"taunt": {"turns": 2, ...}}),
- * and a wraith's "intent" says whom it drains next.
+ * 1-3 Wraith Ford. The wraiths drain whoever moves first, which is your cleric, and heal
+ * themselves with what they take. So on the cleric's turn, she should heal whoever is hurt
+ * instead of attacking. The wiring is already done; what is left for you is hurtAlly().
+ * Once that works, there is more to try: the knight's taunt makes every wraith aim at him
+ * (a unit that is taunting shows it in its "statuses", like {"taunt": {"turns": 2, ...}}),
+ * and each wraith's "intent" tells you whom it will drain next.
  */
 public class Submission implements Strategy {
-    /** Who fights: up to 3 ids from scouting.get("roster"). null: the level's own party. */
+    /**
+     * Who fights. Return up to 3 ids taken from the "id" of each Map in scouting.get("roster"),
+     * keeping the total of their wages within scouting.get("budget"). Return null to use the
+     * level's own party, which is what this does until you change it.
+     */
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }
@@ -22,7 +26,7 @@ public class Submission implements Strategy {
         Map<String, Object> self = (Map<String, Object>) state.get("self");
         List<Map<String, Object>> allies = (List<Map<String, Object>>) state.get("allies");
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        // decide() runs for each of your units: "self" says which one this call is for.
+        // decide() runs once for each of your units, and "self" says which one this call is for.
         if (self.get("id").equals("cleric")) {
             String hurt = hurtAlly(self, allies);
             if (hurt != null) {
@@ -33,12 +37,13 @@ public class Submission implements Strategy {
     }
 
     /**
-     * The id of a unit on your side, the cleric itself or one of its allies,
-     * whose hp is under half its maxHp; null when everyone is fine.
-     * Each unit is a Map: {"id": "knight", "hp": 20, "maxHp": 34, ...}.
+     * Returns the id of the first unit on your side (the cleric herself included) whose hp
+     * is under half of its maxHp, or null when everyone is doing fine.
+     * Each unit is a Map like {"id": "knight", "hp": 20, "maxHp": 34, ...}.
+     * "Under half" is hp * 2 < maxHp, which avoids rounding.
      */
     static String hurtAlly(Map<String, Object> self, List<Map<String, Object>> allies) {
-        // TODO: look at self and every ally; return the first one under half hp.
+        // TODO: loop over allies (it already includes self) and return the id of the first unit under half hp.
         return null;
     }
 }

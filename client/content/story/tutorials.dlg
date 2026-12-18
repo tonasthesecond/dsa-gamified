@@ -4,15 +4,16 @@
 # --- Crits ---
 
 # Reached through ">>" from the first level with a crit monster (burrow.open, nest.open).
+# The cleric and knight say it, since they are in every fight.
 === tutorial.crits
 ? once
-Ada: A word about crits. You'll see them from here on.
+Cleric: Heads up, everything out here has a weak point. Whether we hit it depends on your book. The scouts call it a crit.
 -> briefing
-Ada: Some monsters carry a data structure, their "body". The briefing gives each one's crit question.
-Ada: Add the answer to the order with .crit, as in Command.use("attack").at("e1").crit(4). A right answer makes the hit land half again as hard.
-Ada: A wrong answer only loses the bonus. No error, no penalty, so it's always worth sending one.
+Cleric: The briefing tells you what to ask each kind of monster. You send your answer with .crit() on the same order as the attack, like Command.use("attack").at("e1").crit(4).
+Knight: If the answer's right, I hit half again as hard!
+Cleric: And a right answer changes the monster's shape, so the next question has a new answer. A wrong answer just means no bonus. There's no penalty, so send your best guess every time.
 -> editor
-Ada: The starter wires that up. One function is left to write, and that function is the level.
+Cleric: The starter has all the wiring done. One function is left blank, and filling it in is the whole level.
 
 === tutorial.first_crit
 @ replay answer
@@ -20,8 +21,8 @@ Ada: The starter wires that up. One function is left to write, and that function
 ? event right true
 ? once
 -> target
-Knight: That one hit harder.
-Cleric: Right answer, bigger hit. Watch its body now. A crit changes it.
+Knight: That one hit harder than usual!
+Cleric: That's what a right answer buys you. Watch its body now. It won't look the same next turn.
 
 === tutorial.first_miss
 @ replay answer
@@ -29,16 +30,16 @@ Cleric: Right answer, bigger hit. Watch its body now. A crit changes it.
 ? event right false
 ? once
 -> target
-Cleric: No crit. The answer was wrong, so it was a plain hit. Nothing else lost.
-Cleric: Hover over it to see what we sent and what it wanted. The fix goes in the function.
-Knight: I swung where I was told.
-Cleric: I know. That's not the part that was wrong.
+Cleric: No crit. The answer was wrong, so it was just a regular hit. We didn't lose anything else.
+Cleric: Hover over it and you can see what we sent and what it wanted. The mistake is in your function, so that's where the fix goes.
+Knight: I swung exactly where I was told.
+Cleric: I know you did. The swing wasn't the wrong part.
 
 === tutorial.reroll
 @ replay body
 ? once
 -> body:target
-Cleric: New body after that crit, so a new answer. Work it out again every turn.
+Cleric: It's got a new shape after that crit, so it needs a new answer. Work it out again every turn. Don't reuse the last one.
 
 # --- Your side ---
 
@@ -47,13 +48,13 @@ Cleric: New body after that crit, so a new answer. Work it out again every turn.
 ? event move heal
 ? once
 -> target
-Cleric: Healed. That hp is back, up to the unit's max.
+Cleric: There, all patched up. Heals stop at a unit's max hp, so don't waste one on someone who's nearly full.
 
 === tutorial.first_guard
 @ replay guard
 ? once
 -> target
-Cleric: That's a guard. It soaks up damage until that unit's next turn.
+Cleric: That's a guard. It soaks up damage before any of it reaches hp, and it lasts until that unit's next turn.
 
 # --- When things go wrong ---
 
@@ -62,38 +63,37 @@ Cleric: That's a guard. It soaks up damage until that unit's next turn.
 ? outcome compile_error
 ? once
 -> error
-Ada: That's the compiler, not the enemy. Your code didn't build, so no fight happened.
+Ada: Nobody even fought. The compiler checks the book before it goes down, and it wouldn't accept this one.
 -> editor
-Ada: The red line is where it got lost. Usually it's a missing ; or ", or a bracket. Fix it and submit again.
+Ada: The red line is where it got lost. Usually it's a missing semicolon or quote, or a bracket that never got closed, and the real slip is often the line just above.
 
 === tutorial.runtime_error
 @ lost *
 ? outcome error
 ? once
 -> error
-Cleric: The orders stopped partway through.
-Ada: Your code threw an exception, and that counts as a loss. The message says what went wrong, and usually where.
-Ada: Often it's a null where you expected a Map, or an index past the end of a list. System.out.println shows what you actually have.
+Cleric: The orders just stopped partway through the fight.
+Ada: Something in the book threw an exception while the soldiers were using it, and that counts as a loss. The message tells you what happened and, usually, where.
+Ada: Most of the time it's a null where you expected a Map, or an index past the end of a list. Try System.out.println to see what you're actually holding. Whatever it prints shows up under the editor during the replay.
 
 === tutorial.out_of_turns
 @ lost *
 ? outcome out_of_turns
 ? once
 -> turn
-Ada: Out of turns. Every fight has a turn limit, shown up here.
-Ada: If you were winning, just slowly, there's a trick you're missing. The briefing usually names it.
+Ada: We ran out of turns. If the orders were working but too slowly, there's probably something in the briefing that makes each hit count for more, and you haven't used it yet.
 
 === tutorial.party_down
 @ lost *
 ? outcome lost
 ? once
-Knight: We're down. We followed every order.
-Cleric: That was the problem.
-Ada: Watch the replay again with Step. Find the turn where it went wrong.
+Knight: We're down. We did everything the book said.
+Cleric: That's the trouble with us.
+Ada: Watch it again, and use Step to go one action at a time. Find the turn where it started going wrong, and read what the book told them to do there.
 
 === tutorial.stuck
 @ lost *
 ? losses >= 3
 ? once
-Ada: {losses} tries at this one. That's normal. You don't have to work it out alone, though.
-Ada: Read the briefing again, slowly. Then talk to whoever runs this part of the map. A "!" means they have something new to say.
+Ada: That's {losses} tries. Don't worry, that's not failing, that's just how a book gets written.
+Ada: Read the briefing again, slowly. Then go find whoever's keeping an eye on this stretch of road. A "!" over someone means they've got something new to say.

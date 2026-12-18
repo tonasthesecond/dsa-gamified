@@ -1,6 +1,6 @@
 # The state
 
-`decide` gets a `Map<String, Object>`:
+Every time the game calls `decide`, it passes in one `Map<String, Object>` that describes the whole battle as it stands right now:
 
 ```
 {"turn": 1,
@@ -21,11 +21,11 @@ Lists are in turn order, fastest first. Every unit looks like this:
  "body": null, "crit": null, "kit": null}
 ```
 
-- `intent` is the command that enemy will use on its turn: you can see it coming.
-- `guard` is damage absorbed before hp.
+- `intent` is the command that enemy has planned for its turn. It chooses at the start of the turn, before anyone acts, so you can see it coming.
+- `guard` is damage that the unit absorbs before its hp is touched.
 - `statuses` maps each status on a unit to `{"turns", "amount"}`: `poison` (loses `amount` hp at each turn's start), `weaken` (its hits do `amount`% less), `taunt` (enemies aim at it). `{}` when it has none.
 - `body` is a monster's data structure and `crit` the question about it (`{"id", "description"}`); both are `null` for units without one.
-- `target` says who a move may hit (`enemy`, `ally`, `self`), `targets` how many ids it takes at most.
+- For each move, `target` says who it may be aimed at (`enemy`, `ally` or `self`), and `targets` says how many ids it takes at most.
 
 ## Reading it in Java
 
@@ -41,4 +41,4 @@ Reading a key that isn't there throws, naming the key; use `containsKey` for key
 
 ## Rules
 
-Some levels have rules: `{"id", "description", "answer"}`. Answer each with `.rule(id, value)`. When `answer` is false the rule is judged from your move alone, so there is nothing to send.
+Some levels have rules, each described as `{"id", "description", "answer"}`. When `answer` is true, answer the rule with `.rule(id, value)` on your command. When `answer` is false, the rule is judged from your move alone (for example, whom you chose to attack), so there is nothing to send.

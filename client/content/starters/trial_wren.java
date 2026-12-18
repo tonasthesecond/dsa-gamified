@@ -5,9 +5,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Trial: Wren. Command.use("volley").at(...) looses an arrow at up to 4 enemies in
- * the order named, while each has at least the hp of the one before. The first
- * one out of order stops the volley. The wiring is done; write byHp().
+ * Trial: Wren. Command.use("volley").at(...) looses an arrow at up to 4 enemies, in the
+ * order you name them, but only while each has at least the hp of the one before it.
+ * The first one that is out of order stops the volley. The wiring is already done;
+ * what is left for you is byHp().
  */
 public class Submission implements Strategy {
     @SuppressWarnings("unchecked")
@@ -22,10 +23,10 @@ public class Submission implements Strategy {
         return Command.use("volley").at(order);
     }
 
-    /** The enemies sorted by hp, lowest first. */
+    /** Returns the enemies sorted by hp, lowest first. */
     List<Map<String, Object>> byHp(List<Map<String, Object>> enemies) {
         List<Map<String, Object>> sorted = new ArrayList<>(enemies);
-        // TODO: sort by "hp", lowest first.
+        // TODO: sort by "hp", lowest first. Read it with ((Number) enemy.get("hp")).intValue().
         return sorted;
     }
 }

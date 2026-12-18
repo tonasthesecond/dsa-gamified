@@ -4,13 +4,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 3-2 Pecking Order. No answer to send: a hit on the enemy with the least hp
- * lands 50% harder. "enemies" is ordered by speed, not hp. Write weakest().
- * The goblins aim cheap_shot at your weakest unit: the knight's taunt pulls it
- * onto him, and the cleric's cleanse takes the slime's weaken off.
+ * 3-2 Pecking Order. There is no answer to send here: an attack on the enemy with the
+ * least hp simply lands 50% harder. "enemies" is ordered by speed, not by hp, so the
+ * weakest one is not always first. The wiring is already done; what is left for you is weakest().
+ * The goblins aim cheap_shot at your weakest unit. The knight's taunt pulls it onto him
+ * instead, and the cleric's cleanse takes off the weaken that the slime's goo causes.
  */
 public class Submission implements Strategy {
-    /** Who fights: up to 3 ids from scouting.get("roster"). null: the level's own party. */
+    /**
+     * Who fights. Return up to 3 ids taken from the "id" of each Map in scouting.get("roster"),
+     * keeping the total of their wages within scouting.get("budget"). Return null to use the
+     * level's own party, which is what this does until you change it.
+     */
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }
@@ -21,9 +26,9 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) weakest(enemies).get("id"));
     }
 
-    /** The living enemy with the least "hp". */
+    /** Returns the enemy that has the least "hp" of all those still standing. */
     static Map<String, Object> weakest(List<Map<String, Object>> enemies) {
-        // TODO: compare ((Number) enemy.get("hp")).intValue() across all of them.
+        // TODO: compare ((Number) enemy.get("hp")).intValue() across all of the enemies, not just the first.
         return enemies.get(0);
     }
 }

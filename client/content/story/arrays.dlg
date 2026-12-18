@@ -1,23 +1,34 @@
 # Chapter 3, Arrays: the swarm nest, the pecking order and the gatehouse.
-# Bea keeps the stores, counts from zero and is hard to impress. The Warden guards the gate.
+# Bea keeps the stores and the chest, counts from zero, and lost her bees to the nest.
+# The Warden guards the gate and remembers the last person who paid.
+# The story, the voices and the standards every scene is held to: docs/story.md.
 
 === arrays.arrive
 @ enter arrays
 ? once
-Bea: You'll be Ada's commander. I'm Bea. I keep the stores. I used to keep bees.
-Bea: They went into the nest and came out as swarms. Now they sit in numbered rows. Arrays, Ada calls them.
-Bea: Numbering here starts at zero. The first one is number zero.
-Knight: Zero is the first. Noted.
+South of the camp, the old toll road runs between stone walls. A long storehouse is built into the hillside beside it, with shelves up to the rafters and labels in neat, square handwriting on everything. A broad woman is walking down the aisle with a lamp and a tally stick, and she doesn't turn around when you come in.
+Bea: You'll be Ada's new commander. She sent word. Shut the door behind you, the damp gets in.
+Bea: I'm Bea. I keep the stores for the whole Reach, plus the pay chest, plus the tab for what the Company owes. Ada's been paying me in promises for two winters, and I keep letting her. It's not charity. We want the same thing.
+Bea: You're here about the Gatehouse. So is everybody, and every one of them asks me first which shelf the grain is on.
+Cleric: Which shelf is the grain on?
+Bea: Shelf four.
+Cleric: But the first shelf by the door is labelled zero.
+Bea: It's how many steps in from the door. Shelf zero is right by the door, because it's no steps in. Shelf one is a step in. Shelf four is four steps in, and anyone who counts from the door will always find it. That's all an index is.
+Knight: So the fifth shelf along is shelf four!
+Bea: You'll do.
+Bea: I'll say this plainly, because Ada won't. The whole valley's dying because of that gate, and she can't see past it. I'd like her to stop being the only one who can't. Get me through, and I'll make sure she's paid what she's owed.
+Bea: Also, I can't count half this stock properly anymore. Some of it went off to the old nest this spring. It's down the road. That's where I'd start.
 
 # --- 3-1 Swarm Nest ---
 
 === nest.open
 @ open nest
 ? once
-Bea: Swarms. A swarm's body is an array, "values". Its crit wants the index of the smallest value. The index, not the value.
+Bea: It's a swarm. A row of bees, every bee carrying a number, held together by whichever number is smallest. The runt. Hit it and the whole row feels it.
+Bea: What you send me is where it sits, how many steps in from the door. The place, not the number. Plenty of people mix those up.
 -> briefing
-Bea: Out here everyone is paid. Each of your people has a wage, and each level on this side has a budget.
-Bea: If your party() picks people, their wages have to fit. Return null and you get the knight and the cleric. They fit.
+Bea: And a word about money. Everything that fights costs me. Every soldier draws a wage from the chest, and every job has a budget I won't go over.
+Bea: The Knight and the Cleric ride free, they're the Company. Anyone else, the book has to ask for by name, and their wages have to fit the budget. I'll tell you what each of them costs when you meet them.
 >> tutorial.crits
 
 === nest.first_look
@@ -25,8 +36,8 @@ Bea: If your party() picks people, their wages have to fit. Return null and you 
 ? level nest
 ? once
 -> body:e1
-Bea: Values along the top, indexes underneath, from zero.
-Bea: One pass. Keep the index of the smallest you've seen so far.
+Bea: The numbers are along the top. Underneath is how far in each one sits. Zero, one, two.
+Bea: Go down the row once. Keep the place of the smallest one you've seen so far. Every time you find a smaller one, that's the new place.
 
 === nest.poison
 @ replay damage
@@ -34,38 +45,38 @@ Bea: One pass. Keep the index of the smallest you've seen so far.
 ? event status poison
 ? once
 -> target
-Bea: That's the sting's poison. It takes hp at the start of each turn, for three turns.
-Cleric: Cleanse takes it off and heals a little. Command.use("cleanse").at("knight"), or whoever got stung.
+Bea: That's their sting. Poison takes hp at the start of each turn, for three turns.
+Cleric: Cleanse takes it off and heals a little too. Command.use("cleanse").at("knight"), or at whoever got stung.
 
 === nest.lost
 @ lost nest
 ? losses >= 2
 ? once
-Bea: Start with best = 0. For each i from 1, if values[i] < values[best], set best = i.
-Bea: Send best. Not values[best].
+Bea: Start with best at zero. Then for each place from one to the end, if the number there is smaller than the number at best, best becomes that place.
+Bea: When you reach the end, send best. Not the number at best. That's the mistake everyone makes.
 
 === nest.won.first
 @ won nest
 ? once
-Bea: One pass each time. Good.
-Bea nods, once.
+Bea: One pass, and one thing remembered. That's most of what there is to arrays.
+Bea nods, once, and looks at the empty nest a little longer than she needs to.
+Bea: They were good bees.
 
 === nest.won
 @ won nest
-Bea: Nest, {turns} turns. Best {best}.
+Bea: Nest cleared in {turns} turns. Your best is {best}.
 
 # --- 3-2 Pecking Order ---
 
 === pecking_order.open
 @ open pecking_order
 ? once
-Bea: This level has a rule of its own, on top of any crits.
+Bea: Some fields have a custom, a way of fighting that everybody on them follows whether they like it or not. Here it's the pecking order.
 -> briefing
-Bea: Rules are listed under RULES in the briefing. A rule holds for the whole level, on every attack.
-Bea: This one: hit whoever has the least hp, and the hit lands harder. There's nothing to send. It's judged by who you aim at.
-Bea: The enemies list is in speed order, not hp order. Look at all of them.
-Cleric: Picking on the weakest.
-Bea: The goblins do the same to you. Their cheap shot goes for whoever's lowest.
+Bea: It's under RULES in the briefing. A hit on whoever has the least hp lands harder. You don't send me anything for it, it just depends on who you hit.
+Bea: The list comes in speed order, not hp order, so the weakest one won't be at the front. Check all of them before you choose.
+Cleric: So we kick whoever's already down.
+Bea: They do it to you. They've been doing it for years. The goblins save their Cheap Shot for your lowest, and you've seen who that was.
 
 === pecking_order.right
 @ replay answer
@@ -74,7 +85,7 @@ Bea: The goblins do the same to you. Their cheap shot goes for whoever's lowest.
 ? event right true
 ? once
 -> target
-Bea: Least hp, extra damage. That's the rule paying out.
+Bea: Least hp, harder hit. That's the custom paying out.
 
 === pecking_order.wrong
 @ replay answer
@@ -83,21 +94,23 @@ Bea: Least hp, extra damage. That's the rule paying out.
 ? event right false
 ? once
 -> target
-Cleric: No bonus. Something else had less hp.
-Bea: Check every enemy's hp before you pick, not just the first in the list.
+Cleric: No bonus. Somebody else had less hp.
+Bea: Check all of them before you pick. Not just the first one on the list.
 
 === pecking_order.won
 @ won pecking_order
 ? once
-Bea: Lowest first, every turn. Good.
+Bea: Weakest first, every turn. That's the whole custom.
 
 # --- 3-3 Gatehouse ---
 
 === gatehouse.before
 @ before gatehouse
 ? once
-Bea: The Gatehouse. I know the warden from years back.
-Bea: He takes a toll on every blow. Pay it and your hit lands. Get it wrong and it bounces off.
+The road ends at the wall. The Gatehouse is a squat tower of black stone with the gate shut beneath it, and a pale figure is standing in front of it like a toll collector.
+Bea: That's the Warden. I've known him thirty years, since before I ran the stores, and he's never once been polite.
+Bea: He's what's holding the gate, not what shut it. He has one rule. Every hit struck in front of him pays a toll, and if it's paid right it lands. If it's paid wrong, it bounces.
+Bea: Ada's company spent a whole season hitting that gate as hard as they could. It was never the hits he wanted.
 
 === gatehouse.open
 @ open gatehouse
@@ -105,13 +118,13 @@ Bea: He takes a toll on every blow. Pay it and your hit lands. Get it wrong and 
 Warden: HALT. NO BLOW PASSES THIS GATE UNPAID.
 Warden: THE TOLL IS THE MEDIAN OF EVERY VALUE IN EVERY BODY BEFORE ME.
 Cleric: Does he always talk like that?
-Bea: Yes.
+Bea: Yes. You get used to it.
 -> briefing
-Bea: It's a rule, like the pecking order, but a strict one: with the wrong median, the attack bounces. Pay it with .rule("median", 21.5).
-Bea: Take every value from every body, worms and swarms both. Sort them and take the middle. With an even count, it's the mean of the two middle values.
+Bea: It's a custom, like the pecking order, except this one's strict. Get the median wrong and the hit bounces. You pay it by adding it to the order, like this: .rule("median", 21.5).
+Bea: Take every value from every body in front of you, worms and swarms both, and put them in one pile. Sort it. The middle one is the toll. If there's an even count, it's halfway between the two in the middle, and you don't round it. 21.5 is 21.5.
 -> editor
-Bea: Crits still count. Both go on the one order: .crit(4).rule("median", 21.5).
-Bea: A crit changes a body, so work the toll out again every turn.
+Bea: Crits still count. They go on the same order: .crit(4).rule("median", 21.5).
+Bea: A crit changes a body, so work out the toll again every turn. The starter gathers the values for you. What's left is median().
 
 === gatehouse.bounce
 @ replay blocked
@@ -119,21 +132,23 @@ Bea: A crit changes a body, so work the toll out again every turn.
 ? once
 -> target
 Warden: TOLL UNPAID. THE BLOW IS REFUSED.
-Cleric: Wrong median. Check the even case, and check we counted every body, not just the one we hit.
+Cleric: Wrong median. Check the even case first, and then check you counted every body, not just the one we hit.
 
 === gatehouse.lost
 @ lost gatehouse
 ? losses >= 2
 ? once
-Bea: Every node in each worm, every value in each swarm. Put them all in one list, then sort it.
-Bea: If you're sure and it still bounces, print the list. Usually a worm got missed.
+Bea: Every link's value in each worm, every number in each swarm, all in one pile before you sort. Not each body on its own.
+Bea: If you're sure about the method and it still bounces, print the pile and count it by hand. Nine times out of ten, a worm got missed.
 
 === gatehouse.won.first
 @ won gatehouse
 ? once
-Warden: THE TOLL IS PAID. PASS.
-Knight: The gate is open. Ada should know.
-Bea: Go and tell her. She's waited long enough.
+Warden: TOLL PAID. PASS.
+Warden: ONE HAS PAID THIS BEFORE YOU. A SERGEANT AND SIX. THEY WENT IN. NOBODY HAS PAID SINCE.
+Bea: A sergeant. That'll be Hale.
+Knight: The gate's open, commander! Ada needs to hear this.
+Bea: Go and tell her yourself. She'll want to see your face when you say it.
 
 === gatehouse.won
 @ won gatehouse
@@ -144,26 +159,27 @@ Warden: TOLL PAID IN {turns} TURNS. PASS.
 === mimic_row.before
 @ before mimic_row
 ? once
-Bea: Past the gate, the road runs through a market. Half the stalls aren't stalls.
-Bea: Sorted rows of numbers. Mimics. They sit in order so you'll waste your afternoon reading them.
+Inside the wall is a long street, and the street is a market. Stalls line both sides with their awnings still up and their shelves still full, under three years of dust. Nothing moves.
+Bea: Don't buy anything. Half those stalls aren't stalls. They're mimics, laid out as long rows of numbers, sorted, so you'll stand there reading them one by one until the afternoon's gone.
+Bea: I've been doing this a long time, and I'd still rather not walk into that street without a plan.
 
 === mimic_row.open
 @ open mimic_row
 ? once
-Bea: A mimic's body is a sorted array, plus a target. The crit is the index of the target.
+Bea: A mimic's row is sorted, smallest to largest, and somewhere in it is the number it's pretending to be, its target. The weak point is wherever that sits. How many steps in from the door.
 -> briefing
-Bea: You could read every value until you find it. Don't. It's sorted.
-Bea: Look at the middle one. Too small, the target is on the right. Too big, the left. Throw the other half away.
+Bea: You could walk the row from the door until you find it. Don't. It's sorted. Go to the middle.
+Bea: If the middle is too small, the target's further in, so throw away everything before it. If it's too big, throw away everything after. Then do the same to what's left.
 -> editor
-Bea: Each look halves what's left. Fifteen values: four looks at most.
+Bea: Every look cuts the row in half. Fifteen numbers take four looks at most, and a million take twenty.
 
 === mimic_row.first_look
 @ replay intent
 ? level mimic_row
 ? once
 -> body:e1
-Bea: Sorted, left to right. The target's in there.
-Bea: Middle first. Then half. Then half again.
+Bea: Smallest to largest, left to right. The target's in there somewhere.
+Bea: Middle first. Then the middle of the half that's left. Then again.
 
 === mimic_row.right
 @ replay answer
@@ -172,7 +188,7 @@ Bea: Middle first. Then half. Then half again.
 ? event right true
 ? once
 -> target
-Bea: That's its place. It'll redraw, a new row and a new target.
+Bea: That's its place. Watch, it redraws itself. New row, new target, so you'll need to search again.
 
 === mimic_row.wrong
 @ replay answer
@@ -181,24 +197,26 @@ Bea: That's its place. It'll redraw, a new row and a new target.
 ? event right false
 ? once
 -> target
-Bea: Not that index. Count from zero, and send the index, not the value.
+Bea: Not its place. Count from zero, and send the place, not the number.
 
 === mimic_row.lost
 @ lost mimic_row
 ? losses >= 2
 ? once
-Bea: lo = 0, hi = size - 1. While lo <= hi: mid = (lo + hi) / 2.
-Bea: values[mid] equal to target, return mid. Smaller, lo = mid + 1. Larger, hi = mid - 1.
+Bea: lo is zero. hi is the last place. While lo is no more than hi, look at mid, which is lo plus hi, halved.
+Bea: If the number at mid is the target, send mid. If it's smaller, lo becomes mid plus one. If it's bigger, hi becomes mid minus one.
 
 === mimic_row.won.first
 @ won mimic_row
 ? once
-Bea: Half, half, half. Good.
+Bea: Half, then half, then half. That's the whole trick.
 Bea nods, once.
+Knight: Commander, there's a light on in one of those windows!
+Bea: That's Harrow. Somebody's home.
 
 === mimic_row.won
 @ won mimic_row
-Bea: Mimics down in {turns} turns.
+Bea: Mimics down in {turns} turns. Your best is {best}.
 
 # --- Bea ---
 
@@ -206,35 +224,34 @@ Bea: Mimics down in {turns} turns.
 @ talk bea
 ? cleared mimic_row
 ? once
-Bea: Binary search. A sorted row, and each look throws half away. Remember it for anything sorted.
+Bea: Binary search. A sorted row, and every look throws half of it away. Keep it for anything that comes in order.
 
 === bea.gate
 @ talk bea
 ? cleared gatehouse
 ? once
 Bea: So he let you through.
-Bea: I was there the day Ada's company gave up on that gate. She won't tell you what this means to her. It means a lot.
+Bea: I was there the night the company gave up on that gate. Ada sat on an upturned barrel for an hour and didn't say a word. She won't tell you what it means to her, so I will. A lot.
 
 === bea.median
 @ talk bea
 ? cleared pecking_order
 ? once
-Bea: The Gatehouse wants a median. Sort everything and take the middle.
-Bea: Even count: the mean of the two middle values. Don't round it. 21.5 is 21.5.
+Bea: The gate wants a median. Sort everything and take the middle.
+Bea: With an even count, it's halfway between the middle two. Don't round it.
 
 === bea.scan
 @ talk bea
 ? cleared nest
 ? once
-Bea: Keep the index of the best one so far. Most array work is that: one pass, one thing remembered.
+Bea: Keep the place of the best one so far. Most of what you'll do with a row is that. One pass, one thing remembered.
 
 === bea.hello
 @ talk bea
 ? once
-Bea: An array is a row of boxes, numbered from zero. Box 3 is the fourth box.
-Knight: Box 3 is the fourth box.
-Bea: Remember that at the nest.
+Bea: The nest is down the road, past the third marker. Don't go in picking at single bees. Look at the whole row once, then decide what you want from it.
+Bea: And keep the Cleric near the front. They sting.
 
 === bea.again
 @ talk bea
-Bea: Count from zero. One pass, keep the best so far. For the gate, sort it all and take the middle.
+Bea: Count from zero. For most things, one pass and keep the best so far. For the gate, sort everything and take the middle.
