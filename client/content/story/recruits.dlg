@@ -18,14 +18,10 @@ Mira: Come and find me afterward.
 ? once
 ? not recruited mira
 Mira hops down from her boulder.
-Mira: You're the one who beat the wraiths. I watched from here. I just wanted to know who I was looking at.
-Mira: Mira. Hedge-mage, for hire, between employers right now. I've had two this year, and neither of them knew what mana was.
-Knight: What's mana?
-Mira: Think of it as a purse. Everything I cast comes out of it, it refills slowly, and when it's empty I'm just a woman standing in a field with her hands out.
-Mira: Both of them had me dry by the second fight. They charged in, spent everything on the first thing they saw, and then wondered why I was standing there with nothing.
-Cleric: That sounds awful.
-Mira: It was. So here's what I want. Someone who checks the purse before they give orders. I'd take that over a bigger wage, and the wage is two a job.
-Mira: I've watched your Knight do exactly what he's told, so the whole outfit depends on you. Show me you can count, and I'll think about it.
+Mira: You're the one who beat the wraiths. Mira, hedge-mage, for hire. My last two employers had me dry by the second fight.
+Knight: Dry of what?
+Mira: Mana. It's a purse. Every cast comes out of it, it refills slowly, and when it's empty I'm just standing there with my hands out.
+Mira: So I want someone who checks the purse before giving orders. Two a job. Show me you can count.
 >> mira.offer
 
 === mira.offer

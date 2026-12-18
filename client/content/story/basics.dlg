@@ -9,31 +9,11 @@
 @ enter basics
 ? once
 Ada waves you over from a table buried in paperwork.
-Ada: There you are. You're the new commander, right? I'm Ada. I run Tallow Camp, which means supplies, paperwork and complaints. Mostly complaints.
-You say hello. Ada shakes your hand without looking up.
-Ada: Sorry about the mud. It never really dries out here.
-You ask what the camp is for.
-Ada: This is the camp of the Lantern Company. We're a small outfit that takes jobs along the road, and right now we're about as broke as a company can get.
-Ada: The road east goes to Harrow, the big market town. The whole valley used to sell everything there, grain, wool, rope, you name it. A few years ago the gate shut, and nobody's gotten in or out since. No market, no money.
-Cleric: And we owe half the valley.
-Ada: Mostly Bea. You'll meet her. Anyway, the merchants downriver want that market back, so they've made us an offer. Open the gate, and they clear the camp's debts. That's the whole job.
-You ask who "we" is.
-Ada: Right, sorry. You're looking at the whole company, more or less. That's the Cleric.
-Cleric: Hi. I'm a healer, technically, but nobody's hired me to heal in a long time, so I mostly swing this mace.
-Ada: And the one with the lantern is the Knight.
-Knight: Commander! A pleasure. I'd shake your hand, but I'm holding the lantern.
-You ask why he's holding a lantern.
-Ada: I asked him to hold it for a minute while I found the matches.
-Knight: That was this morning, and nobody's told me I can put it down. It's a good lantern, so I don't mind.
-Ada: Anyway. Those two are your party. They're good people, and they'll follow any order you give them, word for word. Nothing more, nothing less.
-Ada hands you a thick book. You take it.
-Ada: This is the order book. I'm told it's written in the ancient language of Java.
-Ada: Every turn, the Knight and the Cleric check the book to see what to do, and they do it. So if you want something done, you have to spell it out.
-Knight: Even if it's a silly order?
-Ada: Especially then. That's how we found out about the river.
-Knight: The book said "walk forward".
-Cleric: It did. For ten minutes.
-Ada: Your first stop is the Training Yard, behind the tents. There's a straw dummy there, and it's harmless. Go see what the book can do.
+Ada: You're the new commander? I'm Ada. I run Tallow Camp for the Lantern Company: supplies, paperwork and complaints. Mostly complaints.
+Ada: The road east goes to Harrow. Its gate's been shut for years, so the valley's broke and we're in debt. The merchants will clear it if we open that gate.
+Ada: Those two are your party, the Cleric and the Knight. They'll follow any order word for word. Nothing more, nothing less.
+Knight: Commander! I'd shake your hand, but I'm holding the lantern.
+Ada: This is the order book, written in the ancient language of Java. Every turn they check it and do what it says. Start at the Training Yard, behind the tents.
 Walk with the arrow keys or WASD, and press E at a stop to go in.
 
 # --- 1-1 Training Yard ---

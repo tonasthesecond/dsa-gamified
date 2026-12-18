@@ -7,18 +7,12 @@
 @ enter arrays
 ? once
 Bea walks down a storehouse aisle carrying an empty crate and doesn't turn around.
-Bea: You'll be Ada's new commander. She sent word. Shut the door behind you, the damp gets in.
-Bea: I'm Bea. I keep the stores for the whole valley, and the pay chest, and the tab for what the camp owes. Ada's been paying me in promises for two winters.
-Cleric: Why do you keep letting her?
-Bea: If she's right, I get paid. If she's wrong, I'd have lost it anyway.
-Knight: What happens when the gate opens?
-Bea: The merchants pay off the camp's debts, and most of those are to me. Harrow's market comes back, and I can sell something besides what's on these shelves.
-Bea: So I want the gate open, same as everybody. The difference is I hold the chest. Anyone you hire gets paid out of it, and I won't pay for a crowd.
-Bea: Also, every one of you will ask me which shelf the grain is on, so I'll save you the trouble. Shelf four.
-Cleric: But the first shelf by the door is labelled zero.
-Bea: It's how many steps in from the door. Shelf zero is by the door, because it's no steps in. Shelf one is a step in. Shelf four is four steps in.
+Bea: Ada's new commander. Shut the door, the damp gets in. I'm Bea. I keep the stores, the pay chest and the camp's tab.
+Bea: Gate opens, the merchants pay what the camp owes me. So I want it open. Anyone you hire is paid from my chest, and I won't pay for a crowd.
+Cleric: The first shelf by the door is labelled zero.
+Bea: It's how many steps in from the door. Shelf zero is no steps in. Shelf four is four steps in.
 Knight: So the fifth shelf along is shelf four!
-Bea: You'll do. The old nest down the road has swarms in it, and they sting. Start there.
+Bea: You'll do. The old nest down the road has swarms. They sting. Start there.
 
 # --- 3-1 Swarm Nest ---
 

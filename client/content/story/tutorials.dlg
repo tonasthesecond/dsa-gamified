@@ -116,10 +116,9 @@ Ada: That's {losses} tries. Read the briefing again, slowly. Then walk the first
 === tutorial.party
 ? once
 Ada catches up with you on the road, the order book open in her hands.
-Ada: Before you head out with anyone new, we need to talk about party(). Recruits don't tag along on their own. The game asks that method once, before the first turn, who's coming.
-Cleric: Is it already in the book?
-Ada: From the burrow on, every stub has one. It returns null, which means the level's usual pair, so nothing changes until you edit it.
+Ada: Recruits don't tag along on their own. Before the first turn, the game asks party() who's coming.
+Ada: From the burrow on, every stub has one. It returns null, which means the level's usual pair.
 Knight: What does it get?
 Ada: scouting, a Map with your roster, the enemies and the level's rules. Return up to three ids, like List.of("knight", "mira").
 Cleric: And what stops us bringing everyone?
-Ada: Bea, who keeps the pay chest. She won't pay for a crowd. Each person on the roster has a "wage" in scouting, and the level has a "budget", which is null when there's no limit. Add up the wages of whoever you pick, and keep the total at or under the budget.
+Ada: Bea. Each person in scouting has a "wage", and the level has a "budget", null when there's no limit. Keep the total wage at or under it.

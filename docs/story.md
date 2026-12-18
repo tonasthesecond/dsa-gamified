@@ -10,7 +10,7 @@ teaching the code.
 Modern, casual English with contractions. Java is named openly as a quaint
 ancient craft ("the order book is written in the ancient language of Java").
 The party does what the book says, word for word, played for humour (the
-river). Narration is one short plain action line. Scenes are chatty, with
+Knight still holding the lantern). Narration is one short plain action line. Scenes are chatty, with
 back-and-forth and reactions. The Warden stays ALL CAPS with no contractions.
 No stock quips, no recap or thesis lines.
 
@@ -53,5 +53,6 @@ order (rows) -> gatehouse (the median toll opens the gate) -> mimic row.
 4. Stay in the fiction: characters react to the world, not to the curriculum.
 5. Teach one idea where it's needed and let the screen point (`-> editor`). Give the exact code wording once.
 6. Hint ladder on failure: first loss reacts, second says the method, third nearly spells it out. Never repeat a hint. Error outcomes get their own lesson. Hints point only at what the stubs and the Codex really contain (`decide()`, the named blank function, the "Simple strategies" page); the stubs are short, so the dialogue never refers to helpers, TODOs or wired-up loops that are not there. Each chapter level has a `<level>.lost.first` reaction; a `lost.third` scene is `once`, so a hint never blocks later retries.
-7. Keep scenes chatty enough that nothing reads clipped; cut repetition, never context.
+7. Keep scenes chatty enough that nothing reads clipped; cut repetition, never context. Arrivals and recruit
+   introductions stay at about eight lines: who, the goal, what the player needs to do next.
 8. No stock quips ("Wonderful.", "Lovely.", "I know, right?").
