@@ -16,7 +16,7 @@ Mira: And I'm on the clock, so let's not stand around.
 === mira.wait
 @ talk mira
 ? not cleared ford
-A woman in a travelling cloak sits on a boulder by the ford, counting on her fingers.
+A woman in a travelling cloak sits on a boulder by the ford.
 Mira: Don't mind me. I'm watching the water. You cross first, and I'll see how it goes.
 Mira: Come and find me afterward.
 
@@ -25,7 +25,7 @@ Mira: Come and find me afterward.
 ? cleared ford
 ? once
 ? not recruited mira
-Mira hops down from her boulder, still counting something on her fingers.
+Mira hops down from her boulder.
 Mira: You're the one who beat the wraiths. I watched from here. I just wanted to know who I was looking at.
 Mira: Mira. Hedge-mage, for hire, between employers right now. I've had two this year, and neither of them knew what mana was.
 Cleric: What's mana?
@@ -66,6 +66,13 @@ Mira: So check my mana before you decide. Under three, Meditate. Otherwise, Fire
 Mira: That's what I was talking about. I didn't have the mana, so nothing happened and the turn got spent.
 Mira: Nothing broke. A wrong skill order costs you the turn and that's it.
 
+=== trial_mira.lost.third
+@ lost trial_mira
+? not outcome error
+? not outcome compile_error
+? losses >= 3
+Mira: Third time. It's one if. If mana is under 3, return the meditate order. Otherwise, return the fireball order you already have.
+
 === trial_mira.lost
 @ lost trial_mira
 ? not outcome error
@@ -98,7 +105,7 @@ Wren: I'll shoot whatever's in the street.
 === wren.wait
 @ talk wren
 ? not cleared pecking_order
-Wren is sitting very still on a stack of crates by the road, a long bow across her knees.
+Wren sits very still on a stack of crates by the road.
 Wren: Clear the field first. I'll watch.
 Wren: Then we can talk.
 
@@ -107,11 +114,11 @@ Wren: Then we can talk.
 ? cleared pecking_order
 ? once
 ? not recruited wren
-Wren hasn't moved from her crates. She follows you with her eyes as you come up the road.
+Wren watches you come up the road.
 Wren: I watched the field. You look at all of them first. Most don't.
 Cleric: Most people don't look at all the enemies before they swing?
 Wren: Most go for the nearest. I loose four arrows a turn, and if they go in the wrong order, I've wasted them. I don't waste arrows. I make every one myself.
-Wren: What I want is someone who ranks before acting. Not the nearest. The one that matters, in the order it matters.
+Wren: What I want is someone who works out the order before the first arrow goes. The one that matters most, then the next.
 Knight: How do you know which one matters?
 Wren: Count their hp. Then rank them.
 Wren: I'm the most expensive on your roster. Three a job.
@@ -148,6 +155,14 @@ Wren: So sort them by hp, lowest first, and name them in that order. Their hp ch
 -> wren
 Wren: It stopped. That target had less hp than the one before it, so everything after it stayed in the quiver. Check your sort.
 
+=== trial_wren.lost.third
+@ lost trial_wren
+? not outcome error
+? not outcome compile_error
+? losses >= 3
+Wren: Third time. Sort a copy of the list so that the lowest hp comes first. Compare two enemies by their hp, and the lower one goes ahead. Either List.sort with a comparator or a swap loop works.
+Wren: Name the first four of the sorted list. The starter already does that part.
+
 === trial_wren.lost
 @ lost trial_wren
 ? not outcome error
@@ -160,7 +175,7 @@ Wren: Find the arrow that stopped the volley. Print the hp of the target before 
 @ won trial_wren
 ? once
 Wren: Four arrows, four hits. Nothing wasted, nothing shot twice.
-Wren: Most commanders spend my arrows on whatever's closest. You sorted first. That's why I'll come.
+Wren: You did the work before the volley, not during it. That's why I'll come.
 >> tutorial.party
 
 === trial_wren.won.again
@@ -186,6 +201,14 @@ Pip: The ogre hits hard, so find its knot first and pull it before anything else
 -> pip
 Pip: Nothing happened! Either the rope isn't that long, or whoever was on that knot is already down.
 Pip: A pulled knot comes off, so everything behind it moves up by one. Count again from the head every turn, starting at 0.
+
+=== trial_pip.lost.third
+@ lost trial_pip
+? not outcome error
+? not outcome compile_error
+? losses >= 3
+Pip: Three. Okay. Start k at 0 and cur at the rope's head. While the knot at cur isn't tied to your target, add one to k and move cur to its next. If cur ever becomes null, return -1. When you stop, return k.
+Pip: Look each knot up in nodes by its id, the same way you did with the worm.
 
 === trial_pip.lost
 @ lost trial_pip

@@ -56,10 +56,10 @@ bites its own tail. A mimic is a sorted row copying something real. The crit is
 | Pressure | ford | The book must keep people alive, not only kill things |
 | Choice | `ford.won.first` | The road forks: Pip north, Bea south |
 | Secret | `ford.won.first` | Ada's guess: the gate wants something, from both chains and rows |
-| Hope | `pip.rope` (required: the Gatehouse needs both chapters) | Pip's rope through the tunnel is pulled from the far end: three tugs, which the company used to mean "all well" |
+| Hope | `pip.rope` (required: the Gatehouse needs both chapters) | Pip's rope through the tunnel is pulled from the far end: three tugs, which the company used to mean "all well"; Ada tells the story in `ada.tugs` (Hale pulled slow, everyone else fast) |
 | Cost | nest | The swarms were Bea's bees |
 | Opening | `gatehouse.won.first/.ada` | The Warden: "a sergeant and six... no one has come out"; Ada closes the ledger, the Knight offers the lantern |
-| Hook out | `mimic_row.won.first`, `ada.harrow` | A lamp in a window in Harrow; the merchants' debts clear once the company is through |
+| Hook out | `mimic_row.won.first`, `ada.harrow` | A lamp in a window in Harrow; the merchants' clerk arrives Thursday to witness the company in the town, or the offer leaves with him |
 
 Money is real: the contract pays the camp, Bea holds the chest, every recruit has
 a wage and every job a budget. That is the fiction for `budget` and `wage`.

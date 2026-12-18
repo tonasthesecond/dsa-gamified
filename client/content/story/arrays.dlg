@@ -7,11 +7,13 @@
 === arrays.arrive
 @ enter arrays
 ? once
-Bea is walking down a storehouse aisle with a lamp and a tally stick. She doesn't turn around.
+Bea walks down a storehouse aisle with a lamp and doesn't turn around.
 Bea: You'll be Ada's new commander. She sent word. Shut the door behind you, the damp gets in.
-Bea: I'm Bea. I keep the stores for the whole valley, plus the pay chest, plus the tab for what the camp owes. Ada's been paying me in promises for two winters, and I keep letting her.
+Bea: I'm Bea. I keep the stores for the whole valley, and the pay chest, and the tab for what the camp owes. Ada's been paying me in promises for two winters.
 Cleric: Why do you keep letting her?
-Bea: If she's right, I get paid. If she's wrong, I'd have lost it anyway. The merchants downriver pay the camp's debts once a company gets through the gate and into Harrow. The camp owes me most of them. And once Harrow's market is back, I can sell something besides what's on these shelves.
+Bea: If she's right, I get paid. If she's wrong, I'd have lost it anyway.
+Knight: What happens when the gate opens?
+Bea: The merchants downriver pay off the camp's debts, and most of those are to me. Harrow's market comes back, and I can sell something besides what's on these shelves.
 Bea: So I want the gate open. Same as everybody. The difference is I've got a chest to pay you out of.
 Knight: Is that honey I smell?
 Bea: Was.
@@ -38,6 +40,9 @@ Cleric: So we aim for the runt.
 Bea: You tell me where it sits. How many steps in from the door.
 Knight: The number it's carrying?
 Bea: No. The place. Plenty of people mix those up.
+Knight: So if the book says "bee number 3", I hit the bee with 3 on it?
+Bea: You'd hit whoever's standing in place 3.
+Knight: Understood. I'd like it noted I'd have gone with the first one.
 -> briefing
 >> tutorial.crits
 
@@ -58,6 +63,14 @@ Bea: Zero's the one by the door. Nothing in front of it.
 -> target
 Bea: That's their sting. Poison takes hp at the start of each turn, for three turns.
 Cleric: Cleanse takes it off and heals a little too. Command.use("cleanse").at("knight"), or at whoever got stung.
+
+=== nest.lost.third
+@ lost nest
+? not outcome error
+? not outcome compile_error
+? losses >= 3
+Bea: Three. Here's all of it. Make best a place, and start it at 0. Go through places 1 to the end. At each one, if its number is smaller than the number at best, best becomes this place.
+Bea: After the loop, send best. It's a place, so it's a small whole number, and never the bee's own number. The starter's comment shows how to read a number out of the list.
 
 === nest.lost
 @ lost nest
@@ -123,8 +136,16 @@ Bea: Least hp, harder hit. That's the field paying out.
 ? event right false
 ? once
 -> target
-Cleric: No bonus. Somebody else had less hp.
-Bea: Look at the list again. The one you picked isn't the lowest.
+Cleric: That one landed soft. No bonus.
+Bea: Somebody on that field was lower. Read the whole list, not just the front of it.
+
+=== pecking_order.lost.third
+@ lost pecking_order
+? not outcome error
+? not outcome compile_error
+? losses >= 3
+Bea: Three. Take the first enemy as your weakest so far. Go through the rest, and whenever one has less hp than your weakest, it becomes the new weakest.
+Bea: Return it after the loop is done, never inside it. And return the enemy itself, the whole Map, not just its id.
 
 === pecking_order.lost
 @ lost pecking_order
@@ -153,14 +174,15 @@ Bea: Field cleared in {turns} turns. Best is {best}.
 === gatehouse.before
 @ before gatehouse
 ? once
-The road ends at a black stone tower, with a pale figure standing in front of the shut gate.
-Bea: That's the Warden. I've known him thirty years, since before I ran the stores. He's never once been polite.
+A pale figure stands in front of the shut gate.
+Bea: That's the Warden. The black tower behind him is the Gatehouse, and I've known him thirty years. He's never once been polite.
 Cleric: Is he the one who shut it?
 Bea: Nobody knows who shut it. He holds it. That's all he does.
 Bea: The Company hit that gate for a whole season, with everything they had. It never cared.
-Cleric: And Pip's rope went under this wall, and somebody on the other side pulled it back. So somebody's alive in there.
-Bea: Ada told me about the rope. Three tugs, she said. Slow.
-Knight: Then that's one more reason to get the gate open.
+Cleric: Did Ada tell you about the rope?
+Bea: Three tugs. Slow. She said it twice, like Pip did.
+Knight: Should I knock?
+Bea: He doesn't answer anything but the toll.
 
 === gatehouse.open
 @ open gatehouse
@@ -188,6 +210,14 @@ Bea: Then the toll changes with it. The starter gathers the values for you. What
 -> target
 Warden: TOLL UNPAID. THE BLOW IS REFUSED.
 Cleric: Wrong median. Was the pile even? Then the toll sits halfway between the two in the middle.
+
+=== gatehouse.lost.third
+@ lost gatehouse
+? not outcome error
+? not outcome compile_error
+? losses >= 3
+Bea: Three. All of it. The starter already gathers every value into one list. Sort a copy of it. If the count is odd, the answer is the one at the middle place, which is count divided by two.
+Bea: If the count is even, add the two middle ones, at count/2 minus one and count/2, and divide by 2.0. The .0 matters, or you'll lose the half.
 
 === gatehouse.lost
 @ lost gatehouse
@@ -224,7 +254,7 @@ Knight: Ada, would you like the lantern? I've been holding it for you since noon
 Ada: Keep it. We'll need it inside.
 Cleric: She's coming in with us?
 Ada: Once I've squared the camp's books. I'm not leaving them half open.
-Bea: I'm coming up too. Someone has to count what's in there.
+Bea: I'll be right behind you. Someone has to count what's in there.
 Ada: A whole season with rams and ladders, and all it wanted was arithmetic.
 Ada: Hale never told me where he learned it.
 
@@ -237,11 +267,11 @@ Warden: TOLL PAID IN {turns} TURNS. PASS.
 === mimic_row.before
 @ before mimic_row
 ? once
-Inside the wall, a long street of shuttered stalls lies under three years of dust.
+A long street of shuttered stalls lies under three years of dust.
 Knight: Commander, the lantern's earned its keep. It's the only light on this whole street.
 Cleric: It's noon.
 Knight: It's very dark.
-Bea: Don't buy anything. Half those stalls aren't stalls. They're mimics, laid out as long rows of numbers, sorted, so you'll stand there reading them one by one until the afternoon's gone.
+Bea: Don't buy anything. Half those stalls aren't stalls. They're mimics, and each one is copying a long row of sorted numbers. They'll let you stand there reading it one number at a time until the afternoon's gone.
 Bea: I've been doing this a long time, and I'd still rather not walk into that street without a plan.
 
 === mimic_row.open
@@ -286,6 +316,8 @@ Cleric: It's got a whole new row.
 ? once
 -> target
 Bea: Not its place. Count from zero, and send the place, not the number.
+Knight: I went to place 7 exactly as asked.
+Cleric: He did. Nobody's blaming the walking.
 
 === mimic_row.lost.first
 @ lost mimic_row
@@ -310,11 +342,13 @@ Bea: If the number at mid is the target, send mid. If it's smaller, lo becomes m
 Knight: Commander, there's a light on in one of those windows!
 Bea: That's Harrow. Somebody's home.
 Cleric: Somebody lit a lamp in a market that's been shut for three years.
-Bea: A rider caught up with me at the gate. The merchants downriver say the camp's debts clear once the company's been through. Through, not just to the gate. All the way into the town.
+Bea: A rider caught up with me at the gate. The merchants' clerk is on the road behind him, and he'll be here by Thursday to witness the company in the town. If the market's still shut when he arrives, the offer goes home with him.
+Cleric: Thursday's soon.
+Bea: It is.
 Cleric: And Hale?
 Bea: I don't know. Ask the lamp.
 Ada has come up the street behind you with her ledger. She looks at the window for a long time.
-Knight: Ada! You made it. Would you like the lantern? It's the only light on this street, apart from that window.
+Knight: Ada! You made it. Would you like the lantern?
 Ada: I said keep it, at the gate. I've changed my mind.
 Ada takes the lantern.
 Ada: I told the baker I'd settle up by Thursday. He's going to be annoyed.
@@ -331,9 +365,10 @@ Bea: Mimics down in {turns} turns. Best is {best}.
 @ talk bea
 ? cleared mimic_row
 ? once
-Bea is back at the storehouse, with a half-packed crate at her feet and the door shut behind her.
-Bea: That lamp. I know that window. It's the chandler's. Whoever lit it knew where the oil was kept.
-Bea: My sister's stall is the one next door. She'd have known where the oil was too. I won't say any more, in case I'm wrong.
+Bea is at the storehouse door, a lamp in one hand, looking east.
+Bea: My sister keeps the stall next door to the chandler's, on the far side of that wall. I write her every month. She's never written back.
+Bea: That lamp is in the chandler's window. Whoever lit it knew where the oil was kept.
+Bea: Her stall's right beside it, so she'd have known too. I won't say more, in case I'm wrong.
 
 === bea.gate
 @ talk bea
@@ -362,10 +397,11 @@ Bea: There's a field further down the road, with goblins in it. That's the next 
 
 === bea.hello
 @ talk bea
+? not cleared nest
 ? once
 Bea: The nest is down the road, past the third marker. Don't go picking at single bees. Look at the whole row once, then decide what you want from it.
 Bea: And keep the Knight in front. They sting, and he's the one who'll take it.
-Bea: My sister's on the far side of that wall. Stall next to the chandler's. I write her every month.
+Bea: My sister's on the far side of that wall. Stall next to the chandler's. I write her every month. She doesn't write back.
 
 === bea.again
 @ talk bea

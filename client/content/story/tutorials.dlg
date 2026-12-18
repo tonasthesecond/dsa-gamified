@@ -51,6 +51,8 @@ Cleric: That's the idea. A heal stops at max hp, so don't spend one on someone w
 
 === tutorial.first_guard
 @ replay guard
+? not seen ford.fade
+? not seen burrow.coil
 ? once
 -> target
 Knight: So it's a shield that wears off?
@@ -95,9 +97,7 @@ Ada: Watch it again, and use Step to go one action at a time. Find the turn wher
 @ lost *
 ? losses >= 3
 ? once
-Ada: That's {losses} tries. Read the briefing again, slowly. Then work out by hand what the book returns on the first turn, and check it against what the briefing asks for.
-Ada: Then go find whoever's keeping an eye on this stretch of road. A "!" over someone means they've got something new to say.
-# --- Bringing recruits along ---
+Ada: That's {losses} tries. Read the briefing again, slowly. Then walk the first turn by hand on paper, with the replay log open beside you, and write down what the book returns. Check it against what the briefing asks for.
 
 # Chained from each trial's win, once; Ada catches the player up on the road.
 === tutorial.party
