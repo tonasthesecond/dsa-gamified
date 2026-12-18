@@ -13,7 +13,7 @@ func _ready() -> void:
 	_broken_files()
 	_campaign()
 	await _drafts()
-	_font_size()
+	_views()
 	await _editor()
 	await _screens()
 	_clean()
@@ -143,26 +143,30 @@ func _drafts() -> void:
 	game.queue_free()
 
 
-## The font size survives a reload; a save without it (or with it broken) still loads.
-func _font_size() -> void:
+## Caret, scroll and font size survive a reload; a save without them (or with them broken) still loads.
+func _views() -> void:
 	_clean()
 	Progress.use_file(FILE)
-	_check("fresh: theme font", Progress.editor_font_size(), 0)
+	_check("fresh: no view, theme font", [Progress.view("camp"), Progress.editor_font_size()], [{}, 0])
+	Progress.save_view("camp", {"line": 7, "column": 3, "scroll": 2.5})
 	Progress.set_editor_font_size(18)
 	Progress.use_file(FILE)
+	_check("reload: the view is kept", Progress.view("camp"), {"line": 7, "column": 3, "scroll": 2.5})
 	_check("reload: the font size is kept", Progress.editor_font_size(), 18)
 	var older := {"version": 5, "cleared": {}, "drafts": {"camp": "code"}, "at": "", "flags": {}, "results": {}, "recruited": {}}
 	_write(FILE, JSON.stringify(older))
 	Progress.use_file(FILE)
-	_check("a save from before font_size loads as it was", [Progress.draft("camp", ""),
-		Progress.editor_font_size(), FileAccess.file_exists(FILE + ".bak")], ["code", 0, false])
+	_check("a save from before views loads as it was", [Progress.draft("camp", ""), Progress.view("camp"),
+		Progress.editor_font_size(), FileAccess.file_exists(FILE + ".bak")], ["code", {}, 0, false])
+	older.views = {"camp": "nonsense", "burrow": {"line": "x"}}
 	older.font_size = "big"
 	_write(FILE, JSON.stringify(older))
 	Progress.use_file(FILE)
-	_check("a broken font size is ignored, the save kept", [Progress.draft("camp", ""), Progress.editor_font_size()], ["code", 0])
+	_check("broken views and font size are ignored, the save kept", [Progress.draft("camp", ""), Progress.view("camp"),
+		Progress.view("burrow"), Progress.editor_font_size()], ["code", {}, {"line": 0, "column": 0, "scroll": 0.0}, 0])
 
 
-## The editor: auto-closed brackets, Ctrl+/ comments, Tab indents, text size.
+## The editor: auto-closed brackets, Ctrl+/ comments, Tab indents, text size, the caret kept per level.
 func _editor() -> void:
 	_clean()
 	Progress.use_file(FILE)
@@ -233,7 +237,32 @@ func _editor() -> void:
 	_check("a new editor opens at the kept size", sized.battle.code_panel.font_size(), 20)
 	sized.queue_free()
 
+	var long := "\n".join(range(200).map(func(i: int) -> String: return "int v%d = %d;" % [i, i]))
+	panel.set_source(long)
+	editor.set_caret_line(150)
+	editor.set_caret_column(6)
+	editor.scroll_vertical = 140.0
+	var where := panel.view()
+	_end_dialogue(screen)
+	screen.get_node("%Leave").pressed.emit()
+	_check("leaving keeps the caret and scroll", Progress.view("camp"), where)
+	game.world.level_chosen.emit("burrow")
+	await get_tree().process_frame
+	_check("another level starts at the top", editor.get_caret_line(), 0)
+	_end_dialogue(screen)
+	screen.get_node("%Leave").pressed.emit()
+	game.world.level_chosen.emit("camp")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("back on the level: caret and scroll as they were", panel.view(), where)
+
 	game.queue_free()
+
+
+## Dismisses any story scene playing over the battle, which keeps Leave from leaving.
+func _end_dialogue(screen: BattleScreen) -> void:
+	while screen.dialogue.active:
+		screen.dialogue.advance()
 
 
 func _type(text: String) -> void:

@@ -143,6 +143,26 @@ func set_source(text: String) -> void:
 	_notice.hide()
 
 
+## Opens a level's code: the player's `text`, and the caret and scroll from view().
+func load_level(text: String, saved_view: Dictionary = {}) -> void:
+	set_source(text)
+	if not saved_view.is_empty():
+		_restore_view.call_deferred(saved_view)
+
+
+## Where the player is in the code: the caret's line and column (from 0) and the vertical scroll.
+func view() -> Dictionary:
+	return {"line": _editor.get_caret_line(), "column": _editor.get_caret_column(), "scroll": _editor.scroll_vertical}
+
+
+## Puts the caret and scroll back where view() found them; deferred so the editor has laid the code out.
+func _restore_view(saved: Dictionary) -> void:
+	var line := clampi(int(saved.get("line", 0)), 0, _editor.get_line_count() - 1)
+	_editor.set_caret_line(line, false)
+	_editor.set_caret_column(clampi(int(saved.get("column", 0)), 0, _editor.get_line(line).length()), false)
+	_editor.scroll_vertical = float(saved.get("scroll", 0.0))
+
+
 # --- Editing ---
 
 ## Sets the editor's font size, kept within FONT_MIN..FONT_MAX; 0 or less is the theme's.

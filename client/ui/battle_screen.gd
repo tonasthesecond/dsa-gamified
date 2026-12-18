@@ -46,6 +46,7 @@ func _ready() -> void:
 
 	code_panel.submit_pressed.connect(func(source: String) -> void:
 		Progress.save_draft(level, source)
+		Progress.save_view(level, code_panel.view())
 		BattleRunner.submit(source, level))
 	BattleRunner.result_ready.connect(replay.load_battle)
 
@@ -126,7 +127,7 @@ func open(level_id: String) -> void:
 	replay.reset()
 	var spec: Level = Content.level(level_id)
 	battle_display.max_turns = spec.max_turns
-	code_panel.set_source(Progress.draft(level_id, starter_for(spec)))
+	code_panel.load_level(Progress.draft(level_id, starter_for(spec)), Progress.view(level_id))
 	if CodePanel.is_old_draft(code_panel.source()):
 		code_panel.offer_starter("This code is from an older version: decide() now returns a Command, "
 			+ "like Command.use(\"attack\").at(\"e1\"), not a String, so it won't compile. "
@@ -194,6 +195,7 @@ func leave() -> void:
 		return
 	_autoplay.stop()
 	Progress.save_draft(level, code_panel.source())
+	Progress.save_view(level, code_panel.view())
 	closed.emit()
 
 
