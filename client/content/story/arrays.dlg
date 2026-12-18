@@ -11,7 +11,7 @@ Bea is walking down a storehouse aisle with a lamp and a tally stick. She doesn'
 Bea: You'll be Ada's new commander. She sent word. Shut the door behind you, the damp gets in.
 Bea: I'm Bea. I keep the stores for the whole valley, plus the pay chest, plus the tab for what the camp owes. Ada's been paying me in promises for two winters, and I keep letting her.
 Cleric: Why do you keep letting her?
-Bea: If she's right, I get paid. If she's wrong, I'd have lost it anyway. The merchants downriver pay the camp's debts once a company gets through the gate. The camp owes me most of them. And once Harrow's market is back, I can sell something besides what's on these shelves.
+Bea: If she's right, I get paid. If she's wrong, I'd have lost it anyway. The merchants downriver pay the camp's debts once a company gets through the gate and into Harrow. The camp owes me most of them. And once Harrow's market is back, I can sell something besides what's on these shelves.
 Bea: So I want the gate open. Same as everybody. The difference is I've got a chest to pay you out of.
 Knight: Is that honey I smell?
 Bea: Was.
@@ -47,8 +47,8 @@ Bea: No. The place. Plenty of people mix those up.
 ? once
 -> body:e1
 Bea: The numbers are along the top. Underneath is how far in each one sits. Zero, one, two.
-Cleric: So the top is what each bee's carrying, and the bottom is where it's standing.
-Bea: That's it.
+Knight: Zero's the first bee?
+Bea: Zero's the one by the door. Nothing in front of it.
 
 === nest.poison
 @ replay damage
@@ -61,6 +61,8 @@ Cleric: Cleanse takes it off and heals a little too. Command.use("cleanse").at("
 
 === nest.lost
 @ lost nest
+? not outcome error
+? not outcome compile_error
 ? losses >= 2
 ? once
 Bea: Start with best at zero. Then for each place from one to the end, if the number there is smaller than the number at best, best becomes that place.
@@ -75,11 +77,11 @@ Bea: First time since the spring.
 Cleric: Bea, about your bees...
 Bea: They were good bees. They'd have gone home, if the gate hadn't shut.
 Cleric: I'm sorry.
-Bea: Me too. But I've got twenty empty hives and a market to reopen. You'll do. Come on, there's a field down the road I'd like looked at.
+Bea: Me too. But I've got twenty empty hives and a market to reopen. You'll do. Come on, there's a field down the road I want looked at.
 
 === nest.won
 @ won nest
-Bea: Nest cleared in {turns} turns. Best is {best}. You'll do.
+Bea: Nest cleared in {turns} turns. Best is {best}. Quiet again.
 
 # --- 3-2 Pecking Order ---
 
@@ -92,7 +94,7 @@ Wren: Goblins, a slime and a wraith.
 Bea: That's Wren. She watches the road for me, and she talks less than I do.
 Wren: They moved in when the gate shut. They've made it theirs. Whoever's lowest gets hit first. It's how they keep order.
 Cleric: That's horrible.
-Wren: It works. Which is why I'd like you to learn it.
+Wren: It works. That's why you should learn it.
 
 === pecking_order.open
 @ open pecking_order
@@ -122,7 +124,15 @@ Bea: Least hp, harder hit. That's the field paying out.
 ? once
 -> target
 Cleric: No bonus. Somebody else had less hp.
-Bea: Check all of them before you pick. Not just the first one on the list.
+Bea: Look at the list again. The one you picked isn't the lowest.
+
+=== pecking_order.lost
+@ lost pecking_order
+? not outcome error
+? not outcome compile_error
+? losses >= 2
+? once
+Bea: Check all of them, not just the first one on the list. Keep the lowest hp you've seen so far, and whenever you meet one with less, that's your new pick.
 
 === pecking_order.won
 @ won pecking_order
@@ -147,10 +157,10 @@ The road ends at a black stone tower, with a pale figure standing in front of th
 Bea: That's the Warden. I've known him thirty years, since before I ran the stores. He's never once been polite.
 Cleric: Is he the one who shut it?
 Bea: Nobody knows who shut it. He holds it. That's all he does.
-Bea: Ada's company hit that gate for a whole season, with everything they had. It never cared.
-Cleric: And Pip's rope went under this wall and somebody on the other side pulled it back. So somebody's alive in there.
-Bea: Three tugs?
-Nobody answers her.
+Bea: The Company hit that gate for a whole season, with everything they had. It never cared.
+Cleric: And Pip's rope went under this wall, and somebody on the other side pulled it back. So somebody's alive in there.
+Bea: Ada told me about the rope. Three tugs, she said. Slow.
+Knight: Then that's one more reason to get the gate open.
 
 === gatehouse.open
 @ open gatehouse
@@ -181,6 +191,8 @@ Cleric: Wrong median. Was the pile even? Then the toll sits halfway between the 
 
 === gatehouse.lost
 @ lost gatehouse
+? not outcome error
+? not outcome compile_error
 ? losses >= 2
 ? once
 Bea: Every link's value in each worm, every number in each swarm, all in one pile before you sort. Not each body on its own.
@@ -213,8 +225,7 @@ Ada: Keep it. We'll need it inside.
 Cleric: She's coming in with us?
 Ada: Once I've squared the camp's books. I'm not leaving them half open.
 Bea: I'm coming up too. Someone has to count what's in there.
-Ada: So that's the toll. A median. We sat out here a whole season with rams and ladders, and it wanted arithmetic.
-Bea: Whoever went in first knew the sum.
+Ada: A whole season with rams and ladders, and all it wanted was arithmetic.
 Ada: Hale never told me where he learned it.
 
 === gatehouse.won
@@ -245,7 +256,7 @@ Bea: Don't. It's sorted. Go to the middle.
 Cleric: Then what?
 Bea: If the middle is too small, the target's further in, so throw away everything before it. If it's too big, throw away everything after. Then do the same to what's left.
 -> editor
-Knight: Fifteen numbers is how many looks?
+Knight: How many looks does a row of fifteen take?
 Bea: Four, at most. A million is twenty.
 
 === mimic_row.first_look
@@ -276,8 +287,18 @@ Cleric: It's got a whole new row.
 -> target
 Bea: Not its place. Count from zero, and send the place, not the number.
 
+=== mimic_row.lost.first
+@ lost mimic_row
+? not outcome error
+? not outcome compile_error
+? losses == 1
+? once
+Bea: The row's sorted, so don't start at the front. Look at the middle first and see which way it points.
+
 === mimic_row.lost
 @ lost mimic_row
+? not outcome error
+? not outcome compile_error
 ? losses >= 2
 ? once
 Bea: lo is zero. hi is the last place. While lo is no more than hi, look at mid, which is lo plus hi, halved.
@@ -310,16 +331,18 @@ Bea: Mimics down in {turns} turns. Best is {best}.
 @ talk bea
 ? cleared mimic_row
 ? once
+Bea is back at the storehouse, with a half-packed crate at her feet and the door shut behind her.
 Bea: That lamp. I know that window. It's the chandler's. Whoever lit it knew where the oil was kept.
-Bea: My sister kept the stall next door. She'd have known where the oil was too. I won't say any more, in case I'm wrong.
+Bea: My sister's stall is the one next door. She'd have known where the oil was too. I won't say any more, in case I'm wrong.
 
 === bea.gate
 @ talk bea
 ? cleared gatehouse
 ? not cleared mimic_row
 ? once
+Bea is back at the storehouse, packing crates by lamplight.
 Bea: I'm counting what we'll need to carry in. Oil, rope, bread. Nobody's been in there for three years.
-Bea: I was at the camp the night Ada's company gave up on that gate. She sat on an upturned barrel for an hour and didn't say a word. She won't tell you what it means to her, so I will. A lot.
+Bea: I was at the camp the night the Company gave up on that gate. Ada sat on an upturned barrel for an hour and didn't say a word.
 
 === bea.median
 @ talk bea
@@ -335,13 +358,14 @@ Bea: Ada thinks it wants something. I think it wants everything, put in one pile
 ? not cleared pecking_order
 ? once
 Bea: I walked past the nest this morning. Quiet. I stood there a while.
-Bea: There's a field further down the road, with goblins in it. I'd like you to look at that next.
+Bea: There's a field further down the road, with goblins in it. That's the next place to look.
 
 === bea.hello
 @ talk bea
 ? once
 Bea: The nest is down the road, past the third marker. Don't go picking at single bees. Look at the whole row once, then decide what you want from it.
 Bea: And keep the Knight in front. They sting, and he's the one who'll take it.
+Bea: My sister's on the far side of that wall. Stall next to the chandler's. I write her every month.
 
 === bea.again
 @ talk bea

@@ -10,14 +10,14 @@
 ? cleared mimic_row
 ? recruited mira
 ? once
-Mira: Is that a lamp, in Harrow? I'm not saying I'm sentimental. But I'd like to see who lit it.
+Mira: Is that a lamp, in Harrow? I'm not saying I'm sentimental. But I'm curious who lit it.
 Mira: And I'm on the clock, so let's not stand around.
 
 === mira.wait
 @ talk mira
 ? not cleared ford
 A woman in a travelling cloak sits on a boulder by the ford, counting on her fingers.
-Mira: Don't mind me. I'm watching the water, and I'd like to see how your crossing goes first.
+Mira: Don't mind me. I'm watching the water. You cross first, and I'll see how it goes.
 Mira: Come and find me afterward.
 
 === mira.hello
@@ -68,9 +68,11 @@ Mira: Nothing broke. A wrong skill order costs you the turn and that's it.
 
 === trial_mira.lost
 @ lost trial_mira
+? not outcome error
+? not outcome compile_error
 ? once
 -> editor
-Mira: Read my mana first, every turn. It changes every turn, so you can't read it once and trust it.
+Mira: Find the first turn I fizzled in the replay. The book made that mistake a turn earlier, when it should have sent me to Meditate.
 
 === trial_mira.won
 @ won trial_mira
@@ -148,14 +150,17 @@ Wren: It stopped. That target had less hp than the one before it, so everything 
 
 === trial_wren.lost
 @ lost trial_wren
+? not outcome error
+? not outcome compile_error
 ? once
 -> editor
-Wren: Print the ids after you sort. The hp behind them should only go up. If it doesn't, the sort is wrong.
+Wren: Find the arrow that stopped the volley. Print the hp of the target before it and of that one, and see which way it dipped.
 
 === trial_wren.won
 @ won trial_wren
 ? once
-Wren: Four arrows, four hits. I'll come.
+Wren: Four arrows, four hits. Nothing wasted, nothing shot twice.
+Wren: Most commanders spend my arrows on whatever's closest. You sorted first. That's why I'll come.
 >> tutorial.party
 
 === trial_wren.won.again
@@ -184,9 +189,11 @@ Pip: A pulled knot comes off, so everything behind it moves up by one. Count aga
 
 === trial_pip.lost
 @ lost trial_pip
+? not outcome error
+? not outcome compile_error
 ? once
 -> editor
-Pip: Walk the rope the way you'd walk a worm. Start at the head, follow next, count as you go, and stop at the knot tied to the ogre. The count you stopped on is k.
+Pip: Print k and the knot you stopped on. If that knot isn't tied to the ogre, your count has gone wrong somewhere, and it's usually an off-by-one at the head.
 
 === trial_pip.won
 @ won trial_pip

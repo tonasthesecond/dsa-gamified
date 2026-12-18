@@ -20,7 +20,7 @@ Cleric: And a right answer changes the monster's shape, so the next question has
 ? once
 -> target
 Knight: That one hit harder than usual!
-Cleric: That's what a right answer buys you. Watch its body now. It won't look the same next turn.
+Cleric: That's what a right answer buys you.
 
 === tutorial.first_miss
 @ replay answer
@@ -81,7 +81,7 @@ Ada: The usual suspects are a null where you expected a Map, or an index past th
 ? outcome out_of_turns
 ? once
 -> turn
-Ada: Out of turns. The orders aren't wrong, they're slow. Reread the briefing for something that makes each hit count for more.
+Ada: Out of turns. The orders aren't wrong, they're slow. Reread the briefing for something that makes each hit count for more, like a crit or hitting the weakest target.
 
 === tutorial.party_down
 @ lost *
@@ -95,16 +95,18 @@ Ada: Watch it again, and use Step to go one action at a time. Find the turn wher
 @ lost *
 ? losses >= 3
 ? once
-Ada: That's {losses} tries. Read the briefing again, slowly, and use Step in the replay to find the turn that went wrong.
+Ada: That's {losses} tries. Read the briefing again, slowly. Then work out by hand what the book returns on the first turn, and check it against what the briefing asks for.
 Ada: Then go find whoever's keeping an eye on this stretch of road. A "!" over someone means they've got something new to say.
 # --- Bringing recruits along ---
 
-# Chained from each trial's win, once; Ada talks from the camp.
+# Chained from each trial's win, once; Ada catches the player up on the road.
 === tutorial.party
 ? once
-A note from Ada is tucked into the order book, in her cramped handwriting.
-Ada: Recruits don't tag along on their own. Your book needs a second method, party(). The game asks it once, before the first turn, who's coming.
+Ada catches up with you on the road, the order book open in her hands.
+Ada: Before you head out with anyone new, we need to talk about party(). Recruits don't tag along on their own. The game asks that method once, before the first turn, who's coming.
 Cleric: Do the starters have one?
 Ada: They all do. It returns null, which means the level's usual pair, so nothing changes until you edit it.
-Ada: It's handed scouting, a Map with your roster, the enemies and the level's rules. Return up to three ids, like List.of("knight", "mira").
-Ada: And Bea won't pay for a crowd. Each person on the roster has a "wage" in scouting, and the level has a "budget", which is null when there's no limit. Add up the wages of whoever you pick, and keep the total at or under the budget.
+Knight: What does it get?
+Ada: scouting, a Map with your roster, the enemies and the level's rules. Return up to three ids, like List.of("knight", "mira").
+Cleric: And what stops us bringing everyone?
+Ada: Bea. She won't pay for a crowd. Each person on the roster has a "wage" in scouting, and the level has a "budget", which is null when there's no limit. Add up the wages of whoever you pick, and keep the total at or under the budget.
