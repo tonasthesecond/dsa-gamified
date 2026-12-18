@@ -1,6 +1,6 @@
 {
   "title": "3-1 Swarm Nest",
-  "briefing": "There are three swarms here. A swarm's body is just an array of numbers, like {\"values\": [12, 3, 40, ...]}. Its crit is the index of the smallest value, counting from 0. In that example the smallest value is 3, and it sits at index 1, so you'd attack with `.crit(1)`.\n\nYou'll also meet something new. Swarms sting, and the poison costs hp every turn until the cleric's cleanse removes it, so keep an eye on your statuses. And every enemy's \"crit\" field tells you which question it asks, which means one decide() can handle worms and swarms alike. The starter is already wired up, so all that's left is writing minIndex().",
+  "briefing": "There are three swarms here. A swarm's body is just an array of numbers, like {\"values\": [12, 3, 40, ...]}. Its crit is the index of the smallest value, counting from 0. In that example the smallest value is 3, and it sits at index 1, so you'd attack with `.crit(1)`.\n\nYou'll also meet something new. Swarms sting, and the poison costs hp at the start of each of the next three turns, unless the cleric's cleanse takes it off sooner, so keep an eye on your statuses. And every enemy's \"crit\" field tells you which question it asks, which means one decide() can handle worms and swarms alike. The starter is already wired up, so all that's left is writing minIndex().",
   "starter_code": "starters/nest.java",
   "rng_seed": 103,
   "max_turns": 50,

@@ -37,7 +37,7 @@ Cleric: I know you did. The swing wasn't the wrong part.
 @ replay body
 ? once
 -> body:target
-Cleric: It's got a new shape after that crit, so it needs a new answer. Work it out again every turn, and don't reuse the last one.
+Cleric: Don't reuse the last answer. It changed shape.
 
 # --- Your side ---
 
@@ -81,28 +81,18 @@ Ada: The usual suspects are a null where you expected a Map, or an index past th
 === tutorial.out_of_turns
 @ lost *
 ? outcome out_of_turns
+? not level trial_mira
+? not level trial_wren
+? not level trial_pip
 ? once
 -> turn
 Ada: Out of turns. The orders aren't wrong, they're slow. Reread the briefing for something that makes each hit count for more, like a crit or hitting the weakest target.
 
 === tutorial.party_down.solo
-@ lost *
+@ lost trial_pip
+@ lost trial_wren
+@ lost trial_mira
 ? outcome lost
-? level trial_pip
-? once
-Ada: Your recruit went down, and the book did exactly what it said. Watch the replay, use Step to go one action at a time, find the turn where it started going wrong, and read what the book told them to do there.
-
-=== tutorial.party_down.solo2
-@ lost *
-? outcome lost
-? level trial_wren
-? once
-Ada: Your recruit went down, and the book did exactly what it said. Watch the replay, use Step to go one action at a time, find the turn where it started going wrong, and read what the book told them to do there.
-
-=== tutorial.party_down.solo3
-@ lost *
-? outcome lost
-? level trial_mira
 ? once
 Ada: Your recruit went down, and the book did exactly what it said. Watch the replay, use Step to go one action at a time, find the turn where it started going wrong, and read what the book told them to do there.
 
@@ -130,4 +120,4 @@ Ada: They all do. It returns null, which means the level's usual pair, so nothin
 Knight: What does it get?
 Ada: scouting, a Map with your roster, the enemies and the level's rules. Return up to three ids, like List.of("knight", "mira").
 Cleric: And what stops us bringing everyone?
-Ada: Bea. She won't pay for a crowd. Each person on the roster has a "wage" in scouting, and the level has a "budget", which is null when there's no limit. Add up the wages of whoever you pick, and keep the total at or under the budget.
+Ada: Bea, who keeps the pay chest. She won't pay for a crowd. Each person on the roster has a "wage" in scouting, and the level has a "budget", which is null when there's no limit. Add up the wages of whoever you pick, and keep the total at or under the budget.

@@ -172,7 +172,7 @@ Pip: Give me a minute and my rope.
 
 === pip.rope
 Pip ties his rope to a stake and lowers it into the pit.
-Pip: That's the end of it. It went under the wall, I think. It's...
+Pip: That's all of it, every foot. It went under the wall, I think. It's...
 The rope jerks in Pip's hands.
 Pip: Something pulled back.
 Knight: Pulled back?
@@ -185,8 +185,8 @@ Knight: Should we pull back? It could be a trap.
 Cleric: Pip, answer it. Three, slow. If someone down there knows the signal, they'll know it back.
 Pip: My hands are shaking. Okay. Three.
 Pip tugs the rope three times, and three slow tugs come back.
-Cleric: Three years of rams and ladders, and the answer was a bit of string.
-Knight: So somebody's alive down there. Why don't we just go down the rope, under the wall and into Harrow?
+Cleric: Whoever's down there still remembers the signal.
+Knight: Then why don't we just go down the rope, under the wall and into Harrow?
 Pip: Because it's a drain, not a road. It takes a rope and one very thin surveyor. It doesn't take a company, and it wouldn't take anybody who's hurt.
 Pip: I have to tell Ada. She's going to want to hear this.
 
@@ -200,12 +200,13 @@ Pip: The Ouroboros fell in {turns} turns. Best is {best}. It's still a circle.
 === pip.offer
 @ talk pip
 ? cleared burrow
+? not cleared ouroboros
 ? not recruited pip
 ? once
 Pip: You're back! I slept in the burrow last night, first time in a year, and I didn't hear a thing.
 Pip: I'm on the fifth sheet now. It's got the whole tunnel on it, from the arch to the bend. I keep looking at it.
 Pip: Listen, I've been thinking. I've still got a length of my second-best rope, the one that wasn't eaten, and I'm tired of drawing where you went. Let me show you what I can do with it.
-Pip: Bea says I'm worth two a job, which is more than I've ever earned drawing squares.
+Pip: Bea, who keeps the pay chest, says I'm worth two a job, which is more than I've ever earned drawing squares.
 Pip: Let me show you first. Three slimes and an ogre, with that rope already tied to all four. You write the orders that tell me which knot to pull.
 => trial_pip
 
@@ -242,8 +243,7 @@ Pip: I could squeeze down that tunnel myself, you know. But I'd be alone in the 
 ? not cleared burrow
 ? not recruited pip
 ? once
-Pip: What am I drawing? Arrows, mostly. This chalk square says the next tunnel is north, and the square in that tunnel says the next one is east. Each mark only knows one thing, where to go next, so a chain is just a pile of those marks plus the one you start from.
-Pip: That's why the worms are so hard to map. You can't tell a chain's order by how it's lying on the ground. The only order that counts is next, then next, then next.
+Pip: What am I drawing? Arrows, mostly. Each chalk mark only knows where the next tunnel is, so you can't tell the order from how they're lying on the ground. It's next, then next, then next.
 Knight: Then I follow next. Understood!
 Pip: You'd make a good surveyor. Don't tell the miners, they'd want you back.
 

@@ -18,6 +18,7 @@ Ada: Fair question. Nobody's asked in a while. Tallow Camp is where the road to 
 Ada: Three years ago the gate at the Gatehouse slammed shut. The market closed, the town went quiet, and the valley's been broke ever since. Us included. The camp owes money to just about everybody.
 Cleric: Mostly Bea.
 Ada: Mostly Bea. You'll meet her. The point is, the merchants downriver want that market back, and they're paying to get the gate open. Open that gate and get a company through it and into Harrow, and they wipe out the camp's debts. That's the contract.
+Ada: Every Thursday the merchants send a clerk up the road to see whether the camp has a commander and an open gate. That's why I had you down for Thursday. I wrote the commander in for his visit before I'd even met you.
 Ada: You're the fourth commander on it. The first one took the advance and vanished. The second lasted nine days. The third read the contract and went home that same afternoon.
 Cleric: Smart man.
 Ada: Hey. Don't scare this one off yet.
@@ -44,7 +45,7 @@ Cleric: Ancient. It smells like the inside of that tent.
 Ada: Every turn, the Knight and the Cleric check the book to see what to do. You write it, and they do exactly that.
 Knight: Even if it's a silly order?
 Ada: Especially then. That's how we found out about the river.
-Knight: In my defense, the book said "walk forward".
+Knight: The book said "walk forward".
 Cleric: It did.
 Ada: Your first stop is the Training Yard, behind the tents. There's a straw dummy there, and it's harmless. Go and see what the book can do.
 Cleric: And please try not to send us into any rivers.
@@ -74,8 +75,8 @@ Ada: You don't have to. But I won't stop you.
 ? level yard
 ? once
 -> enemies
-Ada: That's the dummy, e1. When you pick a target in the book, you're picking one of those tags.
-Knight: e1. I'll remember it.
+Ada: There it is, right where I left it. Every fighter on the field is on this list, and the tags are how the book names them.
+Knight: So the book never says "the dummy". Only the tag.
 -> turn
 Ada: And that's the turn counter. You get five turns, and a dummy that's still standing after that counts against us.
 Knight: Five swings. That should be plenty.
@@ -168,12 +169,12 @@ Cleric: The slime's going to Goo someone. Whoever it hits does 30% less damage f
 ? once
 Knight: All three are down!
 Ada: Eleven sacks. I'm going to count them twice. The camp's been on thin porridge for a month, and half my debts are to the people who sell us flour, so every sack counts. And {turns} turns, which goes in the ledger.
-Cleric: Quick question. Is a mace all I'm good for in there, or can the book have me do something smarter?
+Cleric: Quick question. Is a mace all I'm good for out there, or can the book have me do something smarter?
 Ada: It can. Command.use("heal").at("knight") sends a heal to the Knight, or at("cleric") if it's for herself.
 Cleric: So I could be healing on purpose, every turn it matters?
-Ada: If somebody writes it, yes. You only do what the book says.
-Knight: Commander, I'd have liked to be healed.
-Ada: Next time, I promise. The ford is next, and I'd have her healing before you get there.
+Ada: If somebody writes it, yes. You only do what the book says, so any healing you did in there, somebody wrote.
+Knight: Commander, I'd like to be healed at some point.
+Ada: Then get the Cleric to do it. The ford is next, and I'd have her healing before you get there.
 
 === camp.won
 @ won camp
@@ -208,6 +209,7 @@ Ada: The starter sends both of you at enemies.get(0), and the Cleric is the one 
 === ford.before
 @ before ford
 ? once
+Ada has walked out after you with the ledger under her arm. She stops well back from the water.
 Ada: The ford's the shallow crossing on the way to Harrow. It's the only place on the river a cart can get over, which is why the wraiths sit there.
 Knight: Is this the river?
 Ada: It's the river.
@@ -221,7 +223,7 @@ Ada: So let's not let it. This is the first fight where the book has to keep peo
 === ford.open
 @ open ford
 ? once
-Ada: Three wraiths. And they'll all go for whoever moves first. That's her. She's the fastest.
+Ada: Three wraiths. And they'll all go for whoever moves first. That's you, Cleric. You're the fastest.
 Cleric: So the healer's the bullseye. Good to know where I stand.
 -> editor
 Ada: The starter has a gap. On her turn it calls hurtAlly(), which returns null for now, so she always swings. Fill it in. It should return the id of anyone on your side who's under half their maxHp, or null if everyone's fine.
@@ -296,7 +298,7 @@ Knight: You look relieved.
 Cleric: The Temple sent me out with the Company as a medic. Then the Company got recalled, and the Temple told me to come home too.
 Ada: She didn't.
 Cleric: Somebody had to stay near the one who'll walk into a river for ten minutes. Anyway. I'm still standing.
-Ada: Tidy. Now, the road forks here, so listen. North, Pip's got tunnels under the hills. South, Bea runs the stores along the old toll road. You'll need both before the Gatehouse.
+Ada: Tidy. Now, the road forks here, so listen. North, Pip's got tunnels under the hills. South, Bea runs the stores along the old toll road, and she keeps the pay chest. You'll need both before the Gatehouse.
 Cleric: Why both?
 Ada: Because the gate wants something, and I never worked out what. Nothing we threw at it made a difference. But the valley is built out of chains and rows, and Pip knows chains and Bea knows rows. My guess is it wants something from each.
 Knight: Is that a guess, or an order?
@@ -314,12 +316,12 @@ Cleric: Ford cleared in {turns} turns. Best is {best}. I did less swinging this 
 @ talk ada
 ? cleared mimic_row
 ? once
-Ada sits at the camp table with a stack of loose pages and a length of string.
+Ada sits at the camp table with a stack of loose pages and a length of string. She's tying the pages into a bundle.
 Ada: I said I'd be right behind you, and I will be. I came back for the last of the ledger pages. The ones with the dates, from the season we sat outside that gate. If anyone in Harrow asks what happened to the Company, I want paper to show them.
 Ada: Bea told me about the clerk. Thursday. I wrote it in the ledger, and then I stopped writing. If he arrives and the market's still shut, the merchants take their offer home with him. That's the clock now.
 Ada: And there's a lamp lit in one of Harrow's upper windows. It wasn't lit yesterday.
 Ada: Hale went through that gate three years ago with six people, and his name's still in the ledger. I want to be the one who crosses it off. I'd much rather it was because he walked out.
-Ada: Give me the time it takes to tie this string. Then I'm walking in.
+Ada: Give me a minute to finish this knot, so the pages don't blow away. Then I'm walking in.
 
 === ada.squaring
 @ talk ada
@@ -329,7 +331,7 @@ Ada: Give me the time it takes to tie this string. Then I'm walking in.
 Ada is boxing up ledgers at her table.
 Ada: Go on ahead. I'm squaring the books before I leave, so whoever reads them next can follow them. I'll catch up.
 Cleric: You walked all the way back down the road for paperwork.
-Ada: For the pages with dates on them. Those matter later.
+Ada: For the season's accounts. Those matter later.
 Knight: Should I stay and help? I can carry boxes.
 Ada: The last thing I asked you to carry ended up in the river.
 Knight: It floated for a while!
@@ -360,8 +362,8 @@ Ada: I can hear you.
 ? once
 Ada: Pip stopped by. We've got a bet on how many turns the thing in the pit takes you.
 Ada: I said fifteen or fewer, and he said more. Loser buys rope.
-Knight: I should point out that I have no say in how many turns it takes.
-Ada: You do. It's the book. That's why I'm betting on you and not on him.
+Knight: I should point out I don't pick how many turns it takes.
+Ada: No, the commander does. That's who I'm betting on.
 
 === ada.camp
 @ talk ada

@@ -29,10 +29,10 @@ Mira: Come and find me afterward.
 Mira hops down from her boulder.
 Mira: You're the one who beat the wraiths. I watched from here. I just wanted to know who I was looking at.
 Mira: Mira. Hedge-mage, for hire, between employers right now. I've had two this year, and neither of them knew what mana was.
-Cleric: What's mana?
+Knight: What's mana?
 Mira: Think of it as a purse. Everything I cast comes out of it, it refills slowly, and when it's empty I'm just a woman standing in a field with her hands out.
 Mira: Both of them had me dry by the second fight. They charged in, spent everything on the first thing they saw, and then wondered why I was standing there with nothing. And neither paid me.
-Knight: That sounds terrible.
+Cleric: That sounds terrible.
 Mira: It was. So here's what I want. Someone who checks the purse before they give orders, and pays the full two a job when I earn it. If the gate opens, Harrow's market opens, and so do the spell sellers, which would be nice. But I'd settle for a commander who counts.
 Mira: I've watched your Knight do exactly what he's told. So the whole outfit depends on you. Show me you can count, and I'll think about it.
 >> mira.offer
@@ -74,13 +74,22 @@ Mira: Nothing broke. A wrong skill order costs you the turn and that's it.
 ? losses >= 3
 Mira: Third time. It's one if. If mana is under 3, return the meditate order. Otherwise, return the fireball order you already have.
 
+=== trial_mira.lost.method
+@ lost trial_mira
+? not outcome error
+? not outcome compile_error
+? losses >= 2
+? once
+-> editor
+Mira: Print my mana at the top of decide and compare it with the replay. Find the first turn it was under 3 and the book still sent Fireball. That's the turn to fix.
+
 === trial_mira.lost
 @ lost trial_mira
 ? not outcome error
 ? not outcome compile_error
 ? once
+Mira: Ten turns and the golem's still standing. It never even swung at me, so it's not about surviving. Something in my casting went wrong. Watch the replay for where I stopped.
 -> editor
-Mira: Find the first turn I fizzled in the replay. The book made that mistake a turn earlier, when it should have sent me to Meditate.
 
 === trial_mira.won
 @ won trial_mira
@@ -164,13 +173,22 @@ Wren: It stopped. That target had less hp than the one before it, so everything 
 Wren: Third time. Sort a copy of the list so that the lowest hp comes first. Compare two enemies by their hp, and the lower one goes ahead. Either List.sort with a comparator or a swap loop works.
 Wren: Name the first four of the sorted list. The starter already does that part.
 
+=== trial_wren.lost.method
+@ lost trial_wren
+? not outcome error
+? not outcome compile_error
+? losses >= 2
+? once
+-> editor
+Wren: Print the sorted ids with each one's hp beside it. Find the arrow that stopped the volley, and compare its hp with the one before it. If it's lower, the sort is wrong.
+
 === trial_wren.lost
 @ lost trial_wren
 ? not outcome error
 ? not outcome compile_error
 ? once
+Wren: The volley stopped early. Watch which arrow it was.
 -> editor
-Wren: Find the arrow that stopped the volley. Print the hp of the target before it and of that one, and see which way it dipped.
 
 === trial_wren.won
 @ won trial_wren
@@ -210,13 +228,22 @@ Pip: A pulled knot comes off, so everything behind it moves up by one. Count aga
 Pip: Three. Okay. Start k at 0 and cur at the rope's head. While the knot at cur isn't tied to your target, add one to k and move cur to its next. If cur ever becomes null, return -1. When you stop, return k.
 Pip: Look each knot up in nodes by its id, the same way you did with the worm.
 
+=== trial_pip.lost.method
+@ lost trial_pip
+? not outcome error
+? not outcome compile_error
+? losses >= 2
+? once
+-> editor
+Pip: Print k and the knot you stopped on. If that knot isn't tied to the ogre, your count has gone wrong somewhere, and it's usually an off-by-one at the head.
+
 === trial_pip.lost
 @ lost trial_pip
 ? not outcome error
 ? not outcome compile_error
 ? once
+Pip: Did the ogre last too long? It hits hard, so the knot you pull first matters. Watch which one the rope pulled.
 -> editor
-Pip: Print k and the knot you stopped on. If that knot isn't tied to the ogre, your count has gone wrong somewhere, and it's usually an off-by-one at the head.
 
 === trial_pip.won
 @ won trial_pip
