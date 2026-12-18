@@ -1,7 +1,7 @@
 extends Node
 ## The battle screen's replay controls, no server: pause, speed, step pausing, the timeline's scrubbing
 ## and log (following the replay, not fighting a scroll back), Play again at the end, the briefing's
-## scrolling, and the layout at 1280x720 and 1920x1080; exits 1 on failure.
+## scrolling, Esc back to the map, and the layout at 1280x720 and 1920x1080; exits 1 on failure.
 
 const FILE := "user://smoke_ui_polish.json"
 const SIZES := [Vector2i(1280, 720), Vector2i(1920, 1080)]
@@ -31,6 +31,7 @@ func _ready() -> void:
 	_errors(battle.code_panel)
 	for size in SIZES:
 		await _layout(game, size)
+	await _escape(game)
 	game.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
 	Progress.use_file(Progress.DEFAULT_PATH)
@@ -144,6 +145,22 @@ func _briefing_scrolls(battle: BattleScreen) -> void:
 	_check("a long briefing scrolls", [briefing.scroll_active, briefing.fit_content, bar.max_value > bar.page],
 		[true, false, true])
 	briefing.text = text
+
+
+## Esc goes back to the map, even with the cursor in the editor.
+func _escape(game: Game) -> void:
+	var battle := game.battle
+	_dismiss(battle)
+	var left := [false]
+	battle.closed.connect(func() -> void: left[0] = true, CONNECT_ONE_SHOT)
+	battle.code_panel.get_node("%Editor").grab_focus()
+	var key := InputEventKey.new()
+	key.keycode = KEY_ESCAPE
+	key.physical_keycode = KEY_ESCAPE
+	key.pressed = true
+	get_viewport().push_input(key)
+	await get_tree().process_frame
+	_check("Esc from the editor leaves for the map", left[0], true)
 
 
 func _errors(panel: CodePanel) -> void:
