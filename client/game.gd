@@ -15,7 +15,10 @@ func _ready() -> void:
 	world.level_chosen.connect(show_battle)
 	world.menu_requested.connect(show_title)
 	battle.closed.connect(show_world)
-	battle.cleared.connect(func(_level: String) -> void: world.refresh())
+	battle.cleared.connect(func(_level: String) -> void:
+		world.refresh()
+		battle.show_next(world.objective()))
+	battle.next_requested.connect(play_next)
 	show_title()
 
 
@@ -37,6 +40,13 @@ func show_world() -> void:
 func show_battle(level_id: String) -> void:
 	battle.open(level_id)
 	_show(battle)
+
+
+## Goes from a battle straight on to `level_id`: over the map, through its chapter's and its own
+## "before" scenes, if any play.
+func play_next(level_id: String) -> void:
+	_show(world)
+	world.go_to(level_id)
 
 
 ## Only the current screen is visible, and only the world moves while it is current.

@@ -40,7 +40,8 @@ names a level (`"camp"` for `content/levels/camp.json`), its `chapter`, its
 `position` on the map, and the levels it `requires`; each requirement is also a
 path. The hero stands on a node and walks to the open neighbour that lies
 closest to the direction pressed (within about 60°), so lay nodes out so each
-path points a clear way. `interact` starts the level it stands on, and
+path points a clear way. A click on a stop walks there along open paths (on
+its own stop it enters). `interact` starts the level it stands on, and
 `Progress` remembers the node. The next level to play is marked, and a path
 lights up the first time it opens.
 
@@ -51,8 +52,11 @@ map or over a battle, is a **story scene** ([content.md](content.md)). In a
 debug build, F9 on the map (or `-- --unlock-all` on the command line) opens
 every level, unsaved, for walking around.
 `BattleScreen.open(level)` shows an empty screen for it; once a battle
-loads it plays itself one event every `step_seconds`, and BattleScreen's Leave
-(or Esc) emits `closed` to go back.
+loads it plays itself one beat every `step_seconds`: an `action`, `death` or
+`end` (`ReplaySystem.BEATS`), with the spawns, intents and effects after it
+shown at once (Step still goes one event). BattleScreen's Leave (or Esc) emits
+`closed` to go back; after a win, Next (`next_requested`) goes straight on to
+the map's next level through `WorldMap.go_to`.
 
 **Chapter looks.** `ChapterBackdrop` (`ui/chapter_backdrop.gd`) draws a
 chapter's `color` from `campaign.json` as a top-lit gradient with a faint

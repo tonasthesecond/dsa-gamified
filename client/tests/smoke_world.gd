@@ -2,7 +2,7 @@ extends Node
 ## The world map and the story on it, no server: stops and paths from the campaign, walking node to node,
 ## chapter scenes once, npcs and their "!", a level's "before" scene, story scenes over a battle (open,
 ## replay moments, won and lost, compile errors), the dev unlock, a content reload, where the hero stands
-## surviving a reload, old saves migrating, zooming and looking around, and Esc on each screen; exits 1 on
+## surviving a reload, old saves migrating, clicking a stop to walk there, Next after a win, zooming and looking around, and Esc on each screen; exits 1 on
 ## failure.
 
 const FILE := "user://smoke_world.json"
@@ -23,11 +23,13 @@ func _ready() -> void:
 	_layout(world)
 	_first_visit(game)
 	_walking(world)
+	await _clicking(world)
 	await _camera(world)
 	await _looking(world)
 	_talking(world)
 	await _entering(game)
 	await _battle_story(game)
+	await _next_level(game)
 	_dev_unlock(world)
 	_reload(world)
 	_saved_place(world)
@@ -121,6 +123,28 @@ func _walking(world: WorldMap) -> void:
 	_check("right from nest: pecking order is still locked", [world.step(Vector2.RIGHT, false), world.at], [false, "nest"])
 	_check_contains("the panel names the chapter", world.describe(), "3. Arrays")
 	_check_contains("the panel names the level", world.describe(), "Swarm Nest")
+
+
+## A click on a stop walks there along open paths, through the stops between; a locked one stays put.
+func _clicking(world: WorldMap) -> void:
+	_check("a click finds the stop under it", [world.stop_at(world.nodes.camp.position + Vector2(5, 5)),
+		world.stop_at(world.nodes.camp.position + Vector2(500, 500))], ["camp", ""])
+	_check("the way to camp goes through the ford", world.way_to("camp"), ["ford", "camp"] as Array[String])
+	_check("no way to a locked level", [world.walk_to("pecking_order", false), world.at], [false, "nest"])
+	_check("walking to camp arrives there", [world.walk_to("camp", false), world.at], [true, "camp"])
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = world.get_canvas_transform() * world.nodes.nest.position
+	click.pressed = true
+	world._unhandled_input(click)
+	click = click.duplicate()
+	click.pressed = false
+	world._unhandled_input(click)
+	_check("a click on nest starts the walk", world._moving, true)
+	var started := Time.get_ticks_msec()
+	while world._moving and Time.get_ticks_msec() - started < 5000:
+		await get_tree().process_frame
+	_check("and the hero arrives", [world._moving, world.at], [false, "nest"])
 
 
 ## Arriving at a stop never snaps the camera, even when the map repaints right after; it glides onto the hero.
@@ -339,6 +363,32 @@ func _battle_story(game: Game) -> void:
 	_check("pointing at the error", battle.spotlight.lit == battle.code_panel.get_node("%Error"), true)
 	_dismiss(battle.dialogue)
 	battle.get_node("%Leave").pressed.emit()
+
+
+## After a win, Next names the map's next level and goes straight into it (through its before-scene).
+func _next_level(game: Game) -> void:
+	var world := game.world
+	var battle := game.battle
+	game.show_battle("camp")
+	await get_tree().process_frame
+	_dismiss(battle.dialogue)
+	var next_button: Button = battle.get_node("%Next")
+	_check("no Next before a win", next_button.visible, false)
+	battle.replay.load_battle(_fixture("camp"))
+	battle.replay.skip_to_end()
+	_dismiss(battle.dialogue)
+	var next := world.objective()
+	_check("a win offers the next level", [next_button.visible, next_button.text],
+		[true, "Next: %s ▸" % Content.level(next).title])
+	next_button.pressed.emit()
+	_dismiss(world.dialogue)
+	await get_tree().process_frame
+	_check("Next starts it", [game.current == battle, battle.level, world.at], [true, next, next])
+	_dismiss(battle.dialogue)
+	_check("and hides again there", next_button.visible, false)
+	battle.get_node("%Leave").pressed.emit()
+	Progress.set_location("ford")
+	world.refresh()
 
 
 ## For testing, unlock_all opens every level and path; turned off, the hero is put back somewhere open.

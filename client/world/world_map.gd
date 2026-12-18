@@ -5,7 +5,8 @@ extends Node2D
 ## `interact` talks to the npc or starts the level it stands on. Story scenes play on "@ enter <chapter>"
 ## when the hero arrives in a chapter, "@ talk <npc>" and "@ before <level>". Built from Content, and
 ## rebuilt when it reloads. The camera keeps the hero centred; the mouse wheel (or a pinch) zooms, a drag
-## (or a two-finger pan) looks around, and walking or Home brings the camera back to the hero. Props make each region feel lived in, the
+## (or a two-finger pan) looks around, a click on a stop walks there along open paths (on the hero's own stop
+## it enters), and walking or Home brings the camera back to the hero. Props make each region feel lived in, the
 ## hero hops as it walks, the next level to play is marked, and a path lights up the first time it opens.
 
 ## The player chose the level they stand on (after its "before" scene, if one plays).
@@ -132,6 +133,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if dialogue.active or _moving:
 		return
+	var click := event as InputEventMouseButton
+	if click and click.button_index == MOUSE_BUTTON_LEFT and not click.pressed:
+		var stop := stop_at(get_canvas_transform().affine_inverse() * click.position)
+		if not stop.is_empty():
+			get_viewport().set_input_as_handled()
+			if stop == at:
+				enter()
+			else:
+				walk_to(stop)
+		return
 	if event.is_action_pressed("menu") and visible:
 		get_viewport().set_input_as_handled()
 		menu_requested.emit()
@@ -175,6 +186,62 @@ func step(direction: Vector2, animate: bool = true) -> bool:
 	return true
 
 
+## Walks along open paths to `stop`, through the stops between; returns false when no open way leads
+## there. Without `animate` the hero arrives at once (tests).
+func walk_to(stop: String, animate: bool = true) -> bool:
+	var way := way_to(stop)
+	if way.is_empty():
+		return false
+	recentre(animate)
+	if not animate:
+		_arrive(stop)
+		return true
+	_moving = true
+	cue.emit("step")
+	var tween := create_tween()
+	var from := hero.position
+	for next in way:
+		var to: Vector2 = nodes[next].position
+		tween.tween_callback(func() -> void:
+			if absf(to.x - hero.position.x) > 1.0:
+				$Hero/Sprite.flip_h = to.x < hero.position.x)
+		tween.tween_property(hero, "position", to, from.distance_to(to) / WALK_SPEED)
+		from = to
+	tween.tween_callback(func() -> void:
+		_moving = false
+		_arrive(stop))
+	return true
+
+
+## The stops after the hero's on the shortest open way to `stop` (ending with it), or [] when there is none.
+func way_to(stop: String) -> Array[String]:
+	var came_from := {at: ""}
+	var queue: Array[String] = [at]
+	while not queue.is_empty() and not came_from.has(stop):
+		var here: String = queue.pop_front()
+		for other in campaign.neighbours(here):
+			if nodes.has(other) and is_reachable(other) and not came_from.has(other):
+				came_from[other] = here
+				queue.append(other)
+	var way: Array[String] = []
+	if stop == at or not came_from.has(stop):
+		return way
+	var step_at := stop
+	while step_at != at:
+		way.push_front(step_at)
+		step_at = came_from[step_at]
+	return way
+
+
+## The stop drawn at `point` (map coordinates), or "".
+func stop_at(point: Vector2) -> String:
+	for stop: String in nodes:
+		var radius: float = MapNode.RADIUS if nodes[stop] is MapNode else NpcNode.RADIUS
+		if nodes[stop].position.distance_to(point) <= radius:
+			return stop
+	return ""
+
+
 ## The open stop joined to the hero's by a path that points most nearly along `direction`, or "".
 func neighbour_toward(direction: Vector2) -> String:
 	var best := ""
@@ -201,6 +268,19 @@ func enter() -> bool:
 	var level := at
 	_say(Story.pick("before", level, _context()), func() -> void: level_chosen.emit(level))
 	return true
+
+
+## Puts the hero on `level_id` and enters it: the chapter's "@ enter" scene if one holds, then the
+## level's "before" scene, then level_chosen. The battle's Next button.
+func go_to(level_id: String) -> void:
+	if not nodes.has(level_id) or not is_open(level_id):
+		return
+	Progress.set_location(level_id)
+	refresh()
+	var chapter := campaign.chapter_of(at)
+	_say(Story.pick("enter", chapter.id, _context()) if chapter else null, func() -> void:
+		refresh()
+		enter())
 
 
 ## Plays the "@ enter" scene of the chapter the hero stands in, if one holds.

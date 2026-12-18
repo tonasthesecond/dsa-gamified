@@ -75,6 +75,13 @@ size_flags_horizontal = 3
 theme_type_variation = &"HeaderLabel"
 vertical_alignment = 1
 
+[node name="Next" type="Button" parent="Layout/Header/Row" unique_id=420000121]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+tooltip_text = "Straight on to the next level. Your code is kept."
+theme_type_variation = &"AccentButton"
+
 [node name="CodexButton" type="Button" parent="Layout/Header/Row" unique_id=420000120]
 layout_mode = 2
 focus_mode = 0

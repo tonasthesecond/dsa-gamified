@@ -18,6 +18,10 @@ signal unknown_event(event: Dictionary)
 ## Any event, after the signal for its type.
 signal stepped(event: Dictionary)
 
+## The events that each get a beat of autoplay; the rest (spawns, intents, an action's effects) show at
+## once with the beat before them.
+const BEATS := ["action", "death", "end"]
+
 const _COMPILER_LINE := "Submission\\.java:(\\d+):"
 
 var envelope: Dictionary = {}
@@ -91,6 +95,11 @@ func step() -> bool:
 			unknown_event.emit(event)
 	stepped.emit(event)
 	return true
+
+
+## Returns true when the next event gets a beat of its own (see BEATS), or when there is none.
+func next_is_beat() -> bool:
+	return is_finished() or str(_events[cursor].get("type", "")) in BEATS
 
 
 ## Applies every remaining event.

@@ -25,6 +25,7 @@ func _ready() -> void:
 	_dismiss(battle)
 	await _controls(battle)
 	_scrubbing(battle)
+	_beats(battle)
 	await _log_follows(battle)
 	_play_again(battle)
 	await _briefing_scrolls(battle)
@@ -89,6 +90,29 @@ func _scrubbing(battle: BattleScreen) -> void:
 	_check("a log line jumps to its event", replay.cursor, timeline._log_rows[-1])
 	_check("the log line text names the unit", ReplayTimeline.describe(
 		{"type": "action", "turn": 2, "unit": "h1", "move": "attack", "target": "e1"}, {"h1": "Knight"}), "T2  Knight: attack > e1")
+
+
+## An autoplay tick plays one beat: spawns, intents and an action's effects ride along with the event
+## before them, so only actions, deaths and the end wait a step.
+func _beats(battle: BattleScreen) -> void:
+	var replay := battle.replay
+	var events: Array = replay.envelope.result.events
+	var spawns := events.filter(func(e: Dictionary) -> bool: return e.type == "spawn").size()
+	battle.scrub_to(0)
+	battle.play_beat()
+	_check("the first beat puts every unit on the stage", replay.unit_ids().size(), spawns)
+	var ticks := 1
+	var stops_on_beats := true
+	while ticks <= events.size():
+		if not battle.dialogue.active:
+			stops_on_beats = stops_on_beats and replay.next_is_beat()
+		_dismiss(battle)
+		if not battle.play_beat():
+			break
+		ticks += 1
+	_check("each beat stops before an action, a death or the end", stops_on_beats, true)
+	_check("beats are fewer than events", [replay.is_finished(), ticks < events.size()], [true, true])
+	_dismiss(battle)
 
 
 ## The open log keeps the replay's line in view, stays put once scrolled away from it, and follows a jump.

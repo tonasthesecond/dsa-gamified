@@ -7,6 +7,8 @@ extends Control
 signal closed
 ## The replay of a won battle reached its end.
 signal cleared(level_id: String)
+## The player pressed Next: on to `level_id` (code saved).
+signal next_requested(level_id: String)
 
 const ACCENT := Color(1.0, 0.85, 0.3)
 const MUTED := Color(0.6, 0.6, 0.66)
@@ -112,12 +114,13 @@ func _ready() -> void:
 		code_panel.timeline.set_cursor(replay.cursor)
 		code_panel.timeline.show_summary(won, reason))
 	%Leave.pressed.connect(leave)
+	%Next.pressed.connect(go_next)
 	code_panel.state_changed.connect(func(state: CodePanel.State) -> void:
 		%Leave.disabled = state == CodePanel.State.SUBMITTING)
 
 	_autoplay.wait_time = step_seconds / code_panel.speed()
 	_autoplay.timeout.connect(func() -> void:
-		if not replay.step():
+		if not play_beat():
 			_autoplay.stop())
 	add_child(_autoplay)
 	replay.battle_loaded.connect(_autoplay.start)
@@ -146,12 +149,9 @@ func open(level_id: String) -> void:
 	code_panel.show_speed(Progress.replay_speed())
 	_autoplay.wait_time = step_seconds / code_panel.speed()
 	code_panel.load_level(Progress.draft(level_id, starter_for(spec)), starter_for(spec), Progress.view(level_id))
-	if CodePanel.is_old_draft(code_panel.source()):
-		code_panel.offer_starter("This code is from an older version: decide() now returns a Command, "
-			+ "like Command.use(\"attack\").at(\"e1\"), not a String, so it won't compile. "
-			+ "Your code stays here until you reset.", starter_for(spec))
 	code_panel.show_idle()
 	%LevelTitle.text = spec.title
+	show_next("")
 	backdrop.chapter = Content.campaign.chapter_of(level_id)
 	%Briefing.text = briefing(spec, meet_enemies(spec))
 	%Briefing.scroll_to_line(0)
@@ -169,6 +169,16 @@ func _pause(paused: bool) -> void:
 		_autoplay.stop()
 	else:
 		_autoplay.start()
+
+
+## Applies the next event and the ones that ride along with it, up to the next beat (ReplaySystem.BEATS)
+## or a story scene; one autoplay tick. Returns false once the replay is over.
+func play_beat() -> bool:
+	if not replay.step():
+		return false
+	while not dialogue.active and not replay.next_is_beat():
+		replay.step()
+	return true
 
 
 ## Pauses and replays the battle up to just after event `count`, without effects; the timeline's scrub.
@@ -204,6 +214,24 @@ func leave() -> void:
 	_autoplay.stop()
 	save_code()
 	closed.emit()
+
+
+## Offers Next for `next_level` after a win; "" hides it (no next level).
+func show_next(next_level: String) -> void:
+	var spec: Level = Content.level(next_level) if not next_level.is_empty() else null
+	%Next.visible = spec != null and next_level != level
+	%Next.set_meta("level", next_level)
+	if spec:
+		%Next.text = "Next: %s ▸" % spec.title
+
+
+## Saves the code and goes on to the level Next offers; not while the code is being sent.
+func go_next() -> void:
+	if not %Next.visible or %Leave.disabled or dialogue.active:
+		return
+	_autoplay.stop()
+	save_code()
+	next_requested.emit(str(%Next.get_meta("level", "")))
 
 
 ## Keeps the editor's code and where the caret is as the level's draft.

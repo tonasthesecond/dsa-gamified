@@ -119,6 +119,10 @@ func _drafts() -> void:
 	Progress.save_draft("camp", "// mine")
 	screen.open("camp")
 	_check("a draft: the editor shows it", screen.code_panel.source(), "// mine")
+	var old := "public class Submission implements Strategy {\n    public String decide(Map<String, Object> s) { return \"pass\"; }\n}\n"
+	Progress.save_draft("camp", old)
+	screen.open("camp")
+	_check("an old String decide() draft loads as plain text", screen.code_panel.source(), old)
 	screen.code_panel.set_source("// edited")
 	screen.get_node("%Leave").pressed.emit()
 	_check("leaving saves the draft", Progress.draft("camp", ""), "// edited")

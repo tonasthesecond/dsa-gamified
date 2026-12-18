@@ -26,8 +26,6 @@ const SPEEDS := [0.5, 1.0, 2.0, 4.0]
 ## A longer error is cut to this many lines (the full text is its tooltip).
 const ERROR_LINES := 6
 const ERROR_LINE := Color(0.6, 0.12, 0.1, 0.45)
-## A decide() written before commands were Maps: it no longer compiles.
-const OLD_DECIDE := "public\\s+String\\s+decide\\s*\\("
 ## Saved as this, so an IDE compiles it as is (the class is Submission).
 const FILE_NAME := "Submission.java"
 ## A bigger file is not code for this game (the server takes at most 50,000 bytes).
@@ -45,10 +43,6 @@ var level_starter: String = ""
 ## Under the editor while a battle replays: scrub through its events, read its log and result.
 var timeline := ReplayTimeline.new()
 var _error_lines: Array[int] = []  # editor lines (from 0) marked as errors
-## Above the editor while the code is an old draft: what changed, and a button to take the new starter.
-var _notice: PanelContainer
-var _notice_text: Label
-var _notice_starter: String = ""
 ## Under the editor while a battle replays: the decide() call behind the action on screen.
 var _console: PanelContainer
 var _console_title: Label
@@ -112,7 +106,6 @@ func _ready() -> void:
 	%SaveFile.pressed.connect(export_code)
 	%OpenFile.pressed.connect(import_code)
 	%ResetCode.pressed.connect(ask_reset_to_starter)
-	_build_notice()
 	_build_console()
 	_set_state(State.IDLE)
 
@@ -173,7 +166,6 @@ func source() -> String:
 func set_source(text: String) -> void:
 	_editor.text = text
 	_editor.clear_undo_history()
-	_notice.hide()
 
 
 ## Opens a level's code: the player's `text`, the level's `new_starter`, and the caret and scroll from view().
@@ -225,7 +217,6 @@ func _replace_code(text: String) -> void:
 	_editor.end_complex_operation()
 	_editor.set_caret_line(0)
 	_editor.set_caret_column(0)
-	_notice.hide()
 
 
 ## Names the Submit button Run again once this level's code has been sent.
@@ -388,39 +379,6 @@ func _pick_web_file() -> void:
 func _show_file_problem(message: String) -> void:
 	_set_error(message)
 	_set_state(State.ERROR)
-
-
-## Returns true for code whose decide() still returns a String, from before commands were Maps.
-static func is_old_draft(text: String) -> bool:
-	return RegEx.create_from_string(OLD_DECIDE).search(text) != null
-
-
-## Shows `message` above the editor with a button that swaps the code for `new_starter`; the old code
-## stays until the player presses it.
-func offer_starter(message: String, new_starter: String) -> void:
-	_notice_text.text = message
-	_notice_starter = new_starter
-	_notice.show()
-
-
-func _build_notice() -> void:
-	_notice = PanelContainer.new()
-	_notice.theme_type_variation = &"BarPanel"
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	_notice_text = Label.new()
-	_notice_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notice_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var button := Button.new()
-	button.text = "Reset to starter"
-	button.theme_type_variation = &"AccentButton"
-	button.pressed.connect(func() -> void: _replace_code(_notice_starter))
-	row.add_child(_notice_text)
-	row.add_child(button)
-	_notice.add_child(row)
-	_notice.hide()
-	_editor.get_parent().add_child(_notice)
-	_editor.get_parent().move_child(_notice, _editor.get_index())
 
 
 func _build_console() -> void:

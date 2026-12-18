@@ -71,9 +71,7 @@ public interface Strategy {
 ```
 
 - **Old drafts.** A saved draft whose `decide` returns `String` no longer
-  compiles. When such a draft loads, the editor shows a note above it and offers
-  "reset to starter"; the old draft stays in the editor until the student
-  chooses.
+  compiles; it loads as it is, and Reset to starter replaces it.
 - **What changes:** every starter, `tests/fixtures/*.java`, the server
   `examples/`, and `StudentController.parse`, which reads the Map. Its string
   parser goes. The event log keeps `action` as today, the command written out as
