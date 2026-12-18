@@ -3,9 +3,8 @@ import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
 
-/** 2-1 Worm Burrow. crit = value of the middle node of the target's list. */
 public class Submission implements Strategy {
-    /** Picks who fights: ids from scouting.get("roster"), within "slots" and "budget". null keeps the level's party. */
+    // Who fights: ids from scouting.get("roster"). null keeps the level's party.
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }
@@ -18,8 +17,12 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) target.get("id")).crit(middle(body));
     }
 
-    /** body = {"head": "n2", "nodes": {"n2": {"value": 4, "next": "n5"}, ...}}. Return the middle node's value. */
+    // Return the value of the middle node (the second middle one if the length is even).
+    @SuppressWarnings("unchecked")
     static int middle(Map<String, Object> body) {
+        Map<String, Object> nodes = (Map<String, Object>) body.get("nodes");
+        String head = (String) body.get("head");
+        // Map<String, Object> node = (Map<String, Object>) nodes.get(head); node.get("value"), node.get("next")
         return 0;
     }
 }

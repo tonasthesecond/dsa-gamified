@@ -3,9 +3,8 @@ import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
 
-/** 3-4 Mimic Row. crit = index of the target in the sorted values. */
 public class Submission implements Strategy {
-    /** Picks who fights: ids from scouting.get("roster"), within "slots" and "budget". null keeps the level's party. */
+    // Who fights: ids from scouting.get("roster"). null keeps the level's party.
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }
@@ -20,8 +19,9 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) enemy.get("id")).crit(indexOf(values, target));
     }
 
-    /** Return the index of target in the sorted values. It is always present. */
+    // Return the index of target in the sorted values. It is always there.
     static int indexOf(List<Object> values, int target) {
+        // int v = ((Number) values.get(mid)).intValue();
         return 0;
     }
 }

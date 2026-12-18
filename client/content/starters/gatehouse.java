@@ -4,9 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** 3-3 Gatehouse. rule "median" = median of every value in every enemy body. */
 public class Submission implements Strategy {
-    /** Picks who fights: ids from scouting.get("roster"), within "slots" and "budget". null keeps the level's party. */
+    // Who fights: ids from scouting.get("roster"). null keeps the level's party.
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }
@@ -21,12 +20,13 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) enemies.get(0).get("id")).rule("median", median(all));
     }
 
-    /** Return the median of the values (the mean of the middle two when the count is even). */
+    // Return the median (the mean of the middle two if the count is even).
     static double median(List<Integer> all) {
+        // int v = all.get(i);
         return 0;
     }
 
-    /** Every value in one body, whether an "array" or a "linked_list". */
+    // Done for you: every value in one body, array or linked list.
     @SuppressWarnings("unchecked")
     static List<Integer> values(Map<String, Object> body) {
         List<Integer> found = new ArrayList<>();

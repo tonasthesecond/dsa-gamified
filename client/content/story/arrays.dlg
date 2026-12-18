@@ -78,7 +78,7 @@ Bea: Still buzzing, then. Watch the replay and see where each hit landed.
 ? not outcome compile_error
 ? losses >= 3
 Bea: Three. Here's all of it. Make best a place, and start it at 0. Go through places 1 to the end. At each one, if its number is smaller than the number at best, best becomes this place.
-Bea: After the loop, send best. The comment on minIndex shows how to read a number out of the list.
+Bea: After the loop, send best. The commented line in minIndex shows how to read a number out of the list.
 
 === nest.lost
 @ lost nest
