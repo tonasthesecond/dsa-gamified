@@ -30,6 +30,9 @@ const OLD_DECIDE := "public\\s+String\\s+decide\\s*\\("
 const FILE_NAME := "Submission.java"
 ## A bigger file is not code for this game (the server takes at most 50,000 bytes).
 const MAX_IMPORT_BYTES := 200_000
+## The editor's font size, kept within these by Ctrl+wheel and Ctrl+= / Ctrl+-.
+const FONT_MIN := 10
+const FONT_MAX := 32
 
 var state: State = State.IDLE
 ## The code the editor starts with, for a level with no draft yet.
@@ -50,6 +53,7 @@ var _console_text: Label
 var _file_dialog: FileDialog
 ## Web: the JavaScript callback the file picker answers through; kept so it is not freed.
 var _web_import: JavaScriptObject
+var _theme_font_size: int
 
 @onready var _editor: CodeEdit = %Editor
 @onready var _submit: Button = %Submit
@@ -65,6 +69,8 @@ func _ready() -> void:
 	# Brackets and quotes typed inside a comment are not auto-closed.
 	_editor.add_comment_delimiter("//", "", true)
 	_editor.add_comment_delimiter("/*", "*/")
+	_theme_font_size = _editor.get_theme_font_size(&"font_size")
+	set_font_size(Progress.editor_font_size())
 	_editor.gui_input.connect(_on_editor_input)
 	_editor.text_changed.connect(_clear_error_line)
 	_submit.pressed.connect(submit)
@@ -138,6 +144,23 @@ func set_source(text: String) -> void:
 
 
 # --- Editing ---
+
+## Sets the editor's font size, kept within FONT_MIN..FONT_MAX; 0 or less is the theme's.
+func set_font_size(size: int) -> void:
+	_editor.add_theme_font_size_override(&"font_size",
+		clampi(size, FONT_MIN, FONT_MAX) if size > 0 else _theme_font_size)
+
+
+## The editor's font size.
+func font_size() -> int:
+	return _editor.get_theme_font_size(&"font_size")
+
+
+## Grows (+1) or shrinks (-1) the editor's text, or puts the theme's size back (0), and keeps the choice.
+func zoom(step: int) -> void:
+	set_font_size(font_size() + step if step != 0 else 0)
+	Progress.set_editor_font_size(font_size() if step != 0 else 0)
+
 
 ## Comments out the selected lines (or the caret's), or uncomments them when every one already is.
 func toggle_comment() -> void:
@@ -432,8 +455,14 @@ func _set_state(new_state: State) -> void:
 	state_changed.emit(state)
 
 
-## The editor's shortcuts: Ctrl+Enter submits, Ctrl+/ comments.
+## The editor's shortcuts: Ctrl+Enter submits, Ctrl+/ comments, Ctrl+wheel and Ctrl+= / Ctrl+- / Ctrl+0 size the text.
 func _on_editor_input(event: InputEvent) -> void:
+	var wheel := event as InputEventMouseButton
+	if wheel and wheel.pressed and wheel.is_command_or_control_pressed() \
+			and wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_editor.accept_event()
+		zoom(1 if wheel.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+		return
 	var key := event as InputEventKey
 	if not key or not key.pressed or not key.is_command_or_control_pressed() or key.alt_pressed:
 		return
@@ -443,6 +472,12 @@ func _on_editor_input(event: InputEvent) -> void:
 				submit()
 		KEY_SLASH, KEY_KP_DIVIDE:
 			toggle_comment()
+		KEY_EQUAL, KEY_PLUS, KEY_KP_ADD:
+			zoom(1)
+		KEY_MINUS, KEY_KP_SUBTRACT:
+			zoom(-1)
+		KEY_0, KEY_KP_0:
+			zoom(0)
 		_:
 			return
 	_editor.accept_event()

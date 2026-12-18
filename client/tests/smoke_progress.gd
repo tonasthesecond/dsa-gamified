@@ -13,6 +13,7 @@ func _ready() -> void:
 	_broken_files()
 	_campaign()
 	await _drafts()
+	_font_size()
 	await _editor()
 	await _screens()
 	_clean()
@@ -142,7 +143,26 @@ func _drafts() -> void:
 	game.queue_free()
 
 
-## The editor: auto-closed brackets, Ctrl+/ comments, Tab indents.
+## The font size survives a reload; a save without it (or with it broken) still loads.
+func _font_size() -> void:
+	_clean()
+	Progress.use_file(FILE)
+	_check("fresh: theme font", Progress.editor_font_size(), 0)
+	Progress.set_editor_font_size(18)
+	Progress.use_file(FILE)
+	_check("reload: the font size is kept", Progress.editor_font_size(), 18)
+	var older := {"version": 5, "cleared": {}, "drafts": {"camp": "code"}, "at": "", "flags": {}, "results": {}, "recruited": {}}
+	_write(FILE, JSON.stringify(older))
+	Progress.use_file(FILE)
+	_check("a save from before font_size loads as it was", [Progress.draft("camp", ""),
+		Progress.editor_font_size(), FileAccess.file_exists(FILE + ".bak")], ["code", 0, false])
+	older.font_size = "big"
+	_write(FILE, JSON.stringify(older))
+	Progress.use_file(FILE)
+	_check("a broken font size is ignored, the save kept", [Progress.draft("camp", ""), Progress.editor_font_size()], ["code", 0])
+
+
+## The editor: auto-closed brackets, Ctrl+/ comments, Tab indents, text size.
 func _editor() -> void:
 	_clean()
 	Progress.use_file(FILE)
@@ -190,6 +210,28 @@ func _editor() -> void:
 	_check("Tab indents the selection", editor.text, "    int a;\n        int b;\n    int c;")
 	_key(KEY_TAB, false, true)
 	_check("Shift+Tab unindents it", editor.text, "int a;\n    int b;\nint c;")
+
+	var theme_size := panel.font_size()
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	wheel.ctrl_pressed = true
+	editor.gui_input.emit(wheel)
+	_check("Ctrl+wheel up grows the text, and it is kept", [panel.font_size(), Progress.editor_font_size()],
+		[theme_size + 1, theme_size + 1])
+	_key(KEY_MINUS, true)
+	_key(KEY_MINUS, true)
+	_check("Ctrl+- shrinks it", panel.font_size(), theme_size - 1)
+	panel.set_font_size(999)
+	_check("the size stays within its limits", panel.font_size(), CodePanel.FONT_MAX)
+	_key(KEY_0, true)
+	_check("Ctrl+0 puts the theme's size back", [panel.font_size(), Progress.editor_font_size()], [theme_size, 0])
+	Progress.set_editor_font_size(20)
+	var sized: Game = load("res://main.tscn").instantiate()
+	add_child(sized)
+	await get_tree().process_frame
+	_check("a new editor opens at the kept size", sized.battle.code_panel.font_size(), 20)
+	sized.queue_free()
 
 	game.queue_free()
 
