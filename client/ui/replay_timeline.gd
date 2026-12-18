@@ -2,6 +2,8 @@ class_name ReplayTimeline
 extends PanelContainer
 ## Under the editor while a battle replays: a slider over the events to scrub through the fight, and
 ## a log of every move, one line each, to jump to; emits what the player picked and nothing else.
+## The log follows the replay while its current line is in view; scrolled away, it stays put until
+## the player scrolls back or jumps.
 
 ## The player moved to just after event `count` (0 = before the first); the owner replays up to it.
 signal scrubbed(count: int)
@@ -83,15 +85,32 @@ func show_summary(won: bool, reason: String) -> void:
 	_summary.show()
 
 
-## Moves the slider to `count` events applied, without emitting scrubbed.
-func set_cursor(count: int) -> void:
+## Moves the slider to `count` events applied, without emitting scrubbed; the log follows unless the
+## player scrolled its current line out of view (`jump` follows anyway).
+func set_cursor(count: int, jump: bool = false) -> void:
 	_slider.set_value_no_signal(count)
 	_count_label.text = "%d / %d" % [count, _events.size()]
 	var row := _row_for(count)
-	if row >= 0 and not _log.is_selected(row):
+	if row < 0:
+		_log.deselect_all()
+		return
+	var follow := jump or is_following()
+	if not _log.is_selected(row):
 		_log.deselect_all()
 		_log.select(row)
+	if follow:
 		_log.ensure_current_is_visible()
+
+
+## True when the log's current line is in view (or there is none), so the log keeps up with the replay.
+func is_following() -> bool:
+	var selected := _log.get_selected_items()
+	if selected.is_empty() or not _log.is_visible_in_tree():
+		return true
+	var bar := _log.get_v_scroll_bar()
+	var rect := _log.get_item_rect(selected[0])
+	var top := rect.position.y - _log.get_theme_stylebox("panel").get_offset().y
+	return top >= bar.value - 1.0 and top + rect.size.y <= bar.value + bar.page + 1.0
 
 
 ## The log row whose event is the latest one applied by `count` events, or -1.

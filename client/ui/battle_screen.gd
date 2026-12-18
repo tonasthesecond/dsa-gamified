@@ -79,7 +79,8 @@ func _ready() -> void:
 		replay.step())
 	code_panel.skip_pressed.connect(func() -> void:
 		_pause(true)
-		replay.skip_to_end())
+		replay.skip_to_end()
+		code_panel.timeline.set_cursor(replay.cursor, true))
 	code_panel.reset_pressed.connect(func() -> void:
 		replay.reset()
 		_pause(false))
@@ -96,6 +97,7 @@ func _ready() -> void:
 		if not replay.skipping:
 			code_panel.timeline.set_cursor(replay.cursor))
 	replay.ended.connect(func(won: bool, reason: String) -> void:
+		code_panel.set_paused(true)
 		code_panel.timeline.set_cursor(replay.cursor)
 		code_panel.timeline.show_summary(won, reason))
 	%Leave.pressed.connect(leave)
@@ -144,8 +146,10 @@ func open(level_id: String) -> void:
 		_introduce.call_deferred(level_id, introduced[0])
 
 
-## Pauses the replay's autoplay (true) or resumes it (false, unless the battle is over).
+## Pauses the replay's autoplay (true) or resumes it (false); resuming a finished replay plays it again.
 func _pause(paused: bool) -> void:
+	if not paused and replay.is_finished() and replay.cursor > 0:
+		replay.reset()
 	code_panel.set_paused(paused)
 	if paused or replay.is_finished():
 		_autoplay.stop()
@@ -165,7 +169,7 @@ func scrub_to(count: int) -> void:
 	while replay.cursor < count and replay.step():
 		pass
 	replay.skipping = false
-	code_panel.timeline.set_cursor(replay.cursor)
+	code_panel.timeline.set_cursor(replay.cursor, true)
 
 
 ## Marks every enemy kind in `spec` as met, and returns those its campaign stage introduces that were new.
