@@ -25,17 +25,17 @@ func _ready() -> void:
 func _pages() -> void:
 	var nobody := CodexPages.all(func(_id: String) -> bool: return false)
 	_check("nobody met: the basics, in order", nobody.filter(func(p: Dictionary) -> bool: return p.group == CodexPages.BASICS)
-		.map(func(p: Dictionary) -> String: return p.id), ["strategy", "recipes", "state", "moves", "java"])
+		.map(func(p: Dictionary) -> String: return p.id), ["strategy", "functions", "recipes", "state", "moves", "java"])
 	var move_ids := func(pages: Array[Dictionary]) -> Array:
 		return pages.filter(func(p: Dictionary) -> bool: return p.group == CodexPages.MOVES).map(func(p: Dictionary) -> String: return p.id)
 	_check("nobody met: a page per move the party can use, none of the monsters' own",
 		["move:taunt" in move_ids.call(nobody), "move:block" in move_ids.call(nobody), "move:cheap_shot" in move_ids.call(nobody)], [true, true, false])
-	_check("the move pages come after the basics", nobody[5].group, CodexPages.MOVES)
+	_check("the move pages come after the basics", nobody[6].group, CodexPages.MOVES)
 	_check_contains("a move page: its example call", _page(nobody, "move:cleave").text, "Command.use(\"cleave\").at(\"e1\", \"e2\")")
 	_check_contains("a move page: a self move names no target", _page(nobody, "move:taunt").text, "Command.use(\"taunt\");")
 	_check_contains("a move page: its cost", _page(nobody, "move:chill").text, "2 mana")
 	_check_contains("a move page: who knows it", _page(nobody, "move:cleanse").text, "Cleric")
-	var moves: Dictionary = nobody[3]
+	var moves := _page(nobody, "moves")
 	for move: Move in Content.moves():
 		_check_contains("the moves page has %s" % move.id, moves.text, move.name)
 	var everyone := CodexPages.all(func(_id: String) -> bool: return true)
@@ -73,15 +73,28 @@ func _markup() -> void:
 	label.bbcode_enabled = true
 	add_child(label)
 	label.text = bb
-	_check("markup: what shows", label.get_parsed_text(), "Head\n  • item with int[] a and bold\n\tint[] x = {1};")
+	_check("markup: what shows", label.get_parsed_text(), "Head\n  • item with int[] a and bold\n\tint[] x = {1};   Copy")
 	label.queue_free()
 	_check("an unpaired backtick stays", CodexPages.to_bbcode("a ` b"), "a ` b")
 	_check("a link", CodexPages.to_bbcode("see %s" % CodexPages.link("move:heal", "Heal")), "see [url=move:heal]Heal[/url]")
 	var nobody := CodexPages.all(func(_id: String) -> bool: return false)
-	_check_contains("the moves page links a move with a page", nobody[3].text, "[url=move:heal]")
-	_check("but not one without", "[url=move:cheap_shot]" in nobody[3].text, false)
+	_check_contains("the moves page links a move with a page", _page(nobody, "moves").text, "[url=move:heal]")
+	_check("but not one without", "[url=move:cheap_shot]" in _page(nobody, "moves").text, false)
 	var everyone := CodexPages.all(func(_id: String) -> bool: return true)
 	_check_contains("a monster's moves link to their pages", _page(everyone, "unit:goblin").text, "[url=move:cheap_shot]")
+	_check("a link to a written page", CodexPages.to_bbcode("{{state|The state}}"), "[url=state]The state[/url]")
+	_check("a link to a heading", CodexPages.to_bbcode("{{state#rules|Rules}}"), "[url=state#rules]Rules[/url]")
+	_check("a heading's anchor", CodexPages.anchor(" Reading it in Java! "), "reading_it_in_java")
+	var two := "a\n```\nint x;\nint y;\n```\nb\n```\nreturn x;\n```"
+	_check("code blocks: their lines, for Copy", CodexPages.code_blocks(two), ["int x;\nint y;", "return x;"] as Array[String])
+	_check("a Copy link per block", [CodexPages.to_bbcode(two).count("[url=copy:"), "[url=copy:1]" in CodexPages.to_bbcode(two)], [2, true])
+	for found in everyone:
+		_check("%s: a Copy link for each code block" % found.id, found.text.count("[url=copy:"), found.code.size())
+	var functions := _page(nobody, "functions")
+	for needle in ["Command.use(\"attack\").at(\"e1\").crit(4)", ".rule(\"median\", 5.5)", ".args(2)",
+			"public List<String> party(Map<String, Object> scouting)", "public Map<String, Object> decide(Map<String, Object> state)",
+			"body.get(\"head\")", "kit.get(\"mana\")"]:
+		_check("the functions page: %s" % needle, functions.code.any(func(code: String) -> bool: return needle in code), true)
 
 
 ## Opens on a page over a paused tree; F1 and Esc close it and the tree goes on.
@@ -106,6 +119,28 @@ func _overlay() -> void:
 		func(p: Dictionary) -> bool: return p.id == "move:cleanse"), true)
 	_check("search: nothing for nonsense", Codex.matching("zzqx").size(), 0)
 	_check("search: empty is every page", Codex.matching("  ").size(), Codex.pages.size())
+	Codex.show_page("functions")
+	await get_tree().process_frame
+	var bar := Codex._text.get_v_scroll_bar()
+	_check("a long page scrolls", bar.max_value > bar.page, true)
+	bar.value = bar.max_value
+	Codex.show_page("functions")
+	_check("the same page again keeps its scroll", bar.value > 0, true)
+	Codex.show_page("state")
+	_check("a new page opens at its top", bar.value, 0.0)
+	Codex.show_page("state#rules")
+	await get_tree().process_frame
+	_check("a link to a heading scrolls to it", [Codex.page_id, bar.value > 0], ["state", true])
+	Codex.show_page("functions")
+	Codex._on_meta("copy:0")
+	_check("Copy: says so", Codex._keys.text, "Copied")
+	Codex._on_meta("strategy")
+	_check("a link to a written page opens it", Codex.page_id, "strategy")
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	Codex._root.get_child(0).gui_input.emit(wheel)
+	_check("the wheel over the backdrop doesn't close it", Codex.is_open(), true)
 	Codex.close()
 
 

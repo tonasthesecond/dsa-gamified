@@ -113,7 +113,8 @@ battle header) pauses the game and shows a reference. Pages come from
 `CodexPages` (`systems/codex_pages.gd`), listed under three groups:
 
 - **Basics**: the written pages, `content/codex/<id>.txt`. `strategy`,
-  `state`, `moves` and `java` come first, then any other file. `moves` has no
+  `functions` (copy-ready snippets), `recipes`, `state`, `moves` and `java`
+  come first, then any other file. `moves` has no
   file: it is built from every move (its name, id, description and facts:
   targets, args, cost, "can crit"), each name linking to that move's own page.
 - **Moves**: one page per move the player can meet: every recruit's moves,
@@ -131,12 +132,13 @@ what is typed (any case); Enter opens the first match.
 
 **Markup** of the written pages (and `codex/units/*.txt`): the first line
 `# Title` is the title; the rest is `## heading`, `- item`, `**bold**`,
-`` `code` ``, ``` blocks, and **links** `{{page id|text}}`, which show `text`
-and open that page when clicked. A linkable page id has a group prefix:
-`move:<move id>` (`{{move:heal|Heal}}`) or `unit:<unit id>`
-(`{{unit:worm|the Worm}}`, a page only once the Worm is met). Written pages
-(`state`, `java`) have no prefix and can't be linked. Square brackets stay
-text, so Java's `int[]` needs nothing.
+`` `code` ``, ``` blocks (each ends in a Copy link that puts the block on
+the clipboard), and **links** `{{page id|text}}`, which show `text` and open
+that page when clicked: `move:<move id>` (`{{move:heal|Heal}}`), `unit:<unit id>`
+(`{{unit:worm|the Worm}}`, a page only once the Worm is met), or a written
+page's id (`{{state|The state}}`). `#anchor` after the id scrolls to a heading,
+lower case with `_` between words (`{{state#reading_it_in_java|...}}`). Square
+brackets stay text, so Java's `int[]` needs nothing.
 
 Opening a level meets every enemy kind in it (`Progress.has_met`, a `met:<unit>`
 flag). A stage's `"introduces": ["worm"]` opens that monster's page the first

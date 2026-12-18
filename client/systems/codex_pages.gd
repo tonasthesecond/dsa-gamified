@@ -10,9 +10,11 @@ const MOVES := "Moves"
 const EXAMPLE_ENEMIES: Array[String] = ["e1", "e2", "e3", "e4"]
 const EXAMPLE_ALLIES: Array[String] = ["knight", "cleric", "mira"]
 ## The written pages and "moves" in the order the Codex lists them; other content/codex/*.txt files follow.
-const ORDER := ["strategy", "state", "moves", "java"]
+const ORDER := ["strategy", "functions", "recipes", "state", "moves", "java"]
 const CODE_COLOR := "#bfe0ff"
 const HEADING_COLOR := "#ffd94d"
+## The Copy link after each code block.
+const COPY_COLOR := "#9a9aa8"
 ## What each kind of body is, by the Body script's class name.
 const BODY_KINDS := {
 	"ArrayBody": "an array: `values`, a list of distinct whole numbers.",
@@ -22,8 +24,9 @@ const BODY_KINDS := {
 }
 ## The seed the example bodies are drawn with, so a page reads the same every time.
 const EXAMPLE_SEED := 7
-## A link in the markup: {{page id|text}}.
-static var LINK := RegEx.create_from_string("\\{\\{([a-z_]+:[a-z0-9_]+)\\|([^}|]+)\\}\\}")
+## A link in the markup: {{page id|text}}, such as {{move:heal|Heal}}, {{state|The state}} or {{state#rules|rules}}
+## (a heading on that page, by its anchor()).
+static var LINK := RegEx.create_from_string("\\{\\{([a-z_]+(?::[a-z0-9_]+)?(?:#[a-z0-9_]+)?)\\|([^}|]+)\\}\\}")
 
 
 ## Every page the player can open: the basics, then a page per monster `is_met.call(unit_id)` accepts.
@@ -97,7 +100,7 @@ static func written_page(id: String) -> Dictionary:
 	if lines.size() > 0 and lines[0].begins_with("# "):
 		title = lines[0].substr(2).strip_edges()
 		lines.remove_at(0)
-	return {"id": id, "group": BASICS, "title": title, "text": to_bbcode("\n".join(lines).strip_edges())}
+	return page(id, BASICS, title, "\n".join(lines))
 
 
 ## Every move, with who it hits, what it costs and takes, and whether it can crit; the name of each in
@@ -109,7 +112,7 @@ static func moves_page(linked: Array = []) -> Dictionary:
 	for move: Move in moves:
 		var title := link(move_page_id(move.id), move.name) if move in linked else move.name
 		text += "\n## %s (`%s`)\n%s\n%s\n" % [title, move.id, move.description, _move_facts(move)]
-	return {"id": "moves", "group": BASICS, "title": "Moves", "text": to_bbcode(text.strip_edges())}
+	return page("moves", BASICS, "Moves", text)
 
 
 ## The page id for a move's page.
@@ -153,7 +156,7 @@ static func move_page(move: Move) -> Dictionary:
 	if not move in player_moves():
 		text += "\nOnly monsters use this one. You see it coming as their `intent`, such as `\"%s\"`.\n" % \
 			Combatant.command(move, [Combatant.new("knight", Content.unit("knight"), 0, 1, [])])
-	return {"id": move_page_id(move.id), "group": MOVES, "title": move.name, "text": to_bbcode(text.strip_edges())}
+	return page(move_page_id(move.id), MOVES, move.name, text)
 
 
 ## The Command that uses a move on example ids, with example args and, for a move that can crit, a crit.
@@ -197,7 +200,42 @@ static func unit_page(def: UnitDef) -> Dictionary:
 	var extra := Content.read_text("codex/units/%s.txt" % def.id)
 	if not extra.is_empty():
 		text += "\n" + extra.strip_edges() + "\n"
-	return {"id": unit_page_id(def.id), "group": MONSTERS, "title": def.name, "text": to_bbcode(text.strip_edges())}
+	return page(unit_page_id(def.id), MONSTERS, def.name, text)
+
+
+## A page from Codex markup: {id, group, title, text (BBCode), code (each ``` block's lines, for its Copy link)}.
+static func page(id: String, group: String, title: String, markup: String) -> Dictionary:
+	markup = markup.strip_edges()
+	return {"id": id, "group": group, "title": title, "text": to_bbcode(markup), "code": code_blocks(markup)}
+
+
+## The text of each ``` block in `markup`, in order.
+static func code_blocks(markup: String) -> Array[String]:
+	var blocks: Array[String] = []
+	var lines: PackedStringArray = []
+	var in_block := false
+	for raw in markup.split("\n"):
+		if raw.strip_edges().begins_with("```"):
+			if in_block:
+				blocks.append("\n".join(lines))
+				lines.clear()
+			in_block = not in_block
+		elif in_block:
+			lines.append(raw)
+	return blocks
+
+
+## A heading's anchor for a {{page#anchor|text}} link: lower case, a run of anything else than letters and
+## digits as one "_", such as "reading_it_in_java" for "Reading it in Java".
+static func anchor(heading: String) -> String:
+	var out := ""
+	for c in heading.strip_edges().to_lower():
+		var plain := (c >= "a" and c <= "z") or (c >= "0" and c <= "9")
+		if plain:
+			out += c
+		elif not out.ends_with("_"):
+			out += "_"
+	return out.trim_prefix("_").trim_suffix("_")
 
 
 ## Codex markup for a link to page `page_id` that reads `text`, such as {{move:attack|Attack}}.
@@ -207,10 +245,12 @@ static func link(page_id: String, text: String) -> String:
 
 ## Turns the Codex's markup into BBCode: "## heading", "- item", **bold**, `code`, ``` blocks and
 ## {{page|text}} links (the Codex opens the page); square brackets stay text, so Java's int[] needs no escaping.
+## Each block ends in a Copy link, [url=copy:<n>], n counting the blocks from 0 (see code_blocks()).
 static func to_bbcode(markup: String) -> String:
 	var out: PackedStringArray = []
 	var in_block := false
 	var opening := ""  # a block's opening tags, put before its first line so no blank line shows
+	var blocks := 0
 	for raw in markup.split("\n"):
 		var line := raw.replace("[", "[lb]")
 		if raw.strip_edges().begins_with("```"):
@@ -218,8 +258,9 @@ static func to_bbcode(markup: String) -> String:
 			if in_block:
 				opening = "[indent][color=%s][code]" % CODE_COLOR
 			else:
-				out.append(opening + "[/code][/color][/indent]")
+				out.append(opening + "[/code][/color]   [url=copy:%d][color=%s]Copy[/color][/url][/indent]" % [blocks, COPY_COLOR])
 				opening = ""
+				blocks += 1
 			continue
 		if in_block:
 			out.append(opening + line)
