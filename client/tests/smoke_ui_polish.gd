@@ -1,6 +1,6 @@
 extends Node
 ## The battle screen's replay controls, no server: pause, speed, step pausing, the timeline's scrubbing
-## and log, the result summary, and the layout at 1280x720 and 1920x1080; exits 1 on failure.
+## and log (following the replay, not fighting a scroll back), the briefing's scrolling, and the layout at 1280x720 and 1920x1080; exits 1 on failure.
 
 const FILE := "user://smoke_ui_polish.json"
 const SIZES := [Vector2i(1280, 720), Vector2i(1920, 1080)]
@@ -24,6 +24,8 @@ func _ready() -> void:
 	_dismiss(battle)
 	await _controls(battle)
 	_scrubbing(battle)
+	await _log_follows(battle)
+	await _briefing_scrolls(battle)
 	_errors(battle.code_panel)
 	for size in SIZES:
 		await _layout(game, size)
@@ -82,6 +84,54 @@ func _scrubbing(battle: BattleScreen) -> void:
 	_check("a log line jumps to its event", replay.cursor, timeline._log_rows[-1])
 	_check("the log line text names the unit", ReplayTimeline.describe(
 		{"type": "action", "turn": 2, "unit": "h1", "move": "attack", "target": "e1"}, {"h1": "Knight"}), "T2  Knight: attack > e1")
+
+
+## The open log keeps the replay's line in view, stays put once scrolled away from it, and follows a jump.
+func _log_follows(battle: BattleScreen) -> void:
+	var timeline := battle.code_panel.timeline
+	var log: ItemList = timeline._log
+	timeline._log_button.button_pressed = true
+	log.custom_minimum_size.y = 60
+	timeline.scrubbed.emit(0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var bar := log.get_v_scroll_bar()
+	if bar.max_value <= bar.page:
+		_check("the log is long enough to scroll", bar.max_value > bar.page, true)
+		return
+	timeline.scrubbed.emit(battle.replay.envelope.result.events.size() - 1)
+	await get_tree().process_frame
+	_check("a jump brings the line into view", [bar.value > 0.0, timeline.is_following()], [true, true])
+	timeline.scrubbed.emit(0)
+	battle._pause(false)
+	for i in 40:
+		battle._autoplay.timeout.emit()
+		await get_tree().process_frame
+	_check("the log follows the replay", [bar.value > 0.0, timeline.is_following()], [true, true])
+	bar.value = 0
+	_check("scrolled away it stops following", timeline.is_following(), false)
+	for i in 10:
+		battle._autoplay.timeout.emit()
+		await get_tree().process_frame
+	_check("and the replay leaves the scroll alone", bar.value, 0.0)
+	battle.code_panel.skip_pressed.emit()
+	await get_tree().process_frame
+	_check("Skip brings the end into view", timeline.is_following(), true)
+	timeline._log_button.button_pressed = false
+	log.custom_minimum_size.y = 120
+
+
+## A briefing longer than its panel scrolls, and opening a level starts it at the top.
+func _briefing_scrolls(battle: BattleScreen) -> void:
+	var briefing: RichTextLabel = battle.get_node("%Briefing")
+	var text := briefing.text
+	briefing.text = "\n".join(range(200).map(func(i: int) -> String: return "line %d" % i))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var bar := briefing.get_v_scroll_bar()
+	_check("a long briefing scrolls", [briefing.scroll_active, briefing.fit_content, bar.max_value > bar.page],
+		[true, false, true])
+	briefing.text = text
 
 
 func _errors(panel: CodePanel) -> void:

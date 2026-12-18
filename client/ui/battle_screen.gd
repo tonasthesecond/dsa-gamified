@@ -78,7 +78,8 @@ func _ready() -> void:
 		replay.step())
 	code_panel.skip_pressed.connect(func() -> void:
 		_pause(true)
-		replay.skip_to_end())
+		replay.skip_to_end()
+		code_panel.timeline.set_cursor(replay.cursor, true))
 	code_panel.reset_pressed.connect(func() -> void:
 		replay.reset()
 		_pause(false))
@@ -164,7 +165,7 @@ func scrub_to(count: int) -> void:
 	while replay.cursor < count and replay.step():
 		pass
 	replay.skipping = false
-	code_panel.timeline.set_cursor(replay.cursor)
+	code_panel.timeline.set_cursor(replay.cursor, true)
 
 
 ## Marks every enemy kind in `spec` as met, and returns those its campaign stage introduces that were new.
