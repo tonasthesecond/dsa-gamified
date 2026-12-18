@@ -3,9 +3,8 @@ import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
 
-/** 2-2 Ouroboros Pit. crit = id of the node the list loops back to, or null. */
 public class Submission implements Strategy {
-    /** Picks who fights: ids from scouting.get("roster"), within "slots" and "budget". null keeps the level's party. */
+    // Who fights: ids from scouting.get("roster"). null keeps the level's party.
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }
@@ -18,8 +17,12 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) target.get("id")).crit(cycleStart(body));
     }
 
-    /** Same body shape as a worm's. Return the first node reached twice, or null if the list ends. */
+    // Return the id of the node the list loops back to, or null if the list ends.
+    @SuppressWarnings("unchecked")
     static String cycleStart(Map<String, Object> body) {
+        Map<String, Object> nodes = (Map<String, Object>) body.get("nodes");
+        String head = (String) body.get("head");
+        // String next = (String) ((Map<String, Object>) nodes.get(head)).get("next");
         return null;
     }
 }

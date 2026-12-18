@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Trial: Wren. volley fires in the order named and stops at the first target with less hp than the one before. */
 public class Submission implements Strategy {
     @SuppressWarnings("unchecked")
     public Map<String, Object> decide(Map<String, Object> state) {
@@ -18,8 +17,9 @@ public class Submission implements Strategy {
         return Command.use("volley").at(order);
     }
 
-    /** Return the enemies sorted by "hp", lowest first. */
+    // Return the enemies sorted by hp, lowest first.
     List<Map<String, Object>> byHp(List<Map<String, Object>> enemies) {
+        // int hp = ((Number) enemies.get(i).get("hp")).intValue();
         return new ArrayList<>(enemies);
     }
 }

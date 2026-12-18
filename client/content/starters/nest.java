@@ -3,9 +3,8 @@ import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
 
-/** 3-1 Swarm Nest. crit = index of the smallest value. */
 public class Submission implements Strategy {
-    /** Picks who fights: ids from scouting.get("roster"), within "slots" and "budget". null keeps the level's party. */
+    // Who fights: ids from scouting.get("roster"). null keeps the level's party.
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }
@@ -19,8 +18,9 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) target.get("id")).crit(minIndex(values));
     }
 
-    /** Return the index (from 0) of the smallest value. Read one with ((Number) values.get(i)).intValue(). */
+    // Return the index (from 0) of the smallest value.
     static int minIndex(List<Object> values) {
+        // int v = ((Number) values.get(i)).intValue();
         return 0;
     }
 }

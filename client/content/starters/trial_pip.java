@@ -3,7 +3,6 @@ import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
 
-/** Trial: Pip. kit.rope = {"head": "r3", "nodes": {"r3": {"target": "e4", "next": "r1"}, ...}}. */
 public class Submission implements Strategy {
     @SuppressWarnings("unchecked")
     public Map<String, Object> decide(Map<String, Object> state) {
@@ -13,7 +12,7 @@ public class Submission implements Strategy {
 
         Map<String, Object> strongest = enemies.get(0);
         for (Map<String, Object> enemy : enemies) {
-            if ((Integer) enemy.get("strength") > (Integer) strongest.get("strength")) {
+            if (((Number) enemy.get("strength")).intValue() > ((Number) strongest.get("strength")).intValue()) {
                 strongest = enemy;
             }
         }
@@ -24,8 +23,12 @@ public class Submission implements Strategy {
         return Command.use("pull").args(k);
     }
 
-    /** Return how many knots from the head the knot tied to target is (0 = head), or -1. */
+    // Return how many knots from the head (0 = head) the knot tied to target is, or -1.
+    @SuppressWarnings("unchecked")
     int ropeIndex(Map<String, Object> rope, String target) {
+        Map<String, Object> nodes = (Map<String, Object>) rope.get("nodes");
+        String head = (String) rope.get("head");
+        // Map<String, Object> knot = (Map<String, Object>) nodes.get(head); knot.get("target"), knot.get("next")
         return -1;
     }
 }
