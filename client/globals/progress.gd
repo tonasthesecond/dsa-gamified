@@ -1,6 +1,6 @@
 extends Node
-## The save file: cleared levels, wins and losses, code drafts, where the player stands on the map, what they
-## have seen and who they have recruited, in user://
+## The save file: cleared levels, wins and losses, code drafts and where the caret was in them, where the
+## player stands on the map, what they have seen, who they have recruited and the editor's text size, in user://
 ## (IndexedDB on web). An older version is migrated forward; an unreadable file is kept as .bak.
 
 const VERSION := 5
@@ -140,16 +140,48 @@ func save_draft(level_id: String, source: String) -> void:
 	_save()
 
 
+## Where the caret and scroll were in this level's code, {line, column, scroll}, or {} if never kept.
+func view(level_id: String) -> Dictionary:
+	var saved: Variant = _data.views.get(level_id)
+	if not saved is Dictionary:
+		return {}
+	var scroll: Variant = saved.get("scroll")
+	return {"line": _count(saved.get("line")), "column": _count(saved.get("column")),
+		"scroll": float(scroll) if scroll is float or scroll is int else 0.0}
+
+
+## Keeps where the caret and scroll are in this level's code.
+func save_view(level_id: String, where: Dictionary) -> void:
+	if _data.views.get(level_id) == where:
+		return
+	_data.views[level_id] = where
+	_save()
+
+
+## The code editor's font size, or 0 for the theme's. A preference, kept here until settings.cfg holds them.
+func editor_font_size() -> int:
+	return _count(_data.font_size)
+
+
+## Keeps the code editor's font size; 0 is the theme's.
+func set_editor_font_size(size: int) -> void:
+	if editor_font_size() == size:
+		return
+	_data.font_size = size
+	_save()
+
+
 # --- File ---
 
 func _fresh() -> Dictionary:
-	return {"version": VERSION, "cleared": {}, "drafts": {}, "at": "", "flags": {}, "results": {}, "recruited": {}}
+	return {"version": VERSION, "cleared": {}, "drafts": {}, "at": "", "flags": {}, "results": {}, "recruited": {},
+		"views": {}, "font_size": 0}
 
 
 func _read(file_path: String) -> Dictionary:
 	if not FileAccess.file_exists(file_path):
 		return _fresh()
-	var parsed: Variant = _migrated(JSON.parse_string(FileAccess.get_file_as_string(file_path)))
+	var parsed: Variant = _with_extras(_migrated(JSON.parse_string(FileAccess.get_file_as_string(file_path))))
 	if parsed is Dictionary and parsed.get("version") is float and parsed.version == float(VERSION) \
 			and parsed.get("cleared") is Dictionary and parsed.get("drafts") is Dictionary and parsed.get("at") is String \
 			and parsed.get("flags") is Dictionary and parsed.get("results") is Dictionary \
@@ -177,6 +209,16 @@ static func _migrated(parsed: Variant) -> Variant:
 	if parsed.get("version") == 4.0:  # v5 added who has been recruited
 		parsed.version = 5.0
 		parsed.recruited = {}
+	return parsed
+
+
+## Fills in the optional keys a save may lack or hold wrongly (views, font_size), so they never reject it.
+static func _with_extras(parsed: Variant) -> Variant:
+	if parsed is Dictionary:
+		if not parsed.get("views") is Dictionary:
+			parsed.views = {}
+		if not parsed.get("font_size") is float:
+			parsed.font_size = 0
 	return parsed
 
 

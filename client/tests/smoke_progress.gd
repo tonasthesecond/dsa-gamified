@@ -13,6 +13,8 @@ func _ready() -> void:
 	_broken_files()
 	_campaign()
 	await _drafts()
+	_views()
+	await _editor()
 	await _screens()
 	_clean()
 	Progress.use_file(Progress.DEFAULT_PATH)
@@ -139,6 +141,160 @@ func _drafts() -> void:
 	panel.show_waiting(2500)
 	_check("a busy server: the status says it waits", panel.get_node("%Status").text, "Server busy, waiting for a turn… (2 s)")
 	game.queue_free()
+
+
+## Caret, scroll and font size survive a reload; a save without them (or with them broken) still loads.
+func _views() -> void:
+	_clean()
+	Progress.use_file(FILE)
+	_check("fresh: no view, theme font", [Progress.view("camp"), Progress.editor_font_size()], [{}, 0])
+	Progress.save_view("camp", {"line": 7, "column": 3, "scroll": 2.5})
+	Progress.set_editor_font_size(18)
+	Progress.use_file(FILE)
+	_check("reload: the view is kept", Progress.view("camp"), {"line": 7, "column": 3, "scroll": 2.5})
+	_check("reload: the font size is kept", Progress.editor_font_size(), 18)
+	var older := {"version": 5, "cleared": {}, "drafts": {"camp": "code"}, "at": "", "flags": {}, "results": {}, "recruited": {}}
+	_write(FILE, JSON.stringify(older))
+	Progress.use_file(FILE)
+	_check("a save from before views loads as it was", [Progress.draft("camp", ""), Progress.view("camp"),
+		Progress.editor_font_size(), FileAccess.file_exists(FILE + ".bak")], ["code", {}, 0, false])
+	older.views = {"camp": "nonsense", "burrow": {"line": "x"}}
+	older.font_size = "big"
+	_write(FILE, JSON.stringify(older))
+	Progress.use_file(FILE)
+	_check("broken views and font size are ignored, the save kept", [Progress.draft("camp", ""), Progress.view("camp"),
+		Progress.view("burrow"), Progress.editor_font_size()], ["code", {}, {"line": 0, "column": 0, "scroll": 0.0}, 0])
+
+
+## The editor: auto-closed brackets, Ctrl+/ comments, Tab indents, text size, the caret kept per level, Reset to starter.
+func _editor() -> void:
+	_clean()
+	Progress.use_file(FILE)
+	var game: Game = load("res://main.tscn").instantiate()
+	add_child(game)
+	await get_tree().process_frame
+	game.title.get_node("%NewGame").pressed.emit()
+	game.world.level_chosen.emit("camp")
+	await get_tree().process_frame
+	var screen: BattleScreen = game.battle
+	var panel := screen.code_panel
+	var editor: CodeEdit = panel.get_node("%Editor")
+	_check("a level opens with Submit", panel.get_node("%Submit").text, "▶ Submit")
+
+	panel.set_source("class A {\n}\n")
+	editor.grab_focus()
+	editor.set_caret_line(0)
+	editor.set_caret_column(9)
+	_type("{")
+	_check("{ closes itself", editor.get_line(0), "class A {{}")
+	panel.set_source("void f() {}")
+	editor.grab_focus()
+	editor.set_caret_column(10)
+	_key(KEY_ENTER)
+	_check("Enter inside {} indents the new line and keeps } below", [editor.get_line(1), editor.get_line(2)], ["    ", "}"])
+	panel.set_source("")
+	editor.grab_focus()
+	for typed in ["(", "[", "\""]:
+		_type(typed)
+	_check("( [ \" close themselves", editor.text, "([\"\"])")
+
+	panel.set_source("int a;\n    int b;\nint c;")
+	editor.select(0, 0, 1, 3)
+	_key(KEY_SLASH, true)
+	_check("Ctrl+/ comments the selected lines", editor.text, "// int a;\n//     int b;\nint c;")
+	_key(KEY_SLASH, true)
+	_check("Ctrl+/ again uncomments them", editor.text, "int a;\n    int b;\nint c;")
+	editor.deselect()
+	editor.set_caret_line(1)
+	panel.toggle_comment()
+	_check("no selection: the caret's line, at its indent", editor.get_line(1), "    // int b;")
+	editor.undo()
+	_check("one Ctrl+Z undoes it", editor.get_line(1), "    int b;")
+	editor.select(0, 0, 2, 6)
+	_key(KEY_TAB)
+	_check("Tab indents the selection", editor.text, "    int a;\n        int b;\n    int c;")
+	_key(KEY_TAB, false, true)
+	_check("Shift+Tab unindents it", editor.text, "int a;\n    int b;\nint c;")
+
+	var theme_size := panel.font_size()
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	wheel.ctrl_pressed = true
+	editor.gui_input.emit(wheel)
+	_check("Ctrl+wheel up grows the text, and it is kept", [panel.font_size(), Progress.editor_font_size()],
+		[theme_size + 1, theme_size + 1])
+	_key(KEY_MINUS, true)
+	_key(KEY_MINUS, true)
+	_check("Ctrl+- shrinks it", panel.font_size(), theme_size - 1)
+	panel.set_font_size(999)
+	_check("the size stays within its limits", panel.font_size(), CodePanel.FONT_MAX)
+	_key(KEY_0, true)
+	_check("Ctrl+0 puts the theme's size back", [panel.font_size(), Progress.editor_font_size()], [theme_size, 0])
+	Progress.set_editor_font_size(20)
+	var sized: Game = load("res://main.tscn").instantiate()
+	add_child(sized)
+	await get_tree().process_frame
+	_check("a new editor opens at the kept size", sized.battle.code_panel.font_size(), 20)
+	sized.queue_free()
+
+	var long := "\n".join(range(200).map(func(i: int) -> String: return "int v%d = %d;" % [i, i]))
+	panel.set_source(long)
+	editor.set_caret_line(150)
+	editor.set_caret_column(6)
+	editor.scroll_vertical = 140.0
+	var where := panel.view()
+	_end_dialogue(screen)
+	screen.get_node("%Leave").pressed.emit()
+	_check("leaving keeps the caret and scroll", Progress.view("camp"), where)
+	game.world.level_chosen.emit("burrow")
+	await get_tree().process_frame
+	_check("another level starts at the top", editor.get_caret_line(), 0)
+	_end_dialogue(screen)
+	screen.get_node("%Leave").pressed.emit()
+	game.world.level_chosen.emit("camp")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("back on the level: caret and scroll as they were", panel.view(), where)
+
+	var starter := screen.starter_for(Content.level("camp"))
+	panel.ask_reset_to_starter()
+	_check("Reset to starter asks first", [panel._confirm_reset.visible, panel.source()], [true, long])
+	panel._confirm_reset.confirmed.emit()
+	panel._confirm_reset.hide()
+	_check("confirmed, the starter is back", panel.source(), starter)
+	editor.undo()
+	_check("and Ctrl+Z brings the code back", panel.source(), long)
+	panel.set_source(starter)
+	panel.ask_reset_to_starter()
+	_check("already the starter: nothing to ask", panel._confirm_reset.visible, false)
+	panel._show_run_again(true)
+	_check("after a submit Submit reads Run again", panel.get_node("%Submit").text, "↻ Run again")
+	screen.open("camp")
+	_check("reopening the level reads Submit again", panel.get_node("%Submit").text, "▶ Submit")
+	game.queue_free()
+
+
+## Dismisses any story scene playing over the battle, which keeps Leave from leaving.
+func _end_dialogue(screen: BattleScreen) -> void:
+	while screen.dialogue.active:
+		screen.dialogue.advance()
+
+
+func _type(text: String) -> void:
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.unicode = text.unicode_at(0)
+	get_viewport().push_input(event)
+
+
+func _key(keycode: Key, ctrl := false, shift := false) -> void:
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.keycode = keycode
+	event.ctrl_pressed = ctrl
+	event.shift_pressed = shift
+	get_viewport().push_input(event)
 
 
 ## The game opens on the title; Continue only with a save; a level opens its battle over a paused world and Leave returns.

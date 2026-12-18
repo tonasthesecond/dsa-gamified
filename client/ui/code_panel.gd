@@ -30,10 +30,15 @@ const OLD_DECIDE := "public\\s+String\\s+decide\\s*\\("
 const FILE_NAME := "Submission.java"
 ## A bigger file is not code for this game (the server takes at most 50,000 bytes).
 const MAX_IMPORT_BYTES := 200_000
+## The editor's font size, kept within these by Ctrl+wheel and Ctrl+= / Ctrl+-.
+const FONT_MIN := 10
+const FONT_MAX := 32
 
 var state: State = State.IDLE
 ## The code the editor starts with, for a level with no draft yet.
 var starter: String = ""
+## The open level's starter, which Reset to starter puts back.
+var level_starter: String = ""
 
 ## Under the editor while a battle replays: scrub through its events, read its log and result.
 var timeline := ReplayTimeline.new()
@@ -50,6 +55,9 @@ var _console_text: Label
 var _file_dialog: FileDialog
 ## Web: the JavaScript callback the file picker answers through; kept so it is not freed.
 var _web_import: JavaScriptObject
+## Asks before Reset to starter replaces the code.
+var _confirm_reset: ConfirmationDialog
+var _theme_font_size: int
 
 @onready var _editor: CodeEdit = %Editor
 @onready var _submit: Button = %Submit
@@ -61,7 +69,13 @@ var _web_import: JavaScriptObject
 
 func _ready() -> void:
 	starter = _editor.text
+	level_starter = starter
 	_editor.syntax_highlighter = JavaHighlighter.new()
+	# Brackets and quotes typed inside a comment are not auto-closed.
+	_editor.add_comment_delimiter("//", "", true)
+	_editor.add_comment_delimiter("/*", "*/")
+	_theme_font_size = _editor.get_theme_font_size(&"font_size")
+	set_font_size(Progress.editor_font_size())
 	_editor.gui_input.connect(_on_editor_input)
 	_editor.text_changed.connect(_clear_error_line)
 	_submit.pressed.connect(submit)
@@ -88,6 +102,7 @@ func _ready() -> void:
 	%Reset.pressed.connect(reset_pressed.emit)
 	%SaveFile.pressed.connect(export_code)
 	%OpenFile.pressed.connect(import_code)
+	%ResetCode.pressed.connect(ask_reset_to_starter)
 	_build_notice()
 	_build_console()
 	_set_state(State.IDLE)
@@ -118,6 +133,7 @@ func submit() -> void:
 	if state == State.SUBMITTING:
 		return
 	_clear_error_line()
+	_show_run_again(true)
 	_set_state(State.SUBMITTING)
 	submit_pressed.emit(_editor.text)
 
@@ -132,6 +148,131 @@ func set_source(text: String) -> void:
 	_editor.text = text
 	_editor.clear_undo_history()
 	_notice.hide()
+
+
+## Opens a level's code: the player's `text`, the level's `new_starter`, and the caret and scroll from view().
+func load_level(text: String, new_starter: String, saved_view: Dictionary = {}) -> void:
+	set_source(text)
+	level_starter = new_starter
+	_show_run_again(false)
+	if not saved_view.is_empty():
+		_restore_view.call_deferred(saved_view)
+
+
+## Where the player is in the code: the caret's line and column (from 0) and the vertical scroll.
+func view() -> Dictionary:
+	return {"line": _editor.get_caret_line(), "column": _editor.get_caret_column(), "scroll": _editor.scroll_vertical}
+
+
+## Puts the caret and scroll back where view() found them; deferred so the editor has laid the code out.
+func _restore_view(saved: Dictionary) -> void:
+	var line := clampi(int(saved.get("line", 0)), 0, _editor.get_line_count() - 1)
+	_editor.set_caret_line(line, false)
+	_editor.set_caret_column(clampi(int(saved.get("column", 0)), 0, _editor.get_line(line).length()), false)
+	_editor.scroll_vertical = float(saved.get("scroll", 0.0))
+
+
+## Asks before swapping the code for the level's starter; nothing to ask when they are the same.
+func ask_reset_to_starter() -> void:
+	if state == State.SUBMITTING or _editor.text == level_starter:
+		return
+	if _confirm_reset == null:
+		_confirm_reset = ConfirmationDialog.new()
+		_confirm_reset.title = "Reset to starter"
+		_confirm_reset.dialog_text = "Replace your code with this level's starter code?\nCtrl+Z in the editor brings yours back."
+		_confirm_reset.ok_button_text = "Reset"
+		_confirm_reset.confirmed.connect(reset_to_starter)
+		add_child(_confirm_reset)
+	_confirm_reset.popup_centered()
+
+
+## Puts the level's starter in the editor, as one step Ctrl+Z undoes.
+func reset_to_starter() -> void:
+	_replace_code(level_starter)
+
+
+## Replaces the code as one undoable edit, caret at the top.
+func _replace_code(text: String) -> void:
+	_editor.begin_complex_operation()
+	_editor.select_all()
+	_editor.insert_text_at_caret(text)
+	_editor.end_complex_operation()
+	_editor.set_caret_line(0)
+	_editor.set_caret_column(0)
+	_notice.hide()
+
+
+## Names the Submit button Run again once this level's code has been sent.
+func _show_run_again(again: bool) -> void:
+	_submit.text = "↻ Run again" if again else "▶ Submit"
+	_submit.tooltip_text = "Compile your current code and play the fight again (Ctrl+Enter)" if again \
+		else "Compile your code and play the fight (Ctrl+Enter)"
+
+
+# --- Editing ---
+
+## Sets the editor's font size, kept within FONT_MIN..FONT_MAX; 0 or less is the theme's.
+func set_font_size(size: int) -> void:
+	_editor.add_theme_font_size_override(&"font_size",
+		clampi(size, FONT_MIN, FONT_MAX) if size > 0 else _theme_font_size)
+
+
+## The editor's font size.
+func font_size() -> int:
+	return _editor.get_theme_font_size(&"font_size")
+
+
+## Grows (+1) or shrinks (-1) the editor's text, or puts the theme's size back (0), and keeps the choice.
+func zoom(step: int) -> void:
+	set_font_size(font_size() + step if step != 0 else 0)
+	Progress.set_editor_font_size(font_size() if step != 0 else 0)
+
+
+## Comments out the selected lines (or the caret's), or uncomments them when every one already is.
+func toggle_comment() -> void:
+	if not _editor.editable:
+		return
+	var from := _editor.get_caret_line()
+	var to := from
+	var selected := _editor.has_selection()
+	if selected:
+		from = _editor.get_selection_from_line()
+		to = _editor.get_selection_to_line()
+		if to > from and _editor.get_selection_to_column() == 0:
+			to -= 1
+	var code_lines: Array[int] = []
+	for at in range(from, to + 1):
+		if not _editor.get_line(at).strip_edges().is_empty():
+			code_lines.append(at)
+	if code_lines.is_empty():
+		code_lines.append(from)
+	var indent := -1
+	var commented := true
+	for at in code_lines:
+		var text := _editor.get_line(at)
+		var lead := text.length() - text.lstrip(" \t").length()
+		indent = lead if indent < 0 else mini(indent, lead)
+		commented = commented and text.substr(lead).begins_with("//")
+	var column := _editor.get_caret_column()
+	var caret_shift := 0
+	_editor.begin_complex_operation()
+	for at in code_lines:
+		var text := _editor.get_line(at)
+		var new_text: String
+		if commented:
+			var slash := text.find("//")
+			var width := 3 if text.substr(slash, 3) == "// " else 2
+			new_text = text.substr(0, slash) + text.substr(slash + width)
+		else:
+			new_text = text.substr(0, indent) + "// " + text.substr(indent)
+		if at == _editor.get_caret_line():
+			caret_shift = new_text.length() - text.length()
+		_editor.set_line(at, new_text)
+	_editor.end_complex_operation()
+	if selected:
+		_editor.select(from, 0, to, _editor.get_line(to).length())
+	else:
+		_editor.set_caret_column(maxi(column + caret_shift, 0))
 
 
 # --- Files ---
@@ -247,7 +388,7 @@ func _build_notice() -> void:
 	var button := Button.new()
 	button.text = "Reset to starter"
 	button.theme_type_variation = &"AccentButton"
-	button.pressed.connect(func() -> void: set_source(_notice_starter))
+	button.pressed.connect(func() -> void: _replace_code(_notice_starter))
 	row.add_child(_notice_text)
 	row.add_child(button)
 	_notice.add_child(row)
@@ -365,6 +506,7 @@ func _set_state(new_state: State) -> void:
 	state = new_state
 	_submit.disabled = state == State.SUBMITTING
 	_editor.editable = state != State.SUBMITTING
+	%ResetCode.disabled = state == State.SUBMITTING
 	_spinner.visible = state == State.SUBMITTING
 	_status.visible = state == State.SUBMITTING
 	if state == State.SUBMITTING:
@@ -380,12 +522,32 @@ func _set_state(new_state: State) -> void:
 	state_changed.emit(state)
 
 
-## Ctrl+Enter submits from the editor.
+## The editor's shortcuts: Ctrl+Enter submits, Ctrl+/ comments, Ctrl+wheel and Ctrl+= / Ctrl+- / Ctrl+0 size the text.
 func _on_editor_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key and key.pressed and not key.echo and key.keycode in [KEY_ENTER, KEY_KP_ENTER] and key.is_command_or_control_pressed():
+	var wheel := event as InputEventMouseButton
+	if wheel and wheel.pressed and wheel.is_command_or_control_pressed() \
+			and wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		_editor.accept_event()
-		submit()
+		zoom(1 if wheel.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+		return
+	var key := event as InputEventKey
+	if not key or not key.pressed or not key.is_command_or_control_pressed() or key.alt_pressed:
+		return
+	match key.keycode:
+		KEY_ENTER, KEY_KP_ENTER:
+			if not key.echo:
+				submit()
+		KEY_SLASH, KEY_KP_DIVIDE:
+			toggle_comment()
+		KEY_EQUAL, KEY_PLUS, KEY_KP_ADD:
+			zoom(1)
+		KEY_MINUS, KEY_KP_SUBTRACT:
+			zoom(-1)
+		KEY_0, KEY_KP_0:
+			zoom(0)
+		_:
+			return
+	_editor.accept_event()
 
 
 func _clear_error_line() -> void:
