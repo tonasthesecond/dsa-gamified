@@ -36,8 +36,7 @@ Pip: There's a trick for that. If you get stuck, I'll show you. For now, the bri
 ? level burrow
 ? once
 -> body:e1
-Pip: That's its chain, drawn from the head down. You start at the head, follow each link to the next one, and stop when there isn't a next. People call that a linked list.
-Pip: Your book doesn't get it drawn like this, though. It gets a pile of links all shuffled up, like I tipped out a box of rope, plus the name of the head. The order only exists in what each link says comes next.
+Pip: That's its chain, drawn from the head down: a linked list. Your book gets the links shuffled, plus the head. The Codex page on worms shows how.
 -> e1
 Pip: That one in the middle is the one you want. Its value is what you send.
 
@@ -54,6 +53,7 @@ Pip: Oh. That didn't go well. It's fine, the worms are still in one piece, and i
 ? not outcome error
 ? not outcome compile_error
 ? losses >= 3
+? once
 Pip: Three tries. Okay, here's nearly all of it. Make two markers, slow and fast, and start both at the head.
 Pip: Each round, slow moves to its next link once and fast moves twice. Stop when fast has nowhere left to go. Slow is sitting on the heart.
 Pip: Then send slow's value, not its id. Print both markers each round, so you can see where they are when fast runs out.
@@ -116,6 +116,7 @@ Pip: Ah. Yeah. That's about how my first four tries went too, and I was only wat
 ? not outcome error
 ? not outcome compile_error
 ? losses >= 3
+? once
 Pip: Three. All right, the whole recipe. Start slow and fast at the head. Slow moves one link, fast moves two, and repeat. If fast runs into null, there's no loop, so send null.
 Pip: If they ever land on the same link, stop. Put slow back at the head and leave fast where it is. Now move both of them one link at a time. The link where they meet is where the loop starts, so send that link's id.
 

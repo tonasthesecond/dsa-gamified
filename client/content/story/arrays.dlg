@@ -77,6 +77,7 @@ Bea: Still buzzing, then. Watch the replay and see where each hit landed.
 ? not outcome error
 ? not outcome compile_error
 ? losses >= 3
+? once
 Bea: Three. Here's all of it. Make best a place, and start it at 0. Go through places 1 to the end. At each one, if its number is smaller than the number at best, best becomes this place.
 Bea: After the loop, send best. The commented line in minIndex shows how to read a number out of the list.
 
@@ -144,6 +145,7 @@ Bea: They got you first, then. Look at who they hit, and who you did.
 ? not outcome error
 ? not outcome compile_error
 ? losses >= 3
+? once
 Bea: Three. Take the first enemy as your weakest so far. Go through the rest, and whenever one has less hp than your weakest, it becomes the new weakest.
 Bea: Return it after the loop is done, never inside it. And return the enemy itself, the whole Map, not just its id.
 
@@ -215,6 +217,7 @@ Bea: Every hit bounced. He wants the toll on the order, and the toll's the media
 ? not outcome error
 ? not outcome compile_error
 ? losses >= 3
+? once
 Bea: Three. All of it. Sort a copy of that list. If the count is odd, the answer is the one at the middle place, which is count divided by two.
 Bea: If the count is even, add the two middle ones, at count/2 minus one and count/2, and divide by 2.0. The .0 matters, or you'll lose the half. The Codex's "Sorting" section shows where the middle is.
 
@@ -288,6 +291,7 @@ Bea: Were you counting from the front? That's the slow way. A sorted row should 
 ? not outcome error
 ? not outcome compile_error
 ? losses >= 3
+? once
 Bea: Three. All of it. lo is zero. hi is the last place. While lo is no more than hi, look at mid, which is lo plus hi, halved.
 Bea: If the number at mid is the target, send mid. If it's smaller, lo becomes mid plus one. If it's bigger, hi becomes mid minus one.
 

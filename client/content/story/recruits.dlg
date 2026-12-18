@@ -64,6 +64,7 @@ Mira: Nothing broke. A wrong skill order costs you the turn and that's it.
 ? not outcome compile_error
 ? outcome out_of_turns
 ? losses >= 3
+? once
 Mira: Third time. It's one if. If mana is under 3, return Command.use("meditate"). Otherwise, return the fireball order you already have.
 
 === trial_mira.lost.method
@@ -153,6 +154,7 @@ Wren: It stopped. That target had less hp than the one before it, so everything 
 ? not outcome compile_error
 ? outcome out_of_turns
 ? losses >= 3
+? once
 Wren: Third time. Copy the list, then sort the copy. Compare two enemies by their hp, and the lower one goes ahead. List.sort with a comparator works, and so does a swap loop. The Codex has the comparator under "Sorting".
 Wren: Return the sorted copy. The stub already names the first four.
 
@@ -207,6 +209,7 @@ Pip: A pulled knot comes off, so everything behind it moves up by one. Count aga
 ? not outcome compile_error
 ? outcome out_of_turns
 ? losses >= 3
+? once
 Pip: Three. Okay. Start k at 0 and cur at the rope's head. While the knot at cur isn't tied to your target, add one to k and move cur to its next. If cur ever becomes null, return -1. When you stop, return k.
 Pip: Look each knot up in nodes by its id, the same way you did with the worm. The Codex has the walk under "Walking a linked list".
 

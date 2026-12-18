@@ -51,9 +51,6 @@ Ada: e1. Everyone in a fight gets a tag, and the dummy's is e1. In the order, us
 Ada: This panel is the scouts' report. It says what's out there and how to word the orders for it. Read it every time, even when you think you remember.
 -> submit
 Ada: When you're done, hit Submit, or Ctrl+Enter, and the Knight carries out the book. Then you sit back and watch.
--> none
-Knight: I could run it as it stands first, if you want to see what pass looks like.
-Ada: You don't have to. But I won't stop you.
 
 === yard.first_look
 @ replay intent
@@ -79,6 +76,7 @@ Ada: Well, the book said pass, so he passed. Look at what decide returns and cha
 @ lost yard
 ? outcome out_of_turns
 ? losses >= 3
+? once
 Knight: Is it still pass?
 Ada: Probably. The whole line is return Command.use("attack").at("e1"); and it goes where the old return was. Type it in exactly, semicolon at the end.
 -> editor
@@ -87,6 +85,7 @@ Knight: Then I'll finally get to swing.
 === yard.lost.again
 @ lost yard
 ? outcome out_of_turns
+? once
 Knight: I passed again, commander. That's {losses} fights without a swing.
 -> editor
 Ada: The pass is still in there. Start with the first half of the order: change "pass" to "attack", so he's using attack instead. Then add who he's hitting after it.
@@ -110,14 +109,11 @@ Cleric: I'll hold you to it.
 @ open camp
 ? once
 Ada: So, two goblins and a slime dug in past the road, and they've got eleven sacks of my oats. I want those back.
-Cleric: And I'd like it noted that I'm carrying a mace I have no talent for.
-Ada: Noted. Now, there are two of you in this fight, so the book gets asked twice a round, once per soldier, and the answer has to fit whoever's asking.
+Ada: There are two of you in this fight, so the book gets asked twice a round, once per soldier, and the answer has to fit whoever's asking.
 -> editor
 Ada: state.get("self") tells you who's asking.
 Knight: Is that me, or the Cleric?
 Ada: Whichever one's turn it is. And state.get("enemies") is everyone still standing, fastest first. Aim at someone from that list, because a tag that's already down gets the whole turn thrown out.
-Cleric: So no swinging at something that's already on the floor.
-Ada: Not even a little.
 -> briefing
 Ada: The stub sends whoever's turn it is at the first enemy on the list, so right now you're both swinging at e1. Before you change anything, ask yourself if the two of you should be doing the same thing.
 
@@ -177,6 +173,7 @@ Ada: Look at what the book told the Cleric to do on every turn. Then check each 
 @ lost camp
 ? outcome lost
 ? losses >= 3
+? once
 Cleric: We keep going down in the same place, you know.
 -> editor
 Ada: Don't send both of you at the same enemy without thinking about it. state.get("self") tells you which of you is asking, so the Cleric can get her own order. The Codex's Simple strategies page has a section on branching on who's acting.
@@ -188,20 +185,14 @@ Ada: Don't send both of you at the same enemy without thinking about it. state.g
 ? once
 Ada has walked out after you. She stops well back from the water.
 Ada: This is the ford, the only place on the river a cart can get across. That's why the wraiths sit here.
-Knight: Is this the river?
-Ada: It's the river.
-Knight: I remember it well. It was very wet.
 Ada: The wraiths don't hit that hard, but they heal themselves with whatever they take from you. So a long fight is theirs.
-Knight: Then I'll hold the line!
-Cleric: He will. Right up until it breaks him.
-Ada: So let's not let it. Somebody has to watch who's hurt, and that somebody is the book.
+Ada: Somebody has to watch who's hurt, and that somebody is the book.
 Cleric: That's me, isn't it.
 
 === ford.open
 @ open ford
 ? once
 Ada: Three wraiths. And they'll all go for whoever moves first. That's you, Cleric. You're the fastest.
-Cleric: So the healer's the bullseye. Good to know where I stand.
 -> editor
 Ada: The stub just sends everyone at e1, and that's a losing fight here. What decide() needs is a check at the top: is anyone on your side hurt? If so, the Cleric heals them. If not, everyone attacks like before.
 Knight: What counts as hurt?
@@ -211,7 +202,6 @@ Ada: Say under half is hurt. That's hp * 2 < maxHp, so no division and no roundi
 Cleric: And if someone's at exactly half?
 Ada: Then hp * 2 equals maxHp, which isn't less, so they're not under half yet.
 Ada: "allies" is your whole side, the Cleric included, so one loop covers everyone. And only the Cleric can heal, so check state.get("self") first. If the Knight asks for a heal, he doesn't have one, and the battle ends with an error.
-Knight: I'd rather not end the battle with an error.
 Ada: The Codex's Simple strategies page has "Choosing a target" and "Who is acting". They're both worth a look.
 
 === ford.fade
@@ -236,6 +226,7 @@ Ada: Nothing in the stub looks at anybody's hp, so she never had a reason to do 
 @ lost ford
 ? outcome lost
 ? losses >= 3
+? once
 Cleric: Three times. I'm starting to take it personally.
 -> editor
 Ada: Here's the whole shape. At the top of decide(), if self's "id" is "cleric", loop over allies. For each one, if its hp times two is less than its maxHp, return Command.use("heal").at(its "id").
