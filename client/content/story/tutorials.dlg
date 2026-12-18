@@ -52,7 +52,6 @@ Cleric: That's the idea. A heal stops at max hp, so don't spend one on someone w
 === tutorial.first_guard
 @ replay guard
 ? not seen ford.fade
-? not seen burrow.coil
 ? once
 -> target
 Knight: So it's a shield that wears off?

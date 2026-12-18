@@ -148,8 +148,8 @@ time, after the level's opening scenes. A new monster: write its
 The characters' voices are in `characters.json`'s `about` fields. In short:
 **you** are the commander, never on screen; the **knight** does exactly what
 he's told and reports it plainly; the **cleric** is the sharp one, dry and
-brief; **Ada** (chapter 1) keeps the ledger and wants the Gatehouse open;
-**Pip** (chapter 2) loves pointers and fears the Ouroboros; **Bea** (chapter
+brief; **Ada** (chapter 1) runs the camp and wants the gate open;
+**Pip** (chapter 2) surveys the tunnels and fears the Ouroboros; **Bea** (chapter
 3) counts from zero; the **Warden** is the Gatehouse, all capitals, only the
 toll; **Mira** and **Wren** are recruits (mana like money in a purse; arrows in
 order). Write tutorials as things these people would say, and let the party

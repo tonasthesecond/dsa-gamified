@@ -1,6 +1,6 @@
 {
   "title": "3-4 Mimic Row",
-  "briefing": "Two mimics are posing as long rows of numbers. A mimic's body is a sorted array with a target in it, like {\"kind\": \"sorted_array\", \"values\": [3, 8, 15, ...], \"target\": 42}. Its crit is the index of the target in values, counting from 0, and you send it with the attack, like `.crit(9)`.\n\nYou don't need to read the whole row, and that's the point. Since it's sorted, you can look at the middle value first. If that's not the target, throw away the half the target can't be in, and repeat on what's left. This is called binary search. The starter is already wired up, so all that's left is writing indexOf().",
+  "briefing": "Each mimic's `body` is a sorted array and a `target` number. Its crit is the index of the target (from 0).\n\nWrite: `indexOf(values, target)`. Binary search is intended: the rows are long and you have limited time.\nSend: `.crit(index)`.",
   "starter_code": "starters/mimic_row.java",
   "rng_seed": 107,
   "max_turns": 50,

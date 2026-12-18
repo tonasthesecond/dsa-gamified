@@ -1,6 +1,6 @@
 {
   "title": "1-2 Goblin Camp",
-  "briefing": "Now you've got two fighters, the knight and the cleric. They don't get separate code. The game calls the same decide() method for each of them on their own turn, so that one method has to give orders to both. A command is a move plus a target, like `Command.use(\"attack\").at(\"e1\")` or `Command.use(\"heal\").at(\"knight\")`.\n\nTo make good choices, look at the state. state.get(\"enemies\") lists who's still standing, and state.get(\"self\") tells you which of your units is deciding right now. The starter already wins by having everyone attack the first enemy, so submit it and watch it work. Then try something smarter: have the cleric heal an ally who's hurt, and only attack when nobody needs healing.",
+  "briefing": "Defeat the goblins and the slime. Two units share one `decide()`; it runs once per unit, on that unit's turn.\n\nGiven: `state` (see \"The state\" in the Codex).\nReturn: a command for the unit in `state.get(\"self\")`.\n\nThe knight and the cleric have different moves. Check the Codex for what each can do.",
   "starter_code": "starters/camp.java",
   "rng_seed": 101,
   "max_turns": 50,

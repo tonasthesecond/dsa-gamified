@@ -3,13 +3,7 @@ import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Trial: Pip. His kit holds a rope, which is a linked list of knots, each tied to an enemy:
- *   {"head": "r3", "nodes": {"r1": {"target": "e2", "next": null}, "r3": {"target": "e4", "next": "r1"}, ...}}
- * Command.use("pull").args(k) pulls the knot that's k places from the head (0 is the head)
- * and hits whoever that knot is tied to. The wiring already finds the strongest enemy, so
- * all that's left for you is ropeIndex(), which says where that enemy's knot is on the rope.
- */
+/** Trial: Pip. kit.rope = {"head": "r3", "nodes": {"r3": {"target": "e4", "next": "r1"}, ...}}. */
 public class Submission implements Strategy {
     @SuppressWarnings("unchecked")
     public Map<String, Object> decide(Map<String, Object> state) {
@@ -30,12 +24,8 @@ public class Submission implements Strategy {
         return Command.use("pull").args(k);
     }
 
-    /** Returns how many knots from the head the knot tied to target sits (0 for the head), or -1 if no knot is tied to it. */
-    @SuppressWarnings("unchecked")
+    /** Return how many knots from the head the knot tied to target is (0 = head), or -1. */
     int ropeIndex(Map<String, Object> rope, String target) {
-        Map<String, Object> nodes = (Map<String, Object>) rope.get("nodes");
-        // TODO: start at rope.get("head") and follow "next", counting as you go, until you reach
-        // a knot whose "target" is the one you're looking for. The line below is only a placeholder.
-        return nodes.isEmpty() ? -1 : 0;
+        return -1;
     }
 }

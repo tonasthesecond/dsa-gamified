@@ -1,15 +1,5 @@
-## How to find the middle
+## What to work out
 
-A worm's body is a linked list, and you can only reach its nodes by following next from head, so you can't just jump to the middle. The trick is to walk two pointers at once: `slow` moves one node at a time, and `fast` moves two. When `fast` runs out of list, `slow` has gone exactly half as far, so it's standing on the middle node. With an even number of nodes, that's the second of the two middle ones, which is the one the worm wants.
+The crit is the value in the middle node. You can only reach nodes by following `next` from `head`, so the middle isn't a lookup. There are two ordinary ways to get there: count the nodes first and walk again, or move two pointers at different speeds. Pick one. If the length is even, take the second of the two middle nodes.
 
-```
-String slow = (String) body.get("head"), fast = slow;
-while (fast != null && next(nodes, fast) != null) {
-    slow = next(nodes, slow);
-    fast = next(nodes, next(nodes, fast));
-}
-```
-
-In that code, `next(nodes, id)` stands for a small helper you write yourself. It looks up that node in the `nodes` table and returns the id its `next` points to. Once you've found the middle node, its `value` is your crit.
-
-One more thing to watch out for: the `nodes` table isn't in list order, so never walk it from the top. Always start at `head` and follow `next`.
+Walking a list is shown in the "Simple strategies" page.

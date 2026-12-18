@@ -1,18 +1,9 @@
 # Recruits: Mira (by the ford) and Wren (on the map by the pecking order) wait on the map; Pip's offer is in lists.dlg.
 # Talking offers a trial ("=> trial_<id>"); winning it puts them on the roster, and tutorial.party explains party().
-# Each wants something: Mira an employer who won't waste her, Wren one who ranks before acting.
+# Each wants something simple: Mira a commander who counts before casting, Wren one who ranks before shooting.
 # The story, the voices and the standards every scene is held to: docs/story.md.
 
 # --- Mira ---
-
-=== mira.harrow
-@ talk mira
-? cleared mimic_row
-? recruited mira
-? once
-Mira: Is that a lamp, in Harrow? I'm not saying I'm sentimental. But I'm curious who lit it.
-Mira: If a market's waking up behind that wall, that means spell sellers, and I haven't been able to afford a proper restock in two years.
-Mira: So this is the first job where I'm hoping to be needed. You keep counting my mana, and I'll keep counting the days to payday.
 
 === mira.wait
 @ talk mira
@@ -31,10 +22,10 @@ Mira: You're the one who beat the wraiths. I watched from here. I just wanted to
 Mira: Mira. Hedge-mage, for hire, between employers right now. I've had two this year, and neither of them knew what mana was.
 Knight: What's mana?
 Mira: Think of it as a purse. Everything I cast comes out of it, it refills slowly, and when it's empty I'm just a woman standing in a field with her hands out.
-Mira: Both of them had me dry by the second fight. They charged in, spent everything on the first thing they saw, and then wondered why I was standing there with nothing. And neither paid me.
-Cleric: That sounds terrible.
-Mira: It was. So here's what I want. Someone who checks the purse before they give orders, and pays the full two a job when I earn it. If the gate opens, Harrow's market opens, and so do the spell sellers, which would be nice. But I'd settle for a commander who counts.
-Mira: I've watched your Knight do exactly what he's told. So the whole outfit depends on you. Show me you can count, and I'll think about it.
+Mira: Both of them had me dry by the second fight. They charged in, spent everything on the first thing they saw, and then wondered why I was standing there with nothing.
+Cleric: That sounds awful.
+Mira: It was. So here's what I want. Someone who checks the purse before they give orders. I'd take that over a bigger wage, and the wage is two a job.
+Mira: I've watched your Knight do exactly what he's told, so the whole outfit depends on you. Show me you can count, and I'll think about it.
 >> mira.offer
 
 === mira.offer
@@ -101,19 +92,7 @@ Mira: Down in {turns} turns, and I never ran dry. You count. I'm in.
 Mira: Two a job, like I said. Don't spend me on trash.
 >> tutorial.party
 
-=== trial_mira.won.again
-@ won trial_mira
-Mira: Trial done in {turns} turns. Your best is {best}. I was never short.
-
 # --- Wren ---
-
-=== wren.harrow
-@ talk wren
-? cleared mimic_row
-? recruited wren
-? once
-Wren: I saw the lamp. I've watched the windows in that wall for three years, and nothing in them moved. That one did, twice, at dusk. Somebody walks past it.
-Wren: I'll go in when you go. I'll take the roof across from that window. From there I see the window and the street, and you can see me if you need me.
 
 === wren.wait
 @ talk wren
@@ -202,10 +181,6 @@ Wren: The volley stopped early. Watch which arrow it was.
 Wren: Four arrows, four hits. Nothing wasted, nothing shot twice. I'll come.
 >> tutorial.party
 
-=== trial_wren.won.again
-@ won trial_wren
-Wren: Trial done in {turns} turns. Best is {best}.
-
 # --- Pip's trial (his offer is in lists.dlg) ---
 
 === trial_pip.open
@@ -260,7 +235,3 @@ Pip: Did the ogre last too long? It hits hard, so the knot you pull first matter
 Pip: You pulled it! Right on the ogre's knot!
 Pip: I'm coming. And I'll bring the rope.
 >> tutorial.party
-
-=== trial_pip.won.again
-@ won trial_pip
-Pip: Trial done in {turns} turns! Best is {best}.

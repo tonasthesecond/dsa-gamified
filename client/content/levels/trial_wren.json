@@ -1,6 +1,6 @@
 {
   "title": "Trial: Wren",
-  "briefing": "Wren is an archer, and she fights alone here against four slimes. You've got 5 turns. Her move is a volley: `Command.use(\"volley\").at(\"e3\", \"e1\", \"e2\", \"e4\")` looses an arrow at each target in the order you name them, for 70% of her strength apiece.\n\nThere's a catch, though. A target is only hit if it has at least as much hp as the one before it. The first target that's out of order stops the volley, so the arrows after it are never fired. That means you need to name the slimes sorted by hp, lowest first, and since hp changes, you'll have to sort again every turn. The starter is already wired up, so all that's left is writing byHp().",
+  "briefing": "Wren fights four slimes for 5 turns. `volley` fires at the targets in the order named, but stops at the first target with less hp than the one before it.\n\nWrite: `byHp(enemies)`: return them sorted by hp, lowest first.",
   "starter_code": "starters/trial_wren.java",
   "rng_seed": 214,
   "max_turns": 5,

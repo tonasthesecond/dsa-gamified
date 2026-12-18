@@ -4,12 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Trial: Wren. Command.use("volley").at(...) looses an arrow at up to 4 enemies, in the
- * order you name them. But an arrow only hits while each target has at least as much hp as
- * the one before it, and the first one that's out of order stops the volley. The wiring is
- * already done, so all that's left for you is byHp().
- */
+/** Trial: Wren. volley fires in the order named and stops at the first target with less hp than the one before. */
 public class Submission implements Strategy {
     @SuppressWarnings("unchecked")
     public Map<String, Object> decide(Map<String, Object> state) {
@@ -23,11 +18,8 @@ public class Submission implements Strategy {
         return Command.use("volley").at(order);
     }
 
-    /** Returns the enemies sorted by hp, lowest first. */
+    /** Return the enemies sorted by "hp", lowest first. */
     List<Map<String, Object>> byHp(List<Map<String, Object>> enemies) {
-        List<Map<String, Object>> sorted = new ArrayList<>(enemies);
-        // TODO: sort by "hp", lowest first. Read it with ((Number) enemy.get("hp")).intValue().
-        // The line below only returns the list unsorted.
-        return sorted;
+        return new ArrayList<>(enemies);
     }
 }

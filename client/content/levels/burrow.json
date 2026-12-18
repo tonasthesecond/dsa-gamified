@@ -1,6 +1,6 @@
 {
   "title": "2-1 Worm Burrow",
-  "briefing": "Worms are tough, and plain attacks only chip away at them. To really hurt one, you need to find its weak point, which the game calls its crit. For a worm, the crit is the value stored in the middle link of its body.\n\nA worm's body is a linked list, and it looks like this: {\"head\": \"n2\", \"nodes\": {\"n2\": {\"value\": 4, \"next\": \"n5\"}, ...}}. The nodes table isn't in list order, so don't read it from the top. Start at the head and keep following next until you reach null. If the list has an even number of nodes, the middle is the second of the two in the center.\n\nOnce you've got the answer, send it with the attack, like `Command.use(\"attack\").at(\"e1\").crit(4)`. A right crit does 50% more damage. It also gives the worm a new body, so you'll need to work it out again every turn. The starter is already wired up, so all that's left is writing middle().",
+  "briefing": "Each worm's `body` is a linked list. Its crit is the value in the middle node (the second of the two middle ones if the length is even).\n\nWrite: `middle(body)`: return that value.\nSend: `.crit(value)` with the attack. A right crit hits 50% harder and redraws the list.",
   "starter_code": "starters/burrow.java",
   "rng_seed": 102,
   "max_turns": 50,

@@ -1,12 +1,5 @@
-## How to find where it loops back
+## What to work out
 
-An Ouroboros's tail usually links back to a node earlier in its own list, so if you follow `next` until `null`, you'll never finish. The crit asks for the id of the node where the loop starts, which is the first node you'd reach a second time. If the list really does end, the answer is `null`.
+The tail usually links back to an earlier node, so walking to `null` may never end. The crit is the id of the first node you would reach a second time, or `null` if the list does end.
 
-```
-Command.use("attack").at("e1").crit("n4")   // loops back to n4
-Command.use("attack").at("e1").crit(null)   // the list ends
-```
-
-**With a set.** Walk from `head` and keep a `HashSet` of every id you've visited. The first id you see twice is the answer. If you reach a `null` next before that happens, the list ends. It's the easiest way to do it, but it needs memory for every node.
-
-**With two pointers (Floyd's cycle detection).** Run a `slow` pointer one step at a time and a `fast` pointer two steps at a time. If `fast` reaches the end (a `null` next), there's no loop, so answer `null`. If they ever meet, there's a loop. When that happens, put one pointer back at `head` and move both of them one step at a time, and where they meet again is the node the list loops back to. This way needs no extra memory at all.
+Two standard ideas: remember which nodes you have visited, or move two pointers at different speeds and see if they meet. Look at "Remembering what you've seen" in the "Simple strategies" page.

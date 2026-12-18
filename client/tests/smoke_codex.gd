@@ -25,17 +25,17 @@ func _ready() -> void:
 func _pages() -> void:
 	var nobody := CodexPages.all(func(_id: String) -> bool: return false)
 	_check("nobody met: the basics, in order", nobody.filter(func(p: Dictionary) -> bool: return p.group == CodexPages.BASICS)
-		.map(func(p: Dictionary) -> String: return p.id), ["strategy", "state", "moves", "java"])
+		.map(func(p: Dictionary) -> String: return p.id), ["strategy", "recipes", "state", "moves", "java"])
 	var move_ids := func(pages: Array[Dictionary]) -> Array:
 		return pages.filter(func(p: Dictionary) -> bool: return p.group == CodexPages.MOVES).map(func(p: Dictionary) -> String: return p.id)
 	_check("nobody met: a page per move the party can use, none of the monsters' own",
 		["move:taunt" in move_ids.call(nobody), "move:block" in move_ids.call(nobody), "move:cheap_shot" in move_ids.call(nobody)], [true, true, false])
-	_check("the move pages come after the basics", nobody[4].group, CodexPages.MOVES)
+	_check("the move pages come after the basics", nobody[5].group, CodexPages.MOVES)
 	_check_contains("a move page: its example call", _page(nobody, "move:cleave").text, "Command.use(\"cleave\").at(\"e1\", \"e2\")")
 	_check_contains("a move page: a self move names no target", _page(nobody, "move:taunt").text, "Command.use(\"taunt\");")
 	_check_contains("a move page: its cost", _page(nobody, "move:chill").text, "2 mana")
 	_check_contains("a move page: who knows it", _page(nobody, "move:cleanse").text, "Cleric")
-	var moves: Dictionary = nobody[2]
+	var moves: Dictionary = nobody[3]
 	for move: Move in Content.moves():
 		_check_contains("the moves page has %s" % move.id, moves.text, move.name)
 	var everyone := CodexPages.all(func(_id: String) -> bool: return true)
@@ -78,8 +78,8 @@ func _markup() -> void:
 	_check("an unpaired backtick stays", CodexPages.to_bbcode("a ` b"), "a ` b")
 	_check("a link", CodexPages.to_bbcode("see %s" % CodexPages.link("move:heal", "Heal")), "see [url=move:heal]Heal[/url]")
 	var nobody := CodexPages.all(func(_id: String) -> bool: return false)
-	_check_contains("the moves page links a move with a page", nobody[2].text, "[url=move:heal]")
-	_check("but not one without", "[url=move:cheap_shot]" in nobody[2].text, false)
+	_check_contains("the moves page links a move with a page", nobody[3].text, "[url=move:heal]")
+	_check("but not one without", "[url=move:cheap_shot]" in nobody[3].text, false)
 	var everyone := CodexPages.all(func(_id: String) -> bool: return true)
 	_check_contains("a monster's moves link to their pages", _page(everyone, "unit:goblin").text, "[url=move:cheap_shot]")
 

@@ -1,7 +1,6 @@
 # Chapter 3, Arrays: the swarm nest, the pecking order and the gatehouse.
-# Bea keeps the stores and the chest, counts from zero, and lost her bees to the nest.
-# The Warden guards the gate and remembers the last person who paid: a sergeant and six.
-# The gatehouse needs Pip's chapter too (campaign.json): his rope is why Bea's chapter ends at the gate.
+# Bea keeps the stores and the chest and counts from the door.
+# The Warden guards the gate and only opens for the toll: the median of every value in front of him.
 # The story, the voices and the standards every scene is held to: docs/story.md.
 
 === arrays.arrive
@@ -13,19 +12,13 @@ Bea: I'm Bea. I keep the stores for the whole valley, and the pay chest, and the
 Cleric: Why do you keep letting her?
 Bea: If she's right, I get paid. If she's wrong, I'd have lost it anyway.
 Knight: What happens when the gate opens?
-Bea: The merchants downriver pay off the camp's debts, and most of those are to me. Harrow's market comes back, and I can sell something besides what's on these shelves.
-Bea: So I want the gate open. Same as everybody. The difference is I've got a chest to pay you out of.
-Knight: Is that honey I smell?
-Bea: Was.
-Cleric: Was?
-Bea: I kept bees. Twenty hives out back. When the gate shut, the swarms went down the road to the old nest and stopped being bees. They're something else now. They sting worse, and they're still in there.
-Knight: I'm sorry, Bea.
-Bea: Don't be. Go clear it. That's where I'd start.
+Bea: The merchants pay off the camp's debts, and most of those are to me. Harrow's market comes back, and I can sell something besides what's on these shelves.
+Bea: So I want the gate open, same as everybody. The difference is I've got a chest to pay you out of. Wages go through me, and so do budgets.
 Bea: Also, every one of you will ask me which shelf the grain is on, so I'll save you the trouble. Shelf four.
 Cleric: But the first shelf by the door is labelled zero.
-Bea: It's how many steps in from the door. Shelf zero is by the door, because it's no steps in. Shelf one is a step in. Shelf four is four steps in, and anyone counting from the door will find it.
+Bea: It's how many steps in from the door. Shelf zero is by the door, because it's no steps in. Shelf one is a step in. Shelf four is four steps in.
 Knight: So the fifth shelf along is shelf four!
-Bea: You'll do.
+Bea: You'll do. The old nest down the road has swarms in it, and they sting. Start there.
 
 # --- 3-1 Swarm Nest ---
 
@@ -82,16 +75,10 @@ Bea: Keep the smallest number you've seen so far, and where it sat. Check every 
 @ won nest
 ? once
 Knight: It's quiet.
-Bea nods, once, and looks at the empty nest a little longer than she needs to.
-Bea: First time since the spring.
-Cleric: Bea, about your bees...
-Bea: They were good bees. They'd have gone home, if the gate hadn't shut.
-Cleric: I'm sorry.
-Bea: Me too. But I've got twenty empty hives and a market to reopen. You'll do. Come on, there's a field down the road I want looked at.
-
-=== nest.won
-@ won nest
-Bea: Nest cleared in {turns} turns. Best is {best}. Quiet again.
+Bea: First time since spring. They'll leave the road alone now.
+Cleric: Nice work, Knight.
+Knight: I only went where the book said!
+Bea: That's the idea. There's a field further down the road I want looked at. Come on.
 
 # --- 3-2 Pecking Order ---
 
@@ -102,9 +89,9 @@ Bea: This is the old drovers' field, past the fifth marker. Cattle used to wait 
 Cleric: What's waiting here now?
 Wren: Goblins, a slime and a wraith.
 Bea: That's Wren. She watches the road for me, and she talks less than I do.
-Wren: They moved in when the gate shut. They've made it theirs. Whoever's lowest gets hit first. It's how they keep order.
+Wren: They moved in when the gate shut. They gang up on whoever's lowest. It's how they keep order.
 Cleric: That's horrible.
-Wren: Picking on the weakest works for them. Learn it before they use it on you.
+Wren: It works for them. Learn it before they use it on you.
 
 === pecking_order.open
 @ open pecking_order
@@ -116,15 +103,6 @@ Cleric: So we kick whoever's already down.
 Bea: They do it to you. The goblins save their Cheap Shot for your lowest.
 -> editor
 Bea: The starter has one blank function, weakest(). It should return the enemy with the least hp, out of all of them.
-
-=== pecking_order.right
-@ replay answer
-? level pecking_order
-? event question lowest
-? event right true
-? once
--> target
-Bea: Least hp, harder hit. That's the field paying out.
 
 === pecking_order.wrong
 @ replay answer
@@ -158,15 +136,7 @@ Bea: Check all of them, not just the first one on the list. Keep the lowest hp y
 Knight: Weakest first, every turn. It felt very organised.
 Bea: It is. That's why they do it.
 Cleric: And now we do it back.
-The Cleric bandages a scratch on the Knight's arm.
-Knight: Thanks. I didn't even feel that one.
-Cleric: That's the problem.
-Cleric: The Temple wrote again. Same letter as the last four. Come home, it says.
-She folds it small and tucks it in her belt instead of throwing it away.
-
-=== pecking_order.won.again
-@ won pecking_order
-Bea: Field cleared in {turns} turns. Best is {best}.
+Bea: The gate's next. It's the black tower at the end of the road, and you'll want the tunnel done first, if Pip hasn't finished it yet.
 
 # --- 3-3 Gatehouse ---
 
@@ -178,11 +148,6 @@ Bea: That's the Warden. The black tower behind him is the Gatehouse.
 Cleric: I shouted at him for a month. He never answered once.
 Knight: I said good morning every day.
 Bea: He wasn't ignoring you. He only talks to someone carrying the toll.
-Bea: I sold you forty ladders for that gate, remember. Ada still owes me for most of them.
-Cleric: Is he the one who shut it?
-Bea: Nobody knows who shut it. He holds it. That's all he does.
-Cleric: Has Ada said anything about the rope?
-Bea: Pip told her. Three tugs, slow, and she made him say it twice. She hasn't said much about it since.
 Knight: Should I knock?
 Bea: Knock if you like. I'd save the knuckles.
 
@@ -243,47 +208,22 @@ Bea: Then check that against what median() hands back. If they differ, that's yo
 ? once
 Warden: TOLL PAID. PASS.
 Knight: The gate's open, commander!
+Cleric: All that time hitting that gate, and all it wanted was a sum.
 Ada comes up the road with her ledger under one arm.
-Ada: I heard it from camp. Nobody's heard that gate open in three years.
->> gatehouse.won.ada
-
-=== gatehouse.won.ada
-Warden: ONE HAS PAID THIS BEFORE YOU. A SERGEANT AND SIX. THEY WENT IN.
-Ada: Hale.
-Ada: Six. The way I wrote it in the ledger.
-Bea: Did you know he'd gotten as far as paying?
-Ada: I knew he went in. I figured the gate just let him, the way it lets in weather.
-Bea: Someone worked out that sum, Ada. And paid it.
-Ada: Did they come back?
-Warden: NO ONE HAS COME OUT.
-Ada says nothing for a moment. Then she closes the ledger.
-Ada: Three slow tugs on a rope was our all's-well signal. Hale was the only one who ever pulled it slow.
-Cleric: You think it's him?
-Ada: I think I'm not crossing him off yet.
-Knight: Ada, would you like the lantern? I've been holding it for you since noon.
-Ada: Keep it. We'll need it inside.
-Cleric: She's coming in with us?
-Ada: Once I've squared the camp's books. I'm not leaving them half open.
-Bea: I'll be right behind you. Someone has to count what's in there.
-Ada: A whole season of rams, and it wanted a sum.
-Ada: Hale never told me where he learned it.
-
-=== gatehouse.won
-@ won gatehouse
-Warden: TOLL PAID IN {turns} TURNS. PASS.
+Ada: I heard it from camp. Nobody's heard that gate open in years.
+Ada: The merchants are going to want to see this. Come on, the market street's right inside.
 
 # --- 3-4 Mimic Row ---
 
 === mimic_row.before
 @ before mimic_row
 ? once
-A long street of shuttered stalls lies under three years of dust.
+A long street of shuttered stalls lies under years of dust.
 Knight: Commander, the lantern's earned its keep. It's the only light on this whole street.
 Cleric: It's noon.
 Knight: It's very dark.
-Bea: This is the Row, the market street just inside the gate. Harrow proper starts past the far end.
+Bea: This is the Row, the market street just inside the gate.
 Bea: Don't buy anything. Half those stalls aren't stalls. They're mimics, and each one is copying a long row of sorted numbers. They'll let you stand there reading it one number at a time until the afternoon's gone.
-Bea: I've been doing this a long time, and I'd still rather not walk into that street without a plan.
 
 === mimic_row.open
 @ open mimic_row
@@ -299,25 +239,6 @@ Bea: If the middle is too small, the target's further in, so throw away everythi
 -> editor
 Knight: How many looks does a row of fifteen take?
 Bea: Four, at most. A million is twenty.
-
-=== mimic_row.first_look
-@ replay intent
-? level mimic_row
-? once
--> body:e1
-Bea: Smallest to largest, left to right. The target's in there somewhere, and the row's drawn just as it sits.
-Knight: It looks very tidy.
-Bea: Sorted rows do.
-
-=== mimic_row.right
-@ replay answer
-? level mimic_row
-? event question crit
-? event right true
-? once
--> target
-Bea: That's its place. Look, it's redrawing itself.
-Cleric: It's got a whole new row.
 
 === mimic_row.wrong
 @ replay answer
@@ -357,63 +278,26 @@ Bea: Halve the row on every look. Check the middle, and the answer tells you whi
 === mimic_row.won.first
 @ won mimic_row
 ? once
-Knight: Commander, there's a light on in one of those windows!
-Bea: That's Harrow. Somebody's home. I'm going back for lamp oil before dark, though. I'm not walking in there with half a can.
-Cleric: Somebody lit a lamp in a market that's been shut for three years.
-Bea: A rider caught up with me at the gate. The merchants' clerk is on the road behind him, and he'll be here by Thursday to witness the company in the town. If the market's still shut when he arrives, the offer goes home with him.
-Cleric: Thursday's soon.
-Bea: It is. He's the clerk's last stop before the offer leaves, so there's no second visit.
-Cleric: And Hale?
-Bea: I don't know. Ask the lamp.
-Ada has come up the street behind you with her ledger. She looks at the window for a long time.
-Knight: Ada! You made it. Would you like the lantern?
-Ada: I said keep it, at the gate. I've changed my mind.
-Ada takes the lantern.
-Ada: I still have a baker to pay by Thursday. He's going to be annoyed.
-Cleric: He'll live. Thursday again, though.
-Ada: I didn't pick it.
-The Cleric takes a folded letter from her belt, tears it in half and drops it in the dust. The Knight is looking at the window and doesn't notice.
-Ada: Keep walking. I'll be right behind you.
-
-=== mimic_row.won
-@ won mimic_row
-Bea: Mimics down in {turns} turns. Best is {best}.
+Knight: The street's clear, commander!
+Bea: And the stalls are just stalls again. Somebody's going to want to open one of those.
+Ada has come up the street behind you with her ledger.
+Ada: That's it. Gate open, street clear, and I just got word from the merchants. They're clearing the camp's debts, every coin.
+Bea: Every one?
+Ada: Every one. Thank you, all of you. Honestly.
+Knight: Does that mean we're done, Ada?
+Ada: It means we get paid. Harrow's got a bakery on the far side of the square that's supposed to be famous, and I plan on finding out why.
+Cleric: I'm in.
+Knight: Should I bring the lantern?
+Ada: Leave it, Knight. It's daytime.
 
 # --- Bea ---
-
-=== bea.search
-@ talk bea
-? cleared mimic_row
-? once
-Bea is at the storehouse, filling a can from the oil barrel.
-Bea: I came back for lamp oil. It'll be dark in Harrow before the day's out, and I'm not walking in there with half a can.
-Bea: There's a chandler's stall on Harrow's main street, right under that lit window. My sister's stall is next to it. She sells thread. I've written to her every month for three years and never had a letter back. I send them anyway.
-Bea: A lamp means somebody found oil, and the chandler's is where oil would be. That's all I know, and I won't say more until I've seen it.
-Bea: Once this can's full, I'm right behind you.
-
-=== bea.gate
-@ talk bea
-? cleared gatehouse
-? not cleared mimic_row
-? once
-Bea is back at the storehouse, packing crates by lamplight.
-Bea: I'm counting what we'll need to carry in. Oil, rope, bread. Nobody's been in there for three years.
-Bea: I was at the camp the night the Company gave up on that gate. Ada sat on an upturned barrel for an hour and didn't say a word.
-
-=== bea.median
-@ talk bea
-? cleared pecking_order
-? not cleared gatehouse
-? once
-Bea: The gate's going to want counting.
-Bea: Ada thinks it wants something. I think it wants everything, put in one pile.
 
 === bea.scan
 @ talk bea
 ? cleared nest
 ? not cleared pecking_order
 ? once
-Bea: I walked past the nest this morning. Quiet. I stood there a while.
+Bea: I walked past the nest this morning. Quiet.
 Bea: There's a field further down the road, with goblins in it. That's the next place to look.
 
 === bea.hello
@@ -422,7 +306,6 @@ Bea: There's a field further down the road, with goblins in it. That's the next 
 ? once
 Bea: The nest is down the road, past the third marker. Don't go picking at single bees. Look at the whole row once, then decide what you want from it.
 Bea: And keep the Knight in front. They sting, and he's the one who'll take it.
-Bea: I've got someone on the other side of that wall.
 
 === bea.again
 @ talk bea

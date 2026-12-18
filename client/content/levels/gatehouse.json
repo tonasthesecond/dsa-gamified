@@ -1,6 +1,6 @@
 {
   "title": "3-3 Gatehouse",
-  "briefing": "This is the Gatehouse itself, and it charges a toll on every attack. The toll is the median of every value in every enemy body, worms and swarms alike. Send it with `.rule(\"median\", 21.5)`, or the attack just bounces off.\n\nTo work it out, put all of the values into one list, sort it, and take the middle one. If there's an even number of values, take the mean of the two middle ones instead. You can add a crit to the same order if you like: `Command.use(\"attack\").at(\"e1\").crit(4).rule(\"median\", 21.5)`. Bodies change after each crit, so work the median out fresh every turn. The starter gathers all the values for you, so all that's left is writing median().",
+  "briefing": "Every attack must carry a toll: the median of all values in all enemy bodies (arrays and linked lists alike).\n\nWrite: `median(all)`: return it (the mean of the middle two if the count is even).\nSend: `.rule(\"median\", value)`. The values are already collected for you.",
   "starter_code": "starters/gatehouse.java",
   "rng_seed": 105,
   "max_turns": 50,

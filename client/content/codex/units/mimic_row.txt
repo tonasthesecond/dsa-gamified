@@ -1,23 +1,3 @@
-## How to find the target's index
+## What to work out
 
-The crit asks for the index of the target in the row, counting from 0. You could check the values one by one, but the row is sorted, so there's a much faster way. Look at the middle value. If it's the target, you're done. If it's smaller than the target, the target has to be in the right half, so throw the left half away. If it's larger, throw the right half away instead. Then repeat on whatever is left. This is called binary search. Fifteen values take at most four looks, and a million take only twenty.
-
-```
-List<Object> values = (List<Object>) body.get("values");
-int target = ((Number) body.get("target")).intValue();
-int lo = 0;
-int hi = values.size() - 1;
-while (lo <= hi) {
-    int mid = (lo + hi) / 2;
-    int value = ((Number) values.get(mid)).intValue();
-    if (value == target) {
-        return mid;
-    } else if (value < target) {
-        lo = mid + 1;
-    } else {
-        hi = mid - 1;
-    }
-}
-```
-
-In that code, `lo` and `hi` mark the part of the row that could still hold the target. Each time round the loop, one of them moves past `mid`, so the part that's left gets about half as long.
+The crit is the index of the target in a sorted row. Checking every value works but is slow on long rows. Because the row is sorted, one comparison with the middle value rules out half of what is left. "Halving a sorted range" in the "Simple strategies" page describes the idea.

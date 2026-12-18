@@ -3,7 +3,7 @@
     "name": "You",
     "look": "Hero",
     "color": "#e8e8f0",
-    "about": "The fourth commander on Ada's contract. Never fights: writes the order book the party follows. Never speaks on screen; the others talk to you directly and react to what the book made them do."
+    "about": "The Lantern Company's new commander. Never fights: writes the order book the party follows. Never speaks on screen; the others talk to you directly and react to what the book made them do."
   },
   "knight": {
     "name": "Knight",
@@ -21,25 +21,25 @@
     "name": "Ada",
     "look": "Guide",
     "color": "#f2d98c",
-    "about": "Voice: dry, brisk, modern and a bit overworked; runs the camp (supplies, paperwork, complaints). Her old sergeant Hale went through the Gatehouse with six people and she keeps his name in the ledger without saying why. Never praises more than 'tidy'. Modern casual speech; names Java openly."
+    "about": "Voice: dry, brisk, modern and a bit overworked; runs the camp (supplies, paperwork, complaints). Keeps a ledger of everything. Rarely praises. Modern casual speech; names Java openly."
   },
   "pip": {
     "name": "Pip",
     "look": "Pip",
     "color": "#99f2a6",
-    "about": "Voice: warm, quick, concrete, easily excited; trails off when scared. Surveyor of the tunnels, whose map stops at the pit that ate his best rope. Explains with what he does with his hands. Modern casual speech."
+    "about": "Voice: warm, quick, concrete, easily excited; trails off when scared. Surveyor of the tunnels, whose map stops at the pit where a monster ate his best rope; scared, but funny about it. Explains with what he does with his hands. Modern casual speech."
   },
   "bea": {
     "name": "Bea",
     "look": "Guide",
     "color": "#99bfff",
-    "about": "Voice: slow, spare, plain, dry humour. Keeps the stores and the pay chest. Her bees went into the old nest and came out as swarms; she doesn't say how it hurts. Counts from the door and expects you to. Approval is 'You'll do'. Modern casual speech."
+    "about": "Voice: slow, spare, plain, dry humour. Keeps the stores and the pay chest. Blunt. Counts from the door and expects you to. Modern casual speech."
   },
   "warden": {
     "name": "Warden",
     "look": "Wraith",
     "color": "#ff8a7a",
-    "about": "Voice: all capitals, formal, no contractions. The Gatehouse itself: cares only for the toll, the median of every value before it. Never explains, but never forgets who paid last: a sergeant and six."
+    "about": "Voice: all capitals, formal, no contractions. The Gatehouse itself: cares only for the toll, the median of every value before it. Never explains."
   },
   "mira": {
     "name": "Mira",

@@ -1,6 +1,6 @@
 {
   "title": "1-3 Wraith Ford",
-  "briefing": "Three wraiths guard this ford, and they play dirty. Each one drains whoever on your side moves first, which is the cleric, and heals itself with whatever it takes. If you only attack, the cleric goes down before the wraiths do, and then nobody's left to heal.\n\nThe fix is to have the cleric look after your side. Whenever one of your units is below half of its hp, she should heal it, like `Command.use(\"heal\").at(\"knight\")`. To check, use state.get(\"self\") for the unit that's deciding and state.get(\"allies\") for your whole side, yourself included. Every unit has an \"hp\" and a \"maxHp\" you can compare. The starter already calls a method named hurtAlly() on the cleric's turn, but it just returns null for now. Writing it is your job.",
+  "briefing": "Three wraiths drain whoever acts first, then heal themselves. Keep your side alive long enough to win.\n\nGiven: `state` with `allies`, `enemies` and each unit's `hp` and `maxHp`.\nReturn: a command for the unit in `self`.\n\nSee \"Simple strategies\" in the Codex.",
   "starter_code": "starters/ford.java",
   "rng_seed": 107,
   "max_turns": 20,

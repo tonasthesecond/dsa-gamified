@@ -1,6 +1,6 @@
 {
   "title": "2-2 Ouroboros Pit",
-  "briefing": "An ouroboros has a linked list for a body, just like a worm, but with a twist. Its tail usually links back to an earlier node, so if you follow next until null, you'll loop forever and run out of time.\n\nIts crit is the id of the node where the list loops back, which is the first node you'd reach for a second time. If a list does end properly, the answer is null. You send it like `.crit(\"n4\")` or `.crit(null)`. There are two common ways to find it. You can keep a set of the ids you've already seen, or you can use Floyd's slow and fast pointers, which need no set at all. Both work, so pick whichever makes sense to you. The starter is already wired up, so all that's left is writing cycleStart().",
+  "briefing": "Each ouroboros has a linked-list `body` whose tail may loop back to an earlier node.\n\nWrite: `cycleStart(body)`: return the id of the first node the list loops back to, or `null` if it ends.\nSend: `.crit(id)` or `.crit(null)`.",
   "starter_code": "starters/ouroboros.java",
   "rng_seed": 106,
   "max_turns": 50,
