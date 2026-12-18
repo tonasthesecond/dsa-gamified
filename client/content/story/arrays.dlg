@@ -212,6 +212,15 @@ Bea: Then the toll changes with it. The starter gathers the values for you. What
 Warden: TOLL UNPAID. THE BLOW IS REFUSED.
 Cleric: Wrong median. An even pile has no single middle, so the toll sits halfway between the two in the middle.
 
+=== gatehouse.lost.first
+@ lost gatehouse
+? not outcome error
+? not outcome compile_error
+? losses == 1
+? once
+Warden: TOLL UNPAID. THE BLOWS ARE REFUSED.
+Bea: Every hit bounced. He wants the toll on the order, and the toll's the median. Read the briefing's part on it, and check the number you sent.
+
 === gatehouse.lost.third
 @ lost gatehouse
 ? not outcome error

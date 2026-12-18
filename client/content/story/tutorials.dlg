@@ -93,12 +93,14 @@ Ada: Out of turns. The orders aren't wrong, they're slow. Reread the briefing fo
 @ lost trial_wren
 @ lost trial_mira
 ? outcome lost
-? once
 Ada: Your recruit went down, and the book did exactly what it said. Watch the replay, use Step to go one action at a time, find the turn where it started going wrong, and read what the book told them to do there.
 
 === tutorial.party_down
 @ lost *
 ? outcome lost
+? not level trial_mira
+? not level trial_wren
+? not level trial_pip
 ? once
 Knight: We're down. We did everything the book said.
 Cleric: That's the trouble with us.
