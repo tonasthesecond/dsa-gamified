@@ -166,7 +166,7 @@ func _views() -> void:
 		Progress.view("burrow"), Progress.editor_font_size()], ["code", {}, {"line": 0, "column": 0, "scroll": 0.0}, 0])
 
 
-## The editor: auto-closed brackets, Ctrl+/ comments, Tab indents, text size, the caret kept per level.
+## The editor: auto-closed brackets, Ctrl+/ comments, Tab indents, text size, the caret kept per level, Reset to starter.
 func _editor() -> void:
 	_clean()
 	Progress.use_file(FILE)
@@ -179,6 +179,7 @@ func _editor() -> void:
 	var screen: BattleScreen = game.battle
 	var panel := screen.code_panel
 	var editor: CodeEdit = panel.get_node("%Editor")
+	_check("a level opens with Submit", panel.get_node("%Submit").text, "▶ Submit")
 
 	panel.set_source("class A {\n}\n")
 	editor.grab_focus()
@@ -256,6 +257,21 @@ func _editor() -> void:
 	await get_tree().process_frame
 	_check("back on the level: caret and scroll as they were", panel.view(), where)
 
+	var starter := screen.starter_for(Content.level("camp"))
+	panel.ask_reset_to_starter()
+	_check("Reset to starter asks first", [panel._confirm_reset.visible, panel.source()], [true, long])
+	panel._confirm_reset.confirmed.emit()
+	panel._confirm_reset.hide()
+	_check("confirmed, the starter is back", panel.source(), starter)
+	editor.undo()
+	_check("and Ctrl+Z brings the code back", panel.source(), long)
+	panel.set_source(starter)
+	panel.ask_reset_to_starter()
+	_check("already the starter: nothing to ask", panel._confirm_reset.visible, false)
+	panel._show_run_again(true)
+	_check("after a submit Submit reads Run again", panel.get_node("%Submit").text, "↻ Run again")
+	screen.open("camp")
+	_check("reopening the level reads Submit again", panel.get_node("%Submit").text, "▶ Submit")
 	game.queue_free()
 
 

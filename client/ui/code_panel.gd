@@ -37,6 +37,8 @@ const FONT_MAX := 32
 var state: State = State.IDLE
 ## The code the editor starts with, for a level with no draft yet.
 var starter: String = ""
+## The open level's starter, which Reset to starter puts back.
+var level_starter: String = ""
 
 ## Under the editor while a battle replays: scrub through its events, read its log and result.
 var timeline := ReplayTimeline.new()
@@ -53,6 +55,8 @@ var _console_text: Label
 var _file_dialog: FileDialog
 ## Web: the JavaScript callback the file picker answers through; kept so it is not freed.
 var _web_import: JavaScriptObject
+## Asks before Reset to starter replaces the code.
+var _confirm_reset: ConfirmationDialog
 var _theme_font_size: int
 
 @onready var _editor: CodeEdit = %Editor
@@ -65,6 +69,7 @@ var _theme_font_size: int
 
 func _ready() -> void:
 	starter = _editor.text
+	level_starter = starter
 	_editor.syntax_highlighter = JavaHighlighter.new()
 	# Brackets and quotes typed inside a comment are not auto-closed.
 	_editor.add_comment_delimiter("//", "", true)
@@ -97,6 +102,7 @@ func _ready() -> void:
 	%Reset.pressed.connect(reset_pressed.emit)
 	%SaveFile.pressed.connect(export_code)
 	%OpenFile.pressed.connect(import_code)
+	%ResetCode.pressed.connect(ask_reset_to_starter)
 	_build_notice()
 	_build_console()
 	_set_state(State.IDLE)
@@ -127,6 +133,7 @@ func submit() -> void:
 	if state == State.SUBMITTING:
 		return
 	_clear_error_line()
+	_show_run_again(true)
 	_set_state(State.SUBMITTING)
 	submit_pressed.emit(_editor.text)
 
@@ -143,9 +150,11 @@ func set_source(text: String) -> void:
 	_notice.hide()
 
 
-## Opens a level's code: the player's `text`, and the caret and scroll from view().
-func load_level(text: String, saved_view: Dictionary = {}) -> void:
+## Opens a level's code: the player's `text`, the level's `new_starter`, and the caret and scroll from view().
+func load_level(text: String, new_starter: String, saved_view: Dictionary = {}) -> void:
 	set_source(text)
+	level_starter = new_starter
+	_show_run_again(false)
 	if not saved_view.is_empty():
 		_restore_view.call_deferred(saved_view)
 
@@ -161,6 +170,43 @@ func _restore_view(saved: Dictionary) -> void:
 	_editor.set_caret_line(line, false)
 	_editor.set_caret_column(clampi(int(saved.get("column", 0)), 0, _editor.get_line(line).length()), false)
 	_editor.scroll_vertical = float(saved.get("scroll", 0.0))
+
+
+## Asks before swapping the code for the level's starter; nothing to ask when they are the same.
+func ask_reset_to_starter() -> void:
+	if state == State.SUBMITTING or _editor.text == level_starter:
+		return
+	if _confirm_reset == null:
+		_confirm_reset = ConfirmationDialog.new()
+		_confirm_reset.title = "Reset to starter"
+		_confirm_reset.dialog_text = "Replace your code with this level's starter code?\nCtrl+Z in the editor brings yours back."
+		_confirm_reset.ok_button_text = "Reset"
+		_confirm_reset.confirmed.connect(reset_to_starter)
+		add_child(_confirm_reset)
+	_confirm_reset.popup_centered()
+
+
+## Puts the level's starter in the editor, as one step Ctrl+Z undoes.
+func reset_to_starter() -> void:
+	_replace_code(level_starter)
+
+
+## Replaces the code as one undoable edit, caret at the top.
+func _replace_code(text: String) -> void:
+	_editor.begin_complex_operation()
+	_editor.select_all()
+	_editor.insert_text_at_caret(text)
+	_editor.end_complex_operation()
+	_editor.set_caret_line(0)
+	_editor.set_caret_column(0)
+	_notice.hide()
+
+
+## Names the Submit button Run again once this level's code has been sent.
+func _show_run_again(again: bool) -> void:
+	_submit.text = "↻ Run again" if again else "▶ Submit"
+	_submit.tooltip_text = "Compile your current code and play the fight again (Ctrl+Enter)" if again \
+		else "Compile your code and play the fight (Ctrl+Enter)"
 
 
 # --- Editing ---
@@ -342,7 +388,7 @@ func _build_notice() -> void:
 	var button := Button.new()
 	button.text = "Reset to starter"
 	button.theme_type_variation = &"AccentButton"
-	button.pressed.connect(func() -> void: set_source(_notice_starter))
+	button.pressed.connect(func() -> void: _replace_code(_notice_starter))
 	row.add_child(_notice_text)
 	row.add_child(button)
 	_notice.add_child(row)
@@ -460,6 +506,7 @@ func _set_state(new_state: State) -> void:
 	state = new_state
 	_submit.disabled = state == State.SUBMITTING
 	_editor.editable = state != State.SUBMITTING
+	%ResetCode.disabled = state == State.SUBMITTING
 	_spinner.visible = state == State.SUBMITTING
 	_status.visible = state == State.SUBMITTING
 	if state == State.SUBMITTING:

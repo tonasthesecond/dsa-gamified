@@ -127,7 +127,7 @@ func open(level_id: String) -> void:
 	replay.reset()
 	var spec: Level = Content.level(level_id)
 	battle_display.max_turns = spec.max_turns
-	code_panel.load_level(Progress.draft(level_id, starter_for(spec)), Progress.view(level_id))
+	code_panel.load_level(Progress.draft(level_id, starter_for(spec)), starter_for(spec), Progress.view(level_id))
 	if CodePanel.is_old_draft(code_panel.source()):
 		code_panel.offer_starter("This code is from an older version: decide() now returns a Command, "
 			+ "like Command.use(\"attack\").at(\"e1\"), not a String, so it won't compile. "

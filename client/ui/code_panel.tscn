@@ -151,8 +151,19 @@ layout_mode = 2
 tooltip_text = "Load a Submission.java into the editor (it replaces what is there)"
 text = "Open .java"
 
+[node name="ResetCode" type="Button" parent="VBox/Bar/Row" unique_id=1290354882]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Put this level's starter code back (asks first; Ctrl+Z in the editor undoes it)"
+text = "Reset to starter"
+
 [node name="Keys" type="Label" parent="VBox/Bar/Row" unique_id=1290354872]
 unique_name_in_owner = true
 layout_mode = 2
+tooltip_text = "Ctrl+Enter: run your code
+Ctrl+/: comment or uncomment lines
+Tab / Shift+Tab: indent or unindent the selection
+Ctrl+wheel, Ctrl+= / Ctrl+-: text size (Ctrl+0 resets)"
+mouse_filter = 1
 theme_type_variation = &"MutedLabel"
 text = "Ctrl+Enter submits"
