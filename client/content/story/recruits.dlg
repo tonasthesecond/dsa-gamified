@@ -11,7 +11,8 @@
 ? recruited mira
 ? once
 Mira: Is that a lamp, in Harrow? I'm not saying I'm sentimental. But I'm curious who lit it.
-Mira: And I'm on the clock, so let's not stand around.
+Mira: If a market's waking up behind that wall, that means spell sellers, and I haven't been able to afford a proper restock in two years.
+Mira: So this is the first job where I'm hoping to be needed. You keep counting my mana, and I'll keep counting the days to payday.
 
 === mira.wait
 @ talk mira
@@ -99,8 +100,8 @@ Mira: Trial done in {turns} turns. Your best is {best}. I was never short.
 ? cleared mimic_row
 ? recruited wren
 ? once
-Wren: I saw the lamp. I've watched that wall three years. It wasn't lit before.
-Wren: I'll shoot whatever's in the street.
+Wren: I saw the lamp. I've watched the windows in that wall for three years, and nothing in them moved. That one did, twice, at dusk. Somebody walks past it.
+Wren: I'll go in when you go. I'll take the roof across from that window. From there I see the window and the street, and you can see me if you need me.
 
 === wren.wait
 @ talk wren
@@ -174,8 +175,7 @@ Wren: Find the arrow that stopped the volley. Print the hp of the target before 
 === trial_wren.won
 @ won trial_wren
 ? once
-Wren: Four arrows, four hits. Nothing wasted, nothing shot twice.
-Wren: You did the work before the volley, not during it. That's why I'll come.
+Wren: Four arrows, four hits. Nothing wasted, nothing shot twice. I'll come.
 >> tutorial.party
 
 === trial_wren.won.again
@@ -188,7 +188,7 @@ Wren: Trial done in {turns} turns. Best is {best}.
 @ open trial_pip
 ? once
 -> pip
-Pip: That's the rope I told you about, already tied to all four. It's in my kit, so you read it with self.get("kit").get("rope").
+Pip: That's my spare rope, already tied to all four. It's in my kit, so you read it with self.get("kit").get("rope").
 Pip: It's a chain, like a worm's. Start at the head, follow next, stop at null. The nodes are shuffled again, so don't read them from the top. Each knot also says which enemy it's tied to.
 -> editor
 Pip: To pull one, order Command.use("pull").args(k), where k is how many knots along from the head. The head itself is 0.

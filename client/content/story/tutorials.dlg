@@ -85,6 +85,27 @@ Ada: The usual suspects are a null where you expected a Map, or an index past th
 -> turn
 Ada: Out of turns. The orders aren't wrong, they're slow. Reread the briefing for something that makes each hit count for more, like a crit or hitting the weakest target.
 
+=== tutorial.party_down.solo
+@ lost *
+? outcome lost
+? level trial_pip
+? once
+Ada: Your recruit went down, and the book did exactly what it said. Watch the replay, use Step to go one action at a time, find the turn where it started going wrong, and read what the book told them to do there.
+
+=== tutorial.party_down.solo2
+@ lost *
+? outcome lost
+? level trial_wren
+? once
+Ada: Your recruit went down, and the book did exactly what it said. Watch the replay, use Step to go one action at a time, find the turn where it started going wrong, and read what the book told them to do there.
+
+=== tutorial.party_down.solo3
+@ lost *
+? outcome lost
+? level trial_mira
+? once
+Ada: Your recruit went down, and the book did exactly what it said. Watch the replay, use Step to go one action at a time, find the turn where it started going wrong, and read what the book told them to do there.
+
 === tutorial.party_down
 @ lost *
 ? outcome lost

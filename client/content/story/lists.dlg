@@ -69,7 +69,7 @@ Pip: Then send slow's value, not its id. And if the chain has an even number of 
 ? losses >= 2
 ? once
 Pip: Stuck on the middle? I do it with my hands. Put two fingers on the head. One finger goes a link at a time, slow. The other goes two at a time, fast.
-Pip: When the fast one has nowhere left to go, either it's off the end or its next one is, and the slow one is standing in the middle. If there's an even number of links, it ends up on the second of the two middle ones, and that's the one a worm counts as its heart.
+Pip: When the fast finger can't take another full step, the slow one is standing in the middle. If there's an even number of links, it ends up on the second of the two middle ones, and that's the one a worm counts as its heart.
 
 === burrow.won.first
 @ won burrow
@@ -91,7 +91,7 @@ Pip: Worms down in {turns} turns! Best is {best}. I've started a tally on the wa
 @ before ouroboros
 ? once
 Pip: This is the pit. I've stood on this edge four times, and four times I went home.
-Pip: Everything I've lowered into it is gone. My best rope, my second best rope, a lantern, one boot. I used to think the tunnel was long. Now I think it's alive and curled up.
+Pip: Everything I've lowered into it is gone. My best rope, a lantern, one boot. I used to think the tunnel was long. Now I think it's alive and curled up.
 Knight: Four times is a lot of turning around.
 Pip: I'll stay up here with the chalk and shout directions. I'm not proud of that.
 
@@ -163,11 +163,11 @@ Pip: You got it. You actually got it.
 >> ouroboros.circle
 
 === ouroboros.circle
-Pip: It's a circle! My rope ran out, but the chain didn't. It just kept going round and round.
-Knight: So that's why it never seemed to end?
-Pip: Right. My map stopped there because I couldn't follow it any further. I drew a dead end where there's a loop.
-Cleric: Then the way out isn't at the end of the pit. It's somewhere along the loop.
-Pip: And the tunnel goes on from there! Now that I know it's a loop, I can find where it leaves. Give me a minute and my rope.
+Pip: It's a circle. I drew a dead end on my map, and it was a loop the whole time.
+Knight: Three years on one wrong line.
+Pip: Don't. I'll feel that later. Right now I'm just happy.
+Cleric: Then the way on isn't at the end of the pit. It's somewhere along the loop.
+Pip: Give me a minute and my rope.
 >> pip.rope
 
 === pip.rope
@@ -204,7 +204,7 @@ Pip: The Ouroboros fell in {turns} turns. Best is {best}. It's still a circle.
 ? once
 Pip: You're back! I slept in the burrow last night, first time in a year, and I didn't hear a thing.
 Pip: I'm on the fifth sheet now. It's got the whole tunnel on it, from the arch to the bend. I keep looking at it.
-Pip: Listen, I've been thinking. I've still got a length of the rope from the pit, the one that answered, and I'm tired of drawing where you went. I want to come with you.
+Pip: Listen, I've been thinking. I've still got a length of my second-best rope, the one that wasn't eaten, and I'm tired of drawing where you went. Let me show you what I can do with it.
 Pip: Bea says I'm worth two a job, which is more than I've ever earned drawing squares.
 Pip: Let me show you first. Three slimes and an ogre, with that rope already tied to all four. You write the orders that tell me which knot to pull.
 => trial_pip
@@ -213,7 +213,10 @@ Pip: Let me show you first. Three slimes and an ogre, with that rope already tie
 @ talk pip
 ? cleared mimic_row
 ? once
-Pip: Is it lit? Bea says there's a lamp in Harrow. Three tugs, remember. Slow.
+Pip is sitting under the tunnel arch with his satchel on his knees. It's already packed.
+Pip: I made it as far as the road, you know. Bag on, chalk in my pocket. Then somebody said there's a lamp in Harrow, and my hands just wouldn't take me down it without the rest of you.
+Pip: Somebody on that rope learned three slow tugs from somebody. If the lamp is them, I want to be standing next to Ada when we find out.
+Pip: So I'm waiting here until somebody asks. Is that now? I think that's now.
 
 === pip.gate
 @ talk pip
@@ -236,6 +239,7 @@ Pip: I could squeeze down that tunnel myself, you know. But I'd be alone in the 
 
 === pip.hello
 @ talk pip
+? not cleared burrow
 ? not recruited pip
 ? once
 Pip: What am I drawing? Arrows, mostly. This chalk square says the next tunnel is north, and the square in that tunnel says the next one is east. Each mark only knows one thing, where to go next, so a chain is just a pile of those marks plus the one you start from.
@@ -246,6 +250,7 @@ Pip: You'd make a good surveyor. Don't tell the miners, they'd want you back.
 === pip.joined
 @ talk pip
 ? recruited pip
+? not cleared ouroboros
 ? once
 Pip: I'm on your roster now. Two a job, and I'll carry my own chalk. The rope's packed.
 Pip: I'll stay close to the Cleric, if she doesn't mind. She looks like she knows what to do when somebody falls in something.

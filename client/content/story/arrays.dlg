@@ -42,7 +42,7 @@ Knight: The number it's carrying?
 Bea: No. The place. Plenty of people mix those up.
 Knight: So if the book says "bee number 3", I hit the bee with 3 on it?
 Bea: You'd hit whoever's standing in place 3.
-Knight: Understood. I'd like it noted I'd have gone with the first one.
+Knight: Understood. In my defense, "bee number 3" sounded very clear.
 -> briefing
 >> tutorial.crits
 
@@ -78,8 +78,7 @@ Bea: After the loop, send best. It's a place, so it's a small whole number, and 
 ? not outcome compile_error
 ? losses >= 2
 ? once
-Bea: Start with best at zero. Then for each place from one to the end, if the number there is smaller than the number at best, best becomes that place.
-Bea: When you reach the end, send best. Not the number at best. That's the mistake everyone makes.
+Bea: Keep the smallest number you've seen so far, and where it sat. Check every place against it. Send where, not what. That's the mistake everyone makes.
 
 === nest.won.first
 @ won nest
@@ -153,7 +152,7 @@ Bea: Return it after the loop is done, never inside it. And return the enemy its
 ? not outcome compile_error
 ? losses >= 2
 ? once
-Bea: Check all of them, not just the first one on the list. Keep the lowest hp you've seen so far, and whenever you meet one with less, that's your new pick.
+Bea: Check all of them, not just the first one on the list. Keep the lowest hp you've seen so far, and swap it whenever you meet something lower.
 
 === pecking_order.won
 @ won pecking_order
@@ -164,6 +163,9 @@ Cleric: And now we do it back.
 Bea: Wren watched the whole thing from the fence. She says you looked at all of them before you chose.
 Cleric: Is that a compliment?
 Bea: From Wren, it's a reference.
+The Cleric bandages a scratch on the Knight's arm.
+Knight: Thank you. You're very good at that.
+Cleric: The Temple wrote again, you know. Come home, it said. I never wanted to. I like it out here, and I'd rather you didn't repeat that.
 
 === pecking_order.won.again
 @ won pecking_order
@@ -175,12 +177,12 @@ Bea: Field cleared in {turns} turns. Best is {best}.
 @ before gatehouse
 ? once
 A pale figure stands in front of the shut gate.
-Bea: That's the Warden. The black tower behind him is the Gatehouse, and I've known him thirty years. He's never once been polite.
+Bea: That's the Warden. The black tower behind him is the Gatehouse. I've dealt with him since the gate shut, and he's never once been polite.
 Cleric: Is he the one who shut it?
 Bea: Nobody knows who shut it. He holds it. That's all he does.
 Bea: The Company hit that gate for a whole season, with everything they had. It never cared.
-Cleric: Did Ada tell you about the rope?
-Bea: Three tugs. Slow. She said it twice, like Pip did.
+Cleric: Has Ada said anything about the rope?
+Bea: Pip told her. Three tugs, slow, and she made him say it twice. She hasn't said a word about it since.
 Knight: Should I knock?
 Bea: He doesn't answer anything but the toll.
 
@@ -325,7 +327,15 @@ Cleric: He did. Nobody's blaming the walking.
 ? not outcome compile_error
 ? losses == 1
 ? once
-Bea: The row's sorted, so don't start at the front. Look at the middle first and see which way it points.
+Bea: Were you counting from the front? That's the slow way. A sorted row should be quicker than that.
+
+=== mimic_row.lost.third
+@ lost mimic_row
+? not outcome error
+? not outcome compile_error
+? losses >= 3
+Bea: Three. All of it. lo is zero. hi is the last place. While lo is no more than hi, look at mid, which is lo plus hi, halved.
+Bea: If the number at mid is the target, send mid. If it's smaller, lo becomes mid plus one. If it's bigger, hi becomes mid minus one.
 
 === mimic_row.lost
 @ lost mimic_row
@@ -333,8 +343,7 @@ Bea: The row's sorted, so don't start at the front. Look at the middle first and
 ? not outcome compile_error
 ? losses >= 2
 ? once
-Bea: lo is zero. hi is the last place. While lo is no more than hi, look at mid, which is lo plus hi, halved.
-Bea: If the number at mid is the target, send mid. If it's smaller, lo becomes mid plus one. If it's bigger, hi becomes mid minus one.
+Bea: Halve the row on every look. Check the middle, and the answer tells you which half to throw away. Keep track of where what's left begins and ends. And send the place, not the number.
 
 === mimic_row.won.first
 @ won mimic_row
@@ -351,8 +360,9 @@ Ada has come up the street behind you with her ledger. She looks at the window f
 Knight: Ada! You made it. Would you like the lantern?
 Ada: I said keep it, at the gate. I've changed my mind.
 Ada takes the lantern.
-Ada: I told the baker I'd settle up by Thursday. He's going to be annoyed.
-Cleric: He'll live.
+Ada: I still have a baker to pay by Thursday. He's going to be annoyed.
+Cleric: He'll live. Thursday again, though.
+Ada: I didn't pick it.
 Ada: Keep walking. I'll be right behind you.
 
 === mimic_row.won
@@ -365,10 +375,11 @@ Bea: Mimics down in {turns} turns. Best is {best}.
 @ talk bea
 ? cleared mimic_row
 ? once
-Bea is at the storehouse door, a lamp in one hand, looking east.
-Bea: My sister keeps the stall next door to the chandler's, on the far side of that wall. I write her every month. She's never written back.
-Bea: That lamp is in the chandler's window. Whoever lit it knew where the oil was kept.
-Bea: Her stall's right beside it, so she'd have known too. I won't say more, in case I'm wrong.
+Bea is at the storehouse, filling a can from the oil barrel.
+Bea: I came back for lamp oil. It'll be dark in Harrow before the day's out, and I'm not walking in there with half a can.
+Bea: There's a chandler's stall on Harrow's main street, right under that lit window. My sister's stall is next to it. She sells thread. I've written to her every month for three years, and I've never had a letter back.
+Bea: A lamp means somebody found oil, and the chandler's is where oil would be. That's all I know, and I won't say more until I've seen it.
+Bea: Once this can's full, I'm right behind you.
 
 === bea.gate
 @ talk bea
@@ -401,7 +412,7 @@ Bea: There's a field further down the road, with goblins in it. That's the next 
 ? once
 Bea: The nest is down the road, past the third marker. Don't go picking at single bees. Look at the whole row once, then decide what you want from it.
 Bea: And keep the Knight in front. They sting, and he's the one who'll take it.
-Bea: My sister's on the far side of that wall. Stall next to the chandler's. I write her every month. She doesn't write back.
+Bea: I've got someone on the other side of that wall.
 
 === bea.again
 @ talk bea
