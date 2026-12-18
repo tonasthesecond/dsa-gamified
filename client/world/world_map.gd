@@ -4,11 +4,14 @@ extends Node2D
 ## joined by paths. The hero stands on a stop, walks along an open path in the direction pressed, and
 ## `interact` talks to the npc or starts the level it stands on. Story scenes play on "@ enter <chapter>"
 ## when the hero arrives in a chapter, "@ talk <npc>" and "@ before <level>". Built from Content, and
-## rebuilt when it reloads. The camera keeps the hero centred. Props make each region feel lived in, the
+## rebuilt when it reloads. The camera keeps the hero centred; the mouse wheel (or a pinch) zooms, a drag
+## (or a two-finger pan) looks around, and walking or Home brings the camera back to the hero. Props make each region feel lived in, the
 ## hero hops as it walks, the next level to play is marked, and a path lights up the first time it opens.
 
 ## The player chose the level they stand on (after its "before" scene, if one plays).
 signal level_chosen(level_id: String)
+## The player asked to go back to the title screen.
+signal menu_requested
 ## The hero reached another stop.
 signal moved(stop_id: String)
 ## A moment a sound could go with ("step", "unlock"); nothing plays them yet.
@@ -39,6 +42,13 @@ const IDLE_RATE := 2.0
 const LIGHT_SECONDS := 1.2  # a newly opened path draws itself along in this time
 const LIGHT_FADE := 0.6  # extra time for its glow to fade afterwards
 const LIGHT := Color(1.0, 0.9, 0.5)
+const ZOOM_MIN := 0.5
+const ZOOM_MAX := 2.0
+const ZOOM_STEP := 1.15  # one wheel notch
+const DRAG_START := 6.0  # pixels a held button moves before it becomes a drag
+const PAN_GESTURE_SPEED := 12.0  # pixels per unit of a trackpad pan
+const RECENTRE_KEY := KEY_HOME
+const RECENTRE_SECONDS := 0.3
 
 var campaign: Campaign
 ## Stop id (a level id or an npc id) -> its MapNode or NpcNode.
@@ -54,6 +64,10 @@ var _time := 0.0
 var _was_open: Dictionary = {}
 ## Level id -> how far its newly opened path has lit, 0..1 drawing, then up to 1 + LIGHT_FADE fading.
 var _lighting: Dictionary = {}
+## Where a held mouse button went down, while it might become a drag; null otherwise.
+var _press_at: Variant = null
+var _dragging := false
+var _recentring: Tween
 
 @onready var hero: Node2D = $Hero
 @onready var camera: Camera2D = $Hero/Camera
@@ -66,6 +80,9 @@ func _ready() -> void:
 	unlock_all = OS.is_debug_build() and "--unlock-all" in OS.get_cmdline_user_args()
 	$Hero/Sprite.position = HERO_LIFT
 	dialogue.finished.connect(func() -> void: %Panel.show())
+	%MenuButton.pressed.connect(menu_requested.emit)
+	%MenuButton.tooltip_text = Shortcuts.tip("Back to the title screen", "menu")
+	set_zoom(Settings.map_zoom(), false)
 	Content.reloaded.connect(rebuild)
 	rebuild()
 
@@ -110,9 +127,15 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _look_around(event):
+		get_viewport().set_input_as_handled()
+		return
 	if dialogue.active or _moving:
 		return
-	if event.is_action_pressed("interact"):
+	if event.is_action_pressed("menu") and visible:
+		get_viewport().set_input_as_handled()
+		menu_requested.emit()
+	elif event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		enter()
 	elif OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo \
@@ -135,6 +158,7 @@ func step(direction: Vector2, animate: bool = true) -> bool:
 	var target := neighbour_toward(direction)
 	if target.is_empty():
 		return false
+	recentre(animate)
 	if not animate:
 		_arrive(target)
 		return true
@@ -184,6 +208,91 @@ func greet() -> void:
 	var chapter := campaign.chapter_of(at)
 	if chapter:
 		_say(Story.pick("enter", chapter.id, _context()), refresh)
+
+
+# --- Camera ---
+
+## The camera's zoom, clamped to ZOOM_MIN..ZOOM_MAX; `remember` keeps it in Settings.
+func set_zoom(zoom: float, remember: bool = true) -> void:
+	camera.zoom = Vector2.ONE * clampf(zoom, ZOOM_MIN, ZOOM_MAX)
+	if remember:
+		Settings.set_map_zoom(camera.zoom.x)
+
+
+## Zooms by `factor`, keeping the map point under `screen_point` (viewport pixels) where it is.
+func zoom_by(factor: float, screen_point: Vector2) -> void:
+	var before := camera.zoom.x
+	set_zoom(before * factor)
+	var from_centre := screen_point - get_viewport().get_visible_rect().size / 2
+	look_by(from_centre / before - from_centre / camera.zoom.x)
+
+
+## Moves the view by `amount` map pixels, staying over the map.
+func look_by(amount: Vector2) -> void:
+	if _recentring:
+		_recentring.kill()
+	var bounds := _bounds()
+	var target := (hero.position + camera.offset + amount).clamp(bounds.position, bounds.end)
+	camera.offset = target - hero.position
+
+
+## Brings the view back onto the hero: a quick glide, or at once without `animate`.
+func recentre(animate: bool = true) -> void:
+	if _recentring:
+		_recentring.kill()
+	if not animate or not is_inside_tree():
+		camera.offset = Vector2.ZERO
+		return
+	_recentring = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_recentring.tween_property(camera, "offset", Vector2.ZERO, RECENTRE_SECONDS)
+
+
+## Zooming, dragging and Home; true when `event` was one of them.
+func _look_around(event: InputEvent) -> bool:
+	var button := event as InputEventMouseButton
+	if button:
+		if button.pressed and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			var notches := button.factor if button.factor > 0.0 else 1.0
+			var up := button.button_index == MOUSE_BUTTON_WHEEL_UP
+			zoom_by(pow(ZOOM_STEP, notches if up else -notches), button.position)
+			return true
+		if button.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+			var was_drag := _dragging
+			_press_at = button.position if button.pressed else null
+			_dragging = false
+			return was_drag
+		return false
+	var motion := event as InputEventMouseMotion
+	if motion and _press_at != null:
+		if motion.button_mask == 0:
+			_press_at = null
+			return false
+		if not _dragging and motion.position.distance_to(_press_at) < DRAG_START:
+			return false
+		_dragging = true
+		look_by(-motion.relative / camera.zoom.x)
+		return true
+	if event is InputEventMagnifyGesture:
+		zoom_by(event.factor, event.position)
+		return true
+	if event is InputEventPanGesture:
+		look_by(event.delta * PAN_GESTURE_SPEED / camera.zoom.x)
+		return true
+	var key := event as InputEventKey
+	if key and key.pressed and not key.echo and key.physical_keycode == RECENTRE_KEY:
+		recentre()
+		return true
+	return false
+
+
+## The whole map: every chapter's region together.
+func _bounds() -> Rect2:
+	var bounds := Rect2(hero.position, Vector2.ZERO)
+	for chapter in campaign.chapters:
+		var region := region_of(chapter)
+		if region.has_area():
+			bounds = bounds.merge(region)
+	return bounds
 
 
 # --- State ---
@@ -358,6 +467,7 @@ func _place(stop: String, snap: bool = true) -> void:
 		if nodes[other] is NpcNode:
 			nodes[other].face(hero.position)
 	if snap:
+		recentre(false)
 		camera.reset_smoothing()
 	Progress.set_location(stop)
 	var found := info()

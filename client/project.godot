@@ -23,6 +23,7 @@ BattleRunner="*res://globals/battle_runner.gd"
 HoverUI="*res://globals/hover_ui.gd"
 Progress="*res://globals/progress.gd"
 Codex="*res://globals/codex.gd"
+Settings="*res://globals/settings.gd"
 
 [display]
 

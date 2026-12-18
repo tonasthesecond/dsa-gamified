@@ -1,7 +1,8 @@
 class_name TitleScreen
 extends Control
 ## Continue, or start a new game; a new game keeps the old save aside as a backup, so no code is lost.
-## Behind it, the look of the chapter the hero last stood in.
+## Behind it, the look of the chapter the hero last stood in. Esc takes back a "start over?", or returns
+## to the map when the player came from it.
 
 ## The player chose to play: Continue, or New game after starting over.
 signal started
@@ -13,6 +14,9 @@ const SPRITE_SCALE := 4
 const CONFIRM_TEXT := "Start over? Your save is kept as a backup. Press again."
 
 
+## True when the player came here from the map, so Esc goes back to it.
+var from_map := false
+
 var _confirming := false
 
 
@@ -21,6 +25,8 @@ func _ready() -> void:
 	%NewGame.pressed.connect(_on_new_game)
 	%Quit.pressed.connect(get_tree().quit)
 	%Quit.visible = not OS.has_feature("web")
+	%Continue.tooltip_text = "Back to the map where you left off"
+	%NewGame.tooltip_text = "Start again from the first level; your save is kept as a backup"
 	_build_party()
 	Content.reloaded.connect(refresh)
 	refresh()
@@ -49,6 +55,17 @@ func _chapter_here() -> Chapter:
 	if chapter == null and not campaign.chapters.is_empty():
 		chapter = campaign.chapters[0]
 	return chapter
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not event.is_action_pressed("menu"):
+		return
+	if _confirming:
+		get_viewport().set_input_as_handled()
+		refresh()
+	elif from_map and %Continue.visible:
+		get_viewport().set_input_as_handled()
+		started.emit()
 
 
 func _on_new_game() -> void:

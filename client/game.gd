@@ -13,13 +13,15 @@ var current: Node
 func _ready() -> void:
 	title.started.connect(show_world)
 	world.level_chosen.connect(show_battle)
+	world.menu_requested.connect(show_title)
 	battle.closed.connect(show_world)
 	battle.cleared.connect(func(_level: String) -> void: world.refresh())
 	show_title()
 
 
-## Shows the title screen; the world waits, paused, behind it.
+## Shows the title screen; the world waits, paused, behind it. Esc goes back to the map from there.
 func show_title() -> void:
+	title.from_map = current == world
 	_show(title)
 	title.refresh()
 

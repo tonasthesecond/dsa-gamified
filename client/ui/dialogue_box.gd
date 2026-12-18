@@ -2,7 +2,8 @@ class_name DialogueBox
 extends Control
 ## Plays a Dialogue a line at a time: the speaker's portrait and name in their colour (from
 ## Content.character), then the text typed out. `interact` or a click finishes the line being typed,
-## else goes on, and after the last line closes the box. Sits at the bottom of its parent, or the top.
+## else goes on, and after the last line closes the box; Esc (`menu`) skips to the end. Sits at the
+## bottom of its parent, or the top.
 
 ## The last line was dismissed.
 signal finished
@@ -59,6 +60,17 @@ func advance() -> void:
 	finished.emit()
 
 
+## Closes the box at once, as if every line had been read.
+func skip() -> void:
+	if not active:
+		return
+	if is_typing():
+		_typing.kill()
+	active = false
+	hide()
+	finished.emit()
+
+
 ## Moves the box to the top of its parent, or back to the bottom.
 func dock(top: bool) -> void:
 	anchor_top = 0.0 if top else 1.0
@@ -86,6 +98,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if active and event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		advance()
+	elif active and event.is_action_pressed("menu"):
+		get_viewport().set_input_as_handled()
+		skip()
 
 
 func _show_line(new_index: int) -> void:

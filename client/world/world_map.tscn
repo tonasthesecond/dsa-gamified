@@ -81,6 +81,8 @@ theme_type_variation = &"MutedLabel"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
+tooltip_text = "Mouse wheel zooms, drag to look around, Home re-centres on the hero"
+mouse_filter = 1
 theme_type_variation = &"MutedLabel"
 horizontal_alignment = 2
 
@@ -89,5 +91,12 @@ layout_mode = 2
 focus_mode = 0
 size_flags_vertical = 4
 script = ExtResource("codex_btn")
+
+[node name="MenuButton" type="Button" parent="Hud/Panel/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+size_flags_vertical = 4
+text = "☰ Main menu"
 
 [node name="DialogueBox" parent="Hud" instance=ExtResource("2")]

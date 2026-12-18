@@ -2,9 +2,11 @@ extends Node
 ## The world map and the story on it, no server: stops and paths from the campaign, walking node to node,
 ## chapter scenes once, npcs and their "!", a level's "before" scene, story scenes over a battle (open,
 ## replay moments, won and lost, compile errors), the dev unlock, a content reload, where the hero stands
-## surviving a reload, and old saves migrating; exits 1 on failure.
+## surviving a reload, old saves migrating, zooming and looking around, and Esc on each screen; exits 1 on
+## failure.
 
 const FILE := "user://smoke_world.json"
+const SETTINGS := "user://smoke_world_settings.cfg"
 
 var _failures := 0
 
@@ -12,6 +14,7 @@ var _failures := 0
 func _ready() -> void:
 	_clean()
 	Progress.use_file(FILE)
+	Settings.use_file(SETTINGS)
 	var game: Game = load("res://main.tscn").instantiate()
 	add_child(game)
 	await get_tree().process_frame
@@ -21,16 +24,19 @@ func _ready() -> void:
 	_first_visit(game)
 	_walking(world)
 	await _camera(world)
+	await _looking(world)
 	_talking(world)
 	await _entering(game)
 	await _battle_story(game)
 	_dev_unlock(world)
 	_reload(world)
 	_saved_place(world)
+	_escape(game)
 	_migration()
 	game.queue_free()
 	_clean()
 	Progress.use_file(Progress.DEFAULT_PATH)
+	Settings.use_file(Settings.DEFAULT_PATH)
 	print("ALL WORLD CHECKS PASSED" if _failures == 0 else "%d WORLD CHECK(S) FAILED" % _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -128,6 +134,94 @@ func _camera(world: WorldMap) -> void:
 		await get_tree().process_frame
 	_check("then it glides onto the hero", world.camera.get_screen_center_position().distance_to(world.hero.global_position) < 4.0, true)
 	world.step(Vector2(1, 1), false)  # back to nest
+
+
+## The wheel zooms (within limits, remembered in Settings) about the cursor, a drag past a few pixels looks
+## around without leaving the map, Home and walking bring the view back onto the hero.
+func _looking(world: WorldMap) -> void:
+	var centre := get_viewport().get_visible_rect().size / 2
+	world.set_zoom(1.0)
+	world._look_around(_wheel(MOUSE_BUTTON_WHEEL_UP, centre))
+	_check("a notch up zooms in", is_equal_approx(world.camera.zoom.x, WorldMap.ZOOM_STEP), true)
+	_check("about the centre, the view stays on the hero", world.camera.offset.length() < 0.01, true)
+	Settings.use_file(SETTINGS)
+	_check("the zoom is remembered", is_equal_approx(Settings.map_zoom(), WorldMap.ZOOM_STEP), true)
+	for i in 30:
+		world._look_around(_wheel(MOUSE_BUTTON_WHEEL_DOWN, centre))
+	_check("zooming out stops at the limit", world.camera.zoom.x, WorldMap.ZOOM_MIN)
+	world.set_zoom(1.0)
+	world._look_around(_wheel(MOUSE_BUTTON_WHEEL_UP, centre + Vector2(200, 0)))
+	_check("zooming at the cursor keeps the point under it", world.camera.offset.x > 0.0, true)
+	world.recentre(false)
+	world.set_zoom(1.0)
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = centre
+	_check("a press is not a drag", world._look_around(press), false)
+	_check("a small wiggle is not a drag", world._look_around(_motion(centre + Vector2(3, 0), Vector2(3, 0))), false)
+	_check("a longer move drags", world._look_around(_motion(centre + Vector2(40, 0), Vector2(37, 0))), true)
+	_check("the view moves against the drag", world.camera.offset, Vector2(-37, 0))
+	press.pressed = false
+	_check("releasing a drag is the drag's", world._look_around(press), true)
+	world.look_by(Vector2(100000, 100000))
+	var bounds := world._bounds()
+	_check("the view stays over the map", (world.hero.position + world.camera.offset).is_equal_approx(bounds.end), true)
+	var home := InputEventKey.new()
+	home.physical_keycode = WorldMap.RECENTRE_KEY
+	home.pressed = true
+	_check("Home is the map's", world._look_around(home), true)
+	await get_tree().create_timer(WorldMap.RECENTRE_SECONDS + 0.2).timeout
+	_check("Home brings the view back to the hero", world.camera.offset.length() < 0.5, true)
+	world.look_by(Vector2(-300, 0))
+	world.step(Vector2(-1, -1), false)  # nest -> ford
+	_check("walking brings the view back to the hero", world.camera.offset, Vector2.ZERO)
+	world.step(Vector2(1, 1), false)
+	_dismiss(world.dialogue)
+
+
+## Esc closes a dialogue first, then leaves the map for the title, and from the title goes back to the map;
+## a "start over?" on the title is taken back by Esc instead.
+func _escape(game: Game) -> void:
+	game.show_world()
+	_dismiss(game.world.dialogue)
+	game.world.dialogue.play(Content.scene("basics.arrive"))
+	_esc()
+	_check("Esc closes the dialogue", [game.world.dialogue.active, game.current == game.world], [false, true])
+	_esc()
+	_check("Esc on the map shows the title", game.current == game.title, true)
+	if not Progress.is_new():
+		game.title._on_new_game()
+		_esc()
+		_check("Esc takes back a start over", [game.current == game.title, game.title._confirming], [true, false])
+	_esc()
+	_check("Esc on the title goes back to the map", game.current == game.world, true)
+
+
+func _esc() -> void:
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_ESCAPE
+	key.pressed = true
+	get_viewport().push_input(key)
+	key = key.duplicate()
+	key.pressed = false
+	get_viewport().push_input(key)
+
+
+func _wheel(button: MouseButton, at: Vector2) -> InputEventMouseButton:
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = button
+	wheel.pressed = true
+	wheel.position = at
+	return wheel
+
+
+func _motion(at: Vector2, moved: Vector2) -> InputEventMouseMotion:
+	var motion := InputEventMouseMotion.new()
+	motion.position = at
+	motion.relative = moved
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	return motion
 
 
 ## An npc is a stop off a level: down from nest is Bea. Her "!" shows while she has a one-time scene to
@@ -341,6 +435,8 @@ func _clean() -> void:
 	for suffix in ["", ".bak", ".tmp"]:
 		if FileAccess.file_exists(FILE + suffix):
 			DirAccess.remove_absolute(FILE + suffix)
+	if FileAccess.file_exists(SETTINGS):
+		DirAccess.remove_absolute(SETTINGS)
 
 
 # --- Checks ---
