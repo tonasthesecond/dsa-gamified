@@ -1,10 +1,11 @@
 extends Node
 ## The save file: cleared levels, wins and losses, code drafts and where the caret was in them, where the
-## player stands on the map, what they have seen, who they have recruited and the editor's text size, in user://
+## player stands on the map, what they have seen, who they have recruited, the editor's text size and the replay speed, in user://
 ## (IndexedDB on web). An older version is migrated forward; an unreadable file is kept as .bak.
 
 const VERSION := 5
 const DEFAULT_PATH := "user://progress.json"
+const DEFAULT_REPLAY_SPEED := 2.0
 
 var path: String = DEFAULT_PATH
 var _data: Dictionary = _fresh()
@@ -171,11 +172,25 @@ func set_editor_font_size(size: int) -> void:
 	_save()
 
 
+## The replay speed last picked, as a multiple of the normal pace; 2 until the player picks one.
+func replay_speed() -> float:
+	var speed: Variant = _data.get("replay_speed")
+	return float(speed) if (speed is float or speed is int) and speed > 0 else DEFAULT_REPLAY_SPEED
+
+
+## Keeps the replay speed for the next battles.
+func set_replay_speed(speed: float) -> void:
+	if is_equal_approx(replay_speed(), speed):
+		return
+	_data.replay_speed = speed
+	_save()
+
+
 # --- File ---
 
 func _fresh() -> Dictionary:
 	return {"version": VERSION, "cleared": {}, "drafts": {}, "at": "", "flags": {}, "results": {}, "recruited": {},
-		"views": {}, "font_size": 0}
+		"views": {}, "font_size": 0, "replay_speed": DEFAULT_REPLAY_SPEED}
 
 
 func _read(file_path: String) -> Dictionary:
@@ -212,13 +227,16 @@ static func _migrated(parsed: Variant) -> Variant:
 	return parsed
 
 
-## Fills in the optional keys a save may lack or hold wrongly (views, font_size), so they never reject it.
+## Fills in the optional keys a save may lack or hold wrongly (views, font_size, replay_speed), so they never
+## reject it.
 static func _with_extras(parsed: Variant) -> Variant:
 	if parsed is Dictionary:
 		if not parsed.get("views") is Dictionary:
 			parsed.views = {}
 		if not parsed.get("font_size") is float:
 			parsed.font_size = 0
+		if not parsed.get("replay_speed") is float or parsed.replay_speed <= 0:
+			parsed.replay_speed = DEFAULT_REPLAY_SPEED
 	return parsed
 
 

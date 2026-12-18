@@ -164,6 +164,14 @@ func _views() -> void:
 	Progress.use_file(FILE)
 	_check("broken views and font size are ignored, the save kept", [Progress.draft("camp", ""), Progress.view("camp"),
 		Progress.view("burrow"), Progress.editor_font_size()], ["code", {}, {"line": 0, "column": 0, "scroll": 0.0}, 0])
+	_check("a save without a replay speed plays at 2x", Progress.replay_speed(), 2.0)
+	Progress.set_replay_speed(4.0)
+	Progress.use_file(FILE)
+	_check("reload: the replay speed is kept", Progress.replay_speed(), 4.0)
+	older.replay_speed = "fast"
+	_write(FILE, JSON.stringify(older))
+	Progress.use_file(FILE)
+	_check("a broken replay speed is 2x, the save kept", [Progress.replay_speed(), Progress.draft("camp", "")], [2.0, "code"])
 
 
 ## The editor: auto-closed brackets, Ctrl+/ comments, Tab indents, text size, the caret kept per level, Reset to starter.
@@ -180,6 +188,37 @@ func _editor() -> void:
 	var panel := screen.code_panel
 	var editor: CodeEdit = panel.get_node("%Editor")
 	_check("a level opens with Submit", panel.get_node("%Submit").text, "▶ Submit")
+	_end_dialogue(screen)
+	await get_tree().process_frame
+	_check("the editor has the keyboard once the story is over", editor.has_focus(), true)
+	_check("the replay starts at the kept speed (2x)", [panel.speed(),
+		is_equal_approx(screen._autoplay.wait_time, screen.step_seconds / 2.0)], [2.0, true])
+	var submit_key := InputEventKey.new()
+	submit_key.keycode = KEY_ENTER
+	submit_key.ctrl_pressed = true
+	submit_key.pressed = true
+	_check("Ctrl+Enter presses Submit wherever the focus is", panel.get_node("%Submit").shortcut.matches_event(submit_key), true)
+	panel._set_state(CodePanel.State.SUBMITTING)
+	_check("while the code is sent only Submit waits", [panel.get_node("%Submit").disabled, editor.editable,
+		panel.get_node("%ResetCode").disabled], [true, true, false])
+	panel.show_idle()
+	editor.release_focus()
+	panel.set_source("// edited")
+	panel.edited.emit()
+	_check("an edit waits a moment before saving", [screen._draft_timer.is_stopped(), Progress.draft("camp", "")],
+		[false, ""])
+	screen._draft_timer.timeout.emit()
+	_check("then the draft is saved", Progress.draft("camp", ""), "// edited")
+	panel.set_source("// closing")
+	screen.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	_check("closing the window saves the draft", Progress.draft("camp", ""), "// closing")
+	panel.show_decision({"turn": 1, "unit": "h1", "command": {"move": "attack"}, "console": "hi"}, "h1")
+	_check("the decide() console starts as its title line", [panel._console.visible, panel._console_scroll.visible],
+		[true, false])
+	panel._console_output.button_pressed = true
+	_check("Output shows what it printed", panel._console_scroll.visible, true)
+	panel._console_output.button_pressed = false
+	panel.show_decision({}, "")
 
 	panel.set_source("class A {\n}\n")
 	editor.grab_focus()

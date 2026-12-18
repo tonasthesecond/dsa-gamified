@@ -1,9 +1,9 @@
 class_name ReplayTimeline
 extends PanelContainer
-## Under the editor while a battle replays: a slider over the events to scrub through the fight, and
-## a log of every move, one line each, to jump to; emits what the player picked and nothing else.
-## The log follows the replay while its current line is in view; scrolled away, it stays put until
-## the player scrolls back or jumps.
+## Under the editor while a battle replays: a slider over the events to scrub through the fight (the
+## result beside it once the replay ends), and a log of every move, one line each, to jump to; emits
+## what the player picked and nothing else. The log follows the replay while its current line is in
+## view; scrolled away, it stays put until the player scrolls back or jumps.
 
 ## The player moved to just after event `count` (0 = before the first); the owner replays up to it.
 signal scrubbed(count: int)
@@ -43,11 +43,15 @@ func _ready() -> void:
 	_log.item_selected.connect(_on_log_selected)
 	_summary.theme_type_variation = &"MutedLabel"
 	_summary.hide()
-	_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_summary.size_flags_stretch_ratio = 0.8
+	_summary.clip_text = true
+	_summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_summary.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(_summary)
 	row.add_child(_slider)
 	row.add_child(_count_label)
 	row.add_child(_log_button)
-	column.add_child(_summary)
 	column.add_child(row)
 	column.add_child(_log)
 	add_child(column)
@@ -79,9 +83,10 @@ func load_events(events: Array, decisions: Array) -> void:
 
 ## Says how the submission went, once the replay reaches the end (not before: it would spoil the fight).
 func show_summary(won: bool, reason: String) -> void:
-	_summary.text = "Last submission: %s in %d turn%s, %d decide() call%s. %s" % [
-		"won" if won else "lost", _turns, "" if _turns == 1 else "s", _decisions,
+	_summary.text = "%s in %d turn%s, %d decide() call%s. %s" % [
+		"Won" if won else "Lost", _turns, "" if _turns == 1 else "s", _decisions,
 		"" if _decisions == 1 else "s", reason]
+	_summary.tooltip_text = _summary.text
 	_summary.show()
 
 

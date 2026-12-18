@@ -18,6 +18,8 @@ signal scrubbed(count: int)
 signal code_imported(source: String)
 ## The state changed; BattleScreen keeps Leave disabled while SUBMITTING.
 signal state_changed(state: State)
+## The player changed the code; BattleScreen saves it after a pause.
+signal edited
 
 ## The replay speeds the Speed menu offers, as multiples of the normal pace.
 const SPEEDS := [0.5, 1.0, 2.0, 4.0]
@@ -51,6 +53,9 @@ var _notice_starter: String = ""
 var _console: PanelContainer
 var _console_title: Label
 var _console_text: Label
+## Shows what decide() printed; the console starts as its one title line.
+var _console_output: Button
+var _console_scroll: ScrollContainer
 ## Desktop: the dialog Save and Open use; web uses a download and the browser's file picker.
 var _file_dialog: FileDialog
 ## Web: the JavaScript callback the file picker answers through; kept so it is not freed.
@@ -78,7 +83,9 @@ func _ready() -> void:
 	set_font_size(Progress.editor_font_size())
 	_editor.gui_input.connect(_on_editor_input)
 	_editor.text_changed.connect(_clear_error_line)
+	_editor.text_changed.connect(edited.emit)
 	_submit.pressed.connect(submit)
+	_bind_key(_submit, KEY_ENTER, true)
 	%Step.pressed.connect(step_pressed.emit)
 	%Pause.toggle_mode = true
 	%Pause.toggled.connect(func(paused: bool) -> void:
@@ -86,8 +93,10 @@ func _ready() -> void:
 		pause_toggled.emit(paused))
 	for speed: float in SPEEDS:
 		%Speed.add_item("%s×" % String.num(speed))
-	%Speed.select(SPEEDS.find(1.0))
-	%Speed.item_selected.connect(func(index: int) -> void: speed_changed.emit(SPEEDS[index]))
+	show_speed(Progress.replay_speed())
+	%Speed.item_selected.connect(func(index: int) -> void:
+		Progress.set_replay_speed(SPEEDS[index])
+		speed_changed.emit(SPEEDS[index]))
 	timeline.scrubbed.connect(scrubbed.emit)
 	_editor.get_parent().add_child(timeline)
 	_editor.get_parent().move_child(timeline, _error.get_index())
@@ -119,13 +128,30 @@ func speed() -> float:
 	return SPEEDS[%Speed.selected]
 
 
-## Makes `key` press `button`, wherever the focus is (the editor included).
-func _bind_key(button: Button, key: Key) -> void:
+## Shows `multiplier` in the Speed menu (2× when it offers no such speed), without emitting speed_changed.
+func show_speed(multiplier: float) -> void:
+	var index := SPEEDS.find(multiplier)
+	%Speed.select(index if index >= 0 else SPEEDS.find(Progress.DEFAULT_REPLAY_SPEED))
+
+
+## Puts the keyboard in the editor, caret where it was.
+func focus_editor() -> void:
+	if _editor.is_visible_in_tree():
+		_editor.grab_focus()
+
+
+## Makes `key` (with Ctrl when `ctrl`) press `button` wherever the focus is; the tooltip already names it.
+func _bind_key(button: Button, key: Key, ctrl: bool = false) -> void:
+	var events: Array = []
+	for code: Key in ([key, KEY_KP_ENTER] if key == KEY_ENTER else [key]):
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.command_or_control_autoremap = ctrl
+		events.append(event)
 	var shortcut := Shortcut.new()
-	var event := InputEventKey.new()
-	event.keycode = key
-	shortcut.events = [event]
+	shortcut.events = events
 	button.shortcut = shortcut
+	button.shortcut_in_tooltip = false
 
 
 ## Sends the code, unless it is already being sent.
@@ -174,7 +200,7 @@ func _restore_view(saved: Dictionary) -> void:
 
 ## Asks before swapping the code for the level's starter; nothing to ask when they are the same.
 func ask_reset_to_starter() -> void:
-	if state == State.SUBMITTING or _editor.text == level_starter:
+	if _editor.text == level_starter:
 		return
 	if _confirm_reset == null:
 		_confirm_reset = ConfirmationDialog.new()
@@ -401,18 +427,30 @@ func _build_console() -> void:
 	_console = PanelContainer.new()
 	_console.theme_type_variation = &"BarPanel"
 	var column := VBoxContainer.new()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
 	_console_title = Label.new()
 	_console_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_console_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_console_title.modulate = Color(0.75, 0.88, 1.0)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 40
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_console_output = Button.new()
+	_console_output.text = "Output"
+	_console_output.toggle_mode = true
+	_console_output.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_console_output.tooltip_text = "What this decide() call printed (System.out)"
+	_console_output.toggled.connect(func(on: bool) -> void: _console_scroll.visible = on)
+	_console_scroll = ScrollContainer.new()
+	_console_scroll.custom_minimum_size.y = 40
+	_console_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_console_scroll.visible = false
 	_console_text = Label.new()
 	_console_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_console_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_console_text)
-	column.add_child(_console_title)
-	column.add_child(scroll)
+	_console_scroll.add_child(_console_text)
+	row.add_child(_console_title)
+	row.add_child(_console_output)
+	column.add_child(row)
+	column.add_child(_console_scroll)
 	_console.add_child(column)
 	_console.hide()
 	_editor.get_parent().add_child(_console)
@@ -505,8 +543,6 @@ func _set_error(message: String) -> void:
 func _set_state(new_state: State) -> void:
 	state = new_state
 	_submit.disabled = state == State.SUBMITTING
-	_editor.editable = state != State.SUBMITTING
-	%ResetCode.disabled = state == State.SUBMITTING
 	_spinner.visible = state == State.SUBMITTING
 	_status.visible = state == State.SUBMITTING
 	if state == State.SUBMITTING:
@@ -522,7 +558,7 @@ func _set_state(new_state: State) -> void:
 	state_changed.emit(state)
 
 
-## The editor's shortcuts: Ctrl+Enter submits, Ctrl+/ comments, Ctrl+wheel and Ctrl+= / Ctrl+- / Ctrl+0 size the text.
+## The editor's shortcuts: Ctrl+Enter submits (before CodeEdit takes it as a new line), Ctrl+/ comments, Ctrl+wheel and Ctrl+= / Ctrl+- / Ctrl+0 size the text.
 func _on_editor_input(event: InputEvent) -> void:
 	var wheel := event as InputEventMouseButton
 	if wheel and wheel.pressed and wheel.is_command_or_control_pressed() \

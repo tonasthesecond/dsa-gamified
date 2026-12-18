@@ -21,6 +21,9 @@ const SKILL_TAG := UnitSprite.FIZZLE_COLOR
 ## and "target" / "body:target" at the unit of the replay event that started the scene.
 const FOCUS := ["editor", "briefing", "submit", "replay", "stage", "heroes", "enemies", "turn", "map", "banner", "error"]
 
+## The code is saved this long after the player stops typing.
+const DRAFT_SAVE_SECONDS := 2.0
+
 @export var step_seconds: float = 0.5
 
 ## A file name in data/levels/.
@@ -29,6 +32,8 @@ var level: String = Config.settings.default_level
 var _autoplay := Timer.new()
 var _result_recorded := false  # the loaded battle's win or loss is counted once, however often it replays
 var _context: Dictionary = {}  # what the scene playing was picked with; its event's unit is "target"
+var _replay_once_played := false  # one once-only replay scene per loaded battle, so a first replay flows
+var _draft_timer := Timer.new()
 
 @onready var replay: ReplaySystem = $ReplaySystem
 @onready var battle_display: BattleDisplay = $BattleDisplay
@@ -51,6 +56,12 @@ func _ready() -> void:
 	BattleRunner.result_ready.connect(replay.load_battle)
 
 	code_panel.code_imported.connect(func(source: String) -> void: Progress.save_draft(level, source))
+	_draft_timer.one_shot = true
+	_draft_timer.wait_time = DRAFT_SAVE_SECONDS
+	_draft_timer.timeout.connect(save_code)
+	add_child(_draft_timer)
+	code_panel.edited.connect(_draft_timer.start)
+	%Briefing.meta_clicked.connect(func(meta: Variant) -> void: Codex.open(str(meta)))
 	BattleRunner.progress.connect(code_panel.show_progress)
 	BattleRunner.waiting.connect(code_panel.show_waiting)
 	BattleRunner.submit_failed.connect(code_panel.show_transport_error)
@@ -111,14 +122,17 @@ func _ready() -> void:
 	add_child(_autoplay)
 	replay.battle_loaded.connect(_autoplay.start)
 	replay.battle_loaded.connect(%Hint.hide)
-	replay.battle_loaded.connect(func() -> void: _result_recorded = false)
+	replay.battle_loaded.connect(func() -> void:
+		_result_recorded = false
+		_replay_once_played = false)
 	replay.stepped.connect(_on_stepped)
 	replay.ended.connect(_on_ended)
 
 	dialogue.line_shown.connect(_point_at)
 	dialogue.finished.connect(func() -> void:
 		spotlight.hide()
-		_autoplay.paused = false)
+		_autoplay.paused = false
+		code_panel.focus_editor())
 	spotlight.clicked.connect(dialogue.advance)
 
 
@@ -129,6 +143,8 @@ func open(level_id: String) -> void:
 	replay.reset()
 	var spec: Level = Content.level(level_id)
 	battle_display.max_turns = spec.max_turns
+	code_panel.show_speed(Progress.replay_speed())
+	_autoplay.wait_time = step_seconds / code_panel.speed()
 	code_panel.load_level(Progress.draft(level_id, starter_for(spec)), starter_for(spec), Progress.view(level_id))
 	if CodePanel.is_old_draft(code_panel.source()):
 		code_panel.offer_starter("This code is from an older version: decide() now returns a Command, "
@@ -137,13 +153,11 @@ func open(level_id: String) -> void:
 	code_panel.show_idle()
 	%LevelTitle.text = spec.title
 	backdrop.chapter = Content.campaign.chapter_of(level_id)
-	%Briefing.text = briefing(spec)
+	%Briefing.text = briefing(spec, meet_enemies(spec))
 	%Briefing.scroll_to_line(0)
 	%Hint.show()
-	var introduced := meet_enemies(spec)
 	_pick.call_deferred("open", {"level": level})
-	if not introduced.is_empty():
-		_introduce.call_deferred(level_id, introduced[0])
+	code_panel.focus_editor.call_deferred()
 
 
 ## Pauses the replay's autoplay (true) or resumes it (false); resuming a finished replay plays it again.
@@ -183,24 +197,25 @@ func meet_enemies(spec: Level) -> Array[String]:
 	return introduced
 
 
-## Opens the Codex on a new monster's page once the opening story scenes are over; not if the player left.
-func _introduce(level_id: String, unit_id: String) -> void:
-	if level != level_id or not is_visible_in_tree():
-		return
-	if dialogue.active:
-		dialogue.finished.connect(func() -> void: _introduce.call_deferred(level_id, unit_id), CONNECT_ONE_SHOT)
-		return
-	Codex.open(CodexPages.unit_page_id(unit_id))
-
-
 ## Saves the code and goes back to the map; not while the code is being sent.
 func leave() -> void:
 	if %Leave.disabled or dialogue.active:
 		return
 	_autoplay.stop()
+	save_code()
+	closed.emit()
+
+
+## Keeps the editor's code and where the caret is as the level's draft.
+func save_code() -> void:
+	_draft_timer.stop()
 	Progress.save_draft(level, code_panel.source())
 	Progress.save_view(level, code_panel.view())
-	closed.emit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_visible_in_tree():
+		save_code()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -243,9 +258,17 @@ func _show_decision(entry: Dictionary) -> void:
 	code_panel.show_decision(entry, unit if unit_name.is_empty() else "%s (%s)" % [unit_name, unit])
 
 
+## Plays a replay scene for this event; after one once-only scene, the rest wait for a later battle.
 func _on_stepped(event: Dictionary) -> void:
-	if not replay.skipping and event.type != "end":
-		_pick("replay", {"level": level, "event": event, "turns": replay.turn}, event.type)
+	if replay.skipping or event.type == "end" or dialogue.active:
+		return
+	var context := {"level": level, "event": event, "turns": replay.turn}
+	var scene := Story.pick("replay", event.type, context)
+	if scene == null or (scene.is_once() and _replay_once_played):
+		return
+	_context = context
+	_say(scene)
+	_replay_once_played = _replay_once_played or (scene.is_once() and dialogue.active)
 
 
 func _on_ended(won: bool, reason: String) -> void:
@@ -311,9 +334,10 @@ func starter_for(spec: Level) -> String:
 	return FileAccess.get_file_as_string(spec.starter_code)
 
 
-## Returns what the player needs before writing code, as BBCode: the goal, each kind of enemy
-## and its crit, and the rules; anything in double quotes shows as code.
-static func briefing(spec: Level) -> String:
+## Returns what the player needs before writing code, as BBCode: the goal, each kind of enemy (its name a
+## link to its Codex page, `introduced` ones marked new) and its crit, and the rules; anything in double
+## quotes shows as code.
+static func briefing(spec: Level, introduced: Array[String] = []) -> String:
 	var seen: Dictionary = {}
 	for side_index in spec.sides.size():
 		if side_index == spec.player_side:
@@ -327,7 +351,10 @@ static func briefing(spec: Level) -> String:
 	if not seen.is_empty():
 		parts.append(_heading("Enemies"))
 	for kind: UnitDef in seen:
-		var line := "[b]%s[/b] [color=#%s](%s)[/color]" % [kind.name, MUTED.to_html(false), ", ".join(seen[kind])]
+		var line := "[url=%s][b]%s[/b][/url] [color=#%s](%s)[/color]" % [CodexPages.unit_page_id(kind.id), kind.name,
+			MUTED.to_html(false), ", ".join(seen[kind])]
+		if kind.id in introduced:
+			line += " %s [url=%s]Codex page[/url]" % [_tag("NEW", ACCENT), CodexPages.unit_page_id(kind.id)]
 		if kind.crit != null:
 			line += "\n%s [code]%s[/code]: %s" % [_tag("CRIT", CRIT_TAG), kind.crit.id, _rich(kind.crit.description)]
 		parts.append(line)

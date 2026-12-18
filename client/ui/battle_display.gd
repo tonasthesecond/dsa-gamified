@@ -1,7 +1,7 @@
 class_name BattleDisplay
 extends Node
 ## Draws a replay on `stage` as one UnitCard per unit, playing each effect on its target
-## (none while the replay skips to the end); prints every event.
+## (none while the replay skips to the end).
 
 const LEFT_COLOR := Color(0.25, 0.45, 0.9)
 const RIGHT_COLOR := Color(0.85, 0.3, 0.3)
@@ -29,7 +29,7 @@ func listen_to(replay: ReplaySystem) -> void:
 	replay.effect_applied.connect(_on_effect_applied)
 	replay.died.connect(_on_died)
 	replay.ended.connect(_on_ended)
-	replay.unknown_event.connect(func(event: Dictionary) -> void: print("unknown: %s" % event))
+	replay.unknown_event.connect(func(event: Dictionary) -> void: push_warning("unknown event: %s" % event))
 
 
 ## The card for a unit id, or null.
@@ -59,7 +59,6 @@ func _clear_column(column: Node) -> void:
 
 
 func _on_spawned(event: Dictionary) -> void:
-	print("spawn: %s" % event)
 	if not stage:
 		return
 	if _cards.has(event.unit):  # a unit has one card, however often its spawn is replayed
@@ -80,7 +79,6 @@ func _on_spawned(event: Dictionary) -> void:
 
 
 func _on_intent(event: Dictionary) -> void:
-	print("intent: %s" % event)
 	if not stage:
 		return
 	_show_turn(event.turn)
@@ -91,7 +89,6 @@ func _on_intent(event: Dictionary) -> void:
 
 
 func _on_action(event: Dictionary) -> void:
-	print("action: %s" % event)
 	if not stage:
 		return
 	_show_turn(event.turn)
@@ -102,7 +99,6 @@ func _on_action(event: Dictionary) -> void:
 
 
 func _on_effect_applied(event: Dictionary) -> void:
-	print("%s: %s" % [event.type, event])
 	if not stage:
 		return
 	var target: UnitCard = _cards[event.unit]
@@ -125,14 +121,12 @@ func _on_effect_applied(event: Dictionary) -> void:
 
 
 func _on_died(event: Dictionary) -> void:
-	print("death: %s" % event)
 	if not stage:
 		return
 	_cards[event.unit].die(not _replay.skipping)
 
 
 func _on_ended(won: bool, reason: String) -> void:
-	print("end: won=%s %s" % [won, reason])
 	if not stage:
 		return
 	if _cards.has(_last_actor):

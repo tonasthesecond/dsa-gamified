@@ -35,7 +35,7 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   (save file: clears, wins/losses, drafts, the map stop stood on, scenes seen),
   `Codex` (the reference overlay, F1; pages from `systems/codex_pages.gd`: written, one per move, one per
   monster met; search; `{{move:<id>|text}}`/`{{unit:<id>|text}}` links; a level's enemies are
-  "met", and a stage's `introduces` opens a monster's page the first time),
+  "met", and a stage's `introduces` marks a monster NEW in the briefing, its name a Codex link),
   `Content` (loads `client/content/`; `Content.level(id)`, `.unit`, `.move`,
   `.problem`, `.character`, `.campaign`, `.scenes()`, `.errors`).
 - `client/content/`: everything the game is made of, as plain files (`docs/content.md`):

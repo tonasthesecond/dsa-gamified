@@ -31,6 +31,8 @@ func _ready() -> void:
 	_errors(battle.code_panel)
 	for size in SIZES:
 		await _layout(game, size)
+	_one_story_per_replay(battle)
+	_hover_delay(battle)
 	await _escape(game)
 	game.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
@@ -161,6 +163,38 @@ func _escape(game: Game) -> void:
 	get_viewport().push_input(key)
 	await get_tree().process_frame
 	_check("Esc from the editor leaves for the map", left[0], true)
+
+
+## A replay plays at most one once-only story scene; a later battle may play the next.
+func _one_story_per_replay(battle: BattleScreen) -> void:
+	_dismiss(battle)
+	Progress.use_file(FILE + ".story")
+	var fight: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/camp.json"))
+	battle.replay.load_battle(fight)
+	battle._pause(true)
+	battle._replay_once_played = true
+	var last: int = fight.result.events.size() - 1  # the end event plays the won scene
+	while not battle.dialogue.active and battle.replay.cursor < last and battle.replay.step():
+		pass
+	_check("after one once-only scene, the replay runs on", battle.dialogue.active, false)
+	battle.replay.load_battle(fight)
+	battle._pause(true)
+	while not battle.dialogue.active and battle.replay.cursor < last and battle.replay.step():
+		pass
+	_check("a new battle may play one", [battle.dialogue.active, battle._replay_once_played], [true, true])
+	_dismiss(battle)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE + ".story"))
+	Progress.use_file(FILE)
+
+
+## A unit's popup waits a moment, so moving the mouse across the stage stays quiet.
+func _hover_delay(battle: BattleScreen) -> void:
+	var card: UnitCard = battle.battle_display.card("knight")
+	var hover: HoverComponent = null
+	for child in card.get_children():
+		if child is HoverComponent:
+			hover = child
+	_check("a unit card's popup waits %s s" % UnitCard.HOVER_DELAY, hover != null and hover.delay == UnitCard.HOVER_DELAY, true)
 
 
 func _errors(panel: CodePanel) -> void:

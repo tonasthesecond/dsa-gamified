@@ -15,6 +15,8 @@ const DEAD_COLOR := Color(0.35, 0.35, 0.35)
 const INTENT_ALPHA := 0.55  # a telegraphed move is drawn fainter than one in use
 const MUTED_TEXT := Color(0.6, 0.6, 0.65)
 const POPUP := preload("res://ui/unit_popup.tscn")
+## Seconds the mouse rests on a card before its popup shows, so passing over cards stays quiet.
+const HOVER_DELAY := 0.25
 
 var unit_id: String
 var unit_name: String
@@ -75,6 +77,7 @@ static func create(spawn: Dictionary, left: bool, color: Color) -> UnitCard:
 	card.gui_input.connect(card._on_gui_input)
 	var hover := HoverComponent.new()
 	hover.scene = POPUP
+	hover.delay = HOVER_DELAY
 	card.add_child(hover)
 	card._refresh(false)
 	return card

@@ -144,22 +144,25 @@ func _overlay() -> void:
 	Codex.close()
 
 
-## Opening Worm Burrow the first time meets the worms and, after the opening story, shows the worm's page.
+## Opening Worm Burrow the first time meets the worms and marks the worm new in the briefing, its name a
+## link to its page; the Codex doesn't open by itself.
 func _first_meeting() -> void:
 	var game: Game = load("res://main.tscn").instantiate()
 	add_child(game)
 	await get_tree().process_frame
 	_check("not met before", Progress.has_met("worm"), false)
 	game.show_battle("burrow")
-	for i in 600:
+	for i in 120:
 		await get_tree().process_frame
 		if game.battle.dialogue.active:
 			game.battle.dialogue.advance()
-		elif Codex.is_open():
-			break
+	var briefing: RichTextLabel = game.battle.get_node("%Briefing")
 	_check("met on opening the level", Progress.has_met("worm"), true)
-	_check("its page opens after the story", [Codex.is_open(), Codex.page_id], [true, "unit:worm"])
-	_check("the story played first", game.battle.dialogue.active, false)
+	_check("the Codex doesn't open by itself", Codex.is_open(), false)
+	_check("the briefing links the worm and marks it new",
+		["[url=unit:worm]" in briefing.text, "NEW" in briefing.text], [true, true])
+	briefing.meta_clicked.emit("unit:worm")
+	_check("its link opens its page", [Codex.is_open(), Codex.page_id], [true, "unit:worm"])
 	Codex.close()
 	game.battle.leave()
 	game.show_battle("burrow")
@@ -167,7 +170,8 @@ func _first_meeting() -> void:
 		await get_tree().process_frame
 		if game.battle.dialogue.active:
 			game.battle.dialogue.advance()
-	_check("the second time, no page", Codex.is_open(), false)
+	_check("the second time, still linked but not new",
+		["[url=unit:worm]" in briefing.text, "NEW" in briefing.text], [true, false])
 	game.battle.leave()
 	game.show_battle("camp")
 	await get_tree().process_frame

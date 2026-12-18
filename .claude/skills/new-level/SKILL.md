@@ -46,8 +46,8 @@ Balance by stats, never by raw numbers in moves.
 
 A question monster also gets a Codex page: `client/content/codex/units/<id>.txt`
 with a `## How to ...` worked example (the idea, a short Java snippet), and the
-stage that first fields it lists it in `"introduces"` in `campaign.json`, so its
-page opens the first time that level does. A new body kind gets a line in
+stage that first fields it lists it in `"introduces"` in `campaign.json`, so the
+briefing marks it NEW with a link to its page the first time that level opens. A new body kind gets a line in
 `CodexPages.BODY_KINDS`.
 
 ## 4. The level
