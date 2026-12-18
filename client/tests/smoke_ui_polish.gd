@@ -1,6 +1,7 @@
 extends Node
 ## The battle screen's replay controls, no server: pause, speed, step pausing, the timeline's scrubbing
-## and log (following the replay, not fighting a scroll back), the briefing's scrolling, and the layout at 1280x720 and 1920x1080; exits 1 on failure.
+## and log (following the replay, not fighting a scroll back), Play again at the end, the briefing's
+## scrolling, and the layout at 1280x720 and 1920x1080; exits 1 on failure.
 
 const FILE := "user://smoke_ui_polish.json"
 const SIZES := [Vector2i(1280, 720), Vector2i(1920, 1080)]
@@ -25,6 +26,7 @@ func _ready() -> void:
 	await _controls(battle)
 	_scrubbing(battle)
 	await _log_follows(battle)
+	_play_again(battle)
 	await _briefing_scrolls(battle)
 	_errors(battle.code_panel)
 	for size in SIZES:
@@ -119,6 +121,16 @@ func _log_follows(battle: BattleScreen) -> void:
 	_check("Skip brings the end into view", timeline.is_following(), true)
 	timeline._log_button.button_pressed = false
 	log.custom_minimum_size.y = 120
+
+
+## At the end the button offers Play, which plays the fight again from the start.
+func _play_again(battle: BattleScreen) -> void:
+	var pause: Button = battle.code_panel.get_node("%Pause")
+	battle.replay.skip_to_end()
+	_check("the end offers Play", [pause.button_pressed, pause.text.begins_with("▶")], [true, true])
+	pause.button_pressed = false
+	_check("Play at the end replays from the start", [battle.replay.cursor, battle._autoplay.is_stopped()], [0, false])
+	_dismiss(battle)
 
 
 ## A briefing longer than its panel scrolls, and opening a level starts it at the top.
