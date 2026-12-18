@@ -11,9 +11,9 @@
 Ada waves you over from a table buried in paperwork.
 Ada: There you are. You're the new commander, right? I'm Ada. I run Tallow Camp, which means supplies, paperwork and complaints. Mostly complaints.
 You say hello. Ada shakes your hand without looking up.
-Ada: Sorry about the mud. It's not seasonal, it's just how the camp is now.
+Ada: Sorry about the mud. It never really dries out here.
 You ask what the camp is for.
-Ada: Good question, nobody's asked in a while. This is the camp of the Lantern Company. We're a small outfit that takes jobs along the road, and right now we're about as broke as a company can get.
+Ada: This is the camp of the Lantern Company. We're a small outfit that takes jobs along the road, and right now we're about as broke as a company can get.
 Ada: The road east goes to Harrow, the big market town. The whole valley used to sell everything there, grain, wool, rope, you name it. A few years ago the gate shut, and nobody's gotten in or out since. No market, no money.
 Cleric: And we owe half the valley.
 Ada: Mostly Bea. You'll meet her. Anyway, the merchants downriver want that market back, so they've made us an offer. Open the gate, and they clear the camp's debts. That's the whole job.
@@ -23,14 +23,11 @@ Cleric: Hi. I'm a healer, technically, but nobody's hired me to heal in a long t
 Ada: And the one with the lantern is the Knight.
 Knight: Commander! A pleasure. I'd shake your hand, but I'm holding the lantern.
 You ask why he's holding a lantern.
-Knight: Ada asked me to.
-Ada: At noon! I asked him to hold it for a minute while I found the matches.
-Cleric: She found them at one.
-Knight: I don't mind. It's a good lantern.
+Ada: I asked him to hold it for a minute while I found the matches.
+Knight: That was this morning, and nobody's told me I can put it down. It's a good lantern, so I don't mind.
 Ada: Anyway. Those two are your party. They're good people, and they'll follow any order you give them, word for word. Nothing more, nothing less.
 Ada hands you a thick book. You take it.
 Ada: This is the order book. I'm told it's written in the ancient language of Java.
-Cleric: Ancient. It smells like the inside of that tent.
 Ada: Every turn, the Knight and the Cleric check the book to see what to do, and they do it. So if you want something done, you have to spell it out.
 Knight: Even if it's a silly order?
 Ada: Especially then. That's how we found out about the river.
@@ -113,8 +110,8 @@ Cleric: I'll hold you to it.
 @ open camp
 ? once
 Ada: So, two goblins and a slime dug in past the road, and they've got eleven sacks of my oats. I want those back.
-Cleric: And I want it on record that I'm carrying a mace I have no talent for.
-Ada: It's on record. Now, there are two of you in this fight, so the book gets asked twice a round, once per soldier, and the answer has to fit whoever's asking.
+Cleric: And I'd like it noted that I'm carrying a mace I have no talent for.
+Ada: Noted. Now, there are two of you in this fight, so the book gets asked twice a round, once per soldier, and the answer has to fit whoever's asking.
 -> editor
 Ada: state.get("self") tells you who's asking.
 Knight: Is that me, or the Cleric?
@@ -122,7 +119,7 @@ Ada: Whichever one's turn it is. And state.get("enemies") is everyone still stan
 Cleric: So no swinging at something that's already on the floor.
 Ada: Not even a little.
 -> briefing
-Ada: The starter sends everyone at the first enemy on the list. Before you change anything, read who each of you is aimed at, and think about the Cleric.
+Ada: The stub sends whoever's turn it is at the first enemy on the list, so right now you're both swinging at e1. Before you change anything, ask yourself if the two of you should be doing the same thing.
 
 === camp.first_look
 @ replay intent
@@ -156,7 +153,7 @@ Ada: Eleven sacks. I'm going to count them twice. The camp's been on thin porrid
 Cleric: Quick question. Is a mace all I'm good for out there, or can the book have me do something smarter?
 Ada: It can. Command.use("heal").at("knight") sends a heal to the Knight, or at("cleric") if it's for herself.
 Cleric: So I could be healing on purpose, every turn it matters?
-Ada: If somebody writes it, yes. If anyone got healed in there, somebody wrote that into the book.
+Ada: If somebody writes it, yes.
 Knight: Commander, I'd like to be healed at some point.
 Ada: Then get the Cleric to do it. The ford is next, and I'd have her healing before you get there.
 
@@ -182,7 +179,7 @@ Ada: Look at what the book told the Cleric to do on every turn. Then check each 
 ? losses >= 3
 Cleric: We keep going down in the same place, you know.
 -> editor
-Ada: The starter sends both of you at enemies.get(0), and the Cleric is the one who ought to be doing something else. Give her her own order, using state.get("self") to tell which of you is asking, and have her heal whoever's hurt.
+Ada: Don't send both of you at the same enemy without thinking about it. state.get("self") tells you which of you is asking, so the Cleric can get her own order. The Codex's Simple strategies page has a section on branching on who's acting.
 
 # --- 1-3 Wraith Ford ---
 
@@ -206,14 +203,16 @@ Cleric: That's me, isn't it.
 Ada: Three wraiths. And they'll all go for whoever moves first. That's you, Cleric. You're the fastest.
 Cleric: So the healer's the bullseye. Good to know where I stand.
 -> editor
-Ada: The starter has a gap. On her turn it calls hurtAlly(), which returns null for now, so she always swings. Fill it in. It should return the id of anyone on your side who's under half their maxHp, or null if everyone's fine.
-Knight: What's maxHp?
+Ada: The stub just sends everyone at e1, and that's a losing fight here. What decide() needs is a check at the top: is anyone on your side hurt? If so, the Cleric heals them. If not, everyone attacks like before.
+Knight: What counts as hurt?
 Ada: Each unit is a Map with an "hp" and a "maxHp". Hp is what you've got right now, and maxHp is what you've got when you're full.
 -> briefing
-Ada: Under half is hp * 2 < maxHp, so no division and no rounding.
+Ada: Say under half is hurt. That's hp * 2 < maxHp, so no division and no rounding.
 Cleric: And if someone's at exactly half?
 Ada: Then hp * 2 equals maxHp, which isn't less, so they're not under half yet.
-Ada: And "allies" is your whole side, the Cleric included, so one loop covers everyone.
+Ada: "allies" is your whole side, the Cleric included, so one loop covers everyone. And only the Cleric can heal, so check state.get("self") first. If the Knight asks for a heal, he doesn't have one, and the battle ends with an error.
+Knight: I'd rather not end the battle with an error.
+Ada: The Codex's Simple strategies page has "Choosing a target" and "Who is acting". They're both worth a look.
 
 === ford.fade
 @ replay guard
@@ -222,7 +221,7 @@ Ada: And "allies" is your whole side, the Cleric included, so one loop covers ev
 ? once
 -> target
 Cleric: That one faded. Most of what we throw at it gets soaked up until its next turn. Its "guard" tells you how much.
-Cleric: It's better to hit one that hasn't, if the book can tell the difference.
+Cleric: Hit one that hasn't faded this turn if you can. The book can see each unit's guard.
 
 === ford.lost.first
 @ lost ford
@@ -231,7 +230,7 @@ Cleric: It's better to hit one that hasn't, if the book can tell the difference.
 Knight: We're both down.
 Cleric: I was low and I swung at e1 anyway. Because the book said to.
 -> editor
-Ada: She swung because hurtAlly() always says nobody's hurt. That's the function to fill in. decide() already heals whenever hurtAlly() gives it someone.
+Ada: Nothing in the stub looks at anybody's hp, so she never had a reason to do anything else.
 
 === ford.lost.third
 @ lost ford
@@ -239,8 +238,8 @@ Ada: She swung because hurtAlly() always says nobody's hurt. That's the function
 ? losses >= 3
 Cleric: Three times. I'm starting to take it personally.
 -> editor
-Ada: Here's the whole shape of hurtAlly(). Loop over allies. For each one, if its hp times two is less than its maxHp, return its "id". Once the loop has finished without returning anything, return null.
-Ada: The return null goes after the loop, never inside it, or she'll give up on the first ally that's fine.
+Ada: Here's the whole shape. At the top of decide(), if self's "id" is "cleric", loop over allies. For each one, if its hp times two is less than its maxHp, return Command.use("heal").at(its "id").
+Ada: The attack you already have goes after all that, never inside the loop, or she'll attack the first ally that's fine. The Knight skips the loop and goes straight to it.
 
 === ford.lost
 @ lost ford
@@ -248,19 +247,15 @@ Ada: The return null goes after the loop, never inside it, or she'll give up on 
 ? losses >= 2
 ? once
 -> editor
-Ada: Try one by hand. Cleric at 12 of 26: twelve doubled is 24, and 24 is less than 26, so she's under half and hurtAlly() should hand back "cleric".
-Ada: Do the same for the Knight. Then write it as a loop over allies.
+Ada: Try one by hand. Cleric at 12 of 26: twelve doubled is 24, and 24 is less than 26, so she's under half and decide() should heal her.
+Ada: Do the same for the Knight. Then write it as a loop over allies, inside the branch for the Cleric.
 
 === ford.won.first
 @ won ford
 ? once
 Knight: The ford is ours!
 Cleric: And I'm still standing. I healed on purpose this time, and I'd like that on the record.
-Ada: Fair enough. Now, the road forks here, so listen. North, Pip's got tunnels under the hills. South, Bea runs the stores along the old toll road, and she keeps the pay chest. You'll need both before the gate.
-Cleric: Why both?
-Ada: Because nothing we've thrown at that gate has worked, and the valley's built out of chains and rows. Pip knows chains and Bea knows rows. My guess is the gate wants something from each.
-Knight: Is that a guess, or an order?
-Ada: A guess. I'm saying so you don't write it down.
+Ada: Fair enough. Now, the road forks here, so listen. North, Pip's got tunnels under the hills. South, Bea runs the stores along the old toll road, and she keeps the pay chest. Pip north, Bea south. Both can help with the gate.
 Ada: Also, there's a mage by the ford who's been watching you fight. She might be worth talking to.
 
 # --- Ada ---
@@ -280,9 +275,8 @@ Ada: That's why I said it out loud. The ford's east of here when you're ready. T
 === ada.hello
 @ talk ada
 ? once
-Ada: If the Knight's still holding that lantern, leave him. It's good for him.
-Ada: Everything that happens out here goes in the ledger. Who fought, what they did, what it cost. When somebody asks where the money went, I can point at a page.
-Ada: The tents are mine, the mud is everybody's, and the road east is yours.
+Ada: Anything the camp has or owes goes through me. If you need supplies, ask. If you want to know who we owe, I'm sorry, but also ask.
+Ada: And if a fight goes wrong, come tell me what the replay showed. I can't fight, but I'm decent at reading where it went wrong.
 
 === ada.again
 @ talk ada

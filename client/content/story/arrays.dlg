@@ -6,14 +6,14 @@
 === arrays.arrive
 @ enter arrays
 ? once
-Bea walks down a storehouse aisle with a lamp and doesn't turn around.
+Bea walks down a storehouse aisle carrying an empty crate and doesn't turn around.
 Bea: You'll be Ada's new commander. She sent word. Shut the door behind you, the damp gets in.
 Bea: I'm Bea. I keep the stores for the whole valley, and the pay chest, and the tab for what the camp owes. Ada's been paying me in promises for two winters.
 Cleric: Why do you keep letting her?
 Bea: If she's right, I get paid. If she's wrong, I'd have lost it anyway.
 Knight: What happens when the gate opens?
 Bea: The merchants pay off the camp's debts, and most of those are to me. Harrow's market comes back, and I can sell something besides what's on these shelves.
-Bea: So I want the gate open, same as everybody. The difference is I've got a chest to pay you out of. Wages go through me, and so do budgets.
+Bea: So I want the gate open, same as everybody. The difference is I hold the chest. Anyone you hire gets paid out of it, and I won't pay for a crowd.
 Bea: Also, every one of you will ask me which shelf the grain is on, so I'll save you the trouble. Shelf four.
 Cleric: But the first shelf by the door is labelled zero.
 Bea: It's how many steps in from the door. Shelf zero is by the door, because it's no steps in. Shelf one is a step in. Shelf four is four steps in.
@@ -35,7 +35,7 @@ Knight: The number it's carrying?
 Bea: No. The place. Plenty of people mix those up.
 Knight: So if the book says "bee number 3", I hit the bee with 3 on it?
 Bea: You'd hit whoever's standing in place 3.
-Knight: Understood. In my defense, "bee number 3" sounded very clear.
+Knight: Understood. "Bee number 3" sounded very clear, though.
 -> briefing
 >> tutorial.crits
 
@@ -46,6 +46,15 @@ Knight: Understood. In my defense, "bee number 3" sounded very clear.
 -> body:e1
 Bea: The numbers are along the top. Underneath is how far in each one sits. Zero, one, two.
 
+=== nest.wrong
+@ replay answer
+? level nest
+? event question crit
+? event right false
+? once
+-> target
+Bea: That wasn't the runt's place. Check that you sent where it sits, and that you counted from the door.
+
 === nest.poison
 @ replay damage
 ? level nest
@@ -55,13 +64,21 @@ Bea: The numbers are along the top. Underneath is how far in each one sits. Zero
 Bea: That's their sting. Poison takes hp at the start of each turn, for three turns.
 Cleric: Cleanse takes it off and heals a little too. Command.use("cleanse").at("knight"), or at whoever got stung.
 
+=== nest.lost.first
+@ lost nest
+? not outcome error
+? not outcome compile_error
+? losses == 1
+? once
+Bea: Still buzzing, then. Watch the replay and see where each hit landed.
+
 === nest.lost.third
 @ lost nest
 ? not outcome error
 ? not outcome compile_error
 ? losses >= 3
 Bea: Three. Here's all of it. Make best a place, and start it at 0. Go through places 1 to the end. At each one, if its number is smaller than the number at best, best becomes this place.
-Bea: After the loop, send best. It's a place, so it's a small whole number, and never the bee's own number. The starter's comment shows how to read a number out of the list.
+Bea: After the loop, send best. The comment on minIndex shows how to read a number out of the list.
 
 === nest.lost
 @ lost nest
@@ -69,16 +86,16 @@ Bea: After the loop, send best. It's a place, so it's a small whole number, and 
 ? not outcome compile_error
 ? losses >= 2
 ? once
-Bea: Keep the smallest number you've seen so far, and where it sat. Check every place against it. Send where, not what. That's the mistake everyone makes.
+Bea: Keep the smallest number you've seen so far, and where it sat. Check every place against it. The Codex has this under "Keeping the best so far".
 
 === nest.won.first
 @ won nest
 ? once
 Knight: It's quiet.
-Bea: First time since spring. They'll leave the road alone now.
+Bea: First time in months. They'll leave the road alone now.
 Cleric: Nice work, Knight.
-Knight: I only went where the book said!
-Bea: That's the idea. There's a field further down the road I want looked at. Come on.
+Knight: Thanks! Every time the book found the runt, the whole row went quiet.
+Bea: That's how a swarm works. There's a field further down the road I want looked at. Come on.
 
 # --- 3-2 Pecking Order ---
 
@@ -91,7 +108,7 @@ Wren: Goblins, a slime and a wraith.
 Bea: That's Wren. She watches the road for me, and she talks less than I do.
 Wren: They moved in when the gate shut. They gang up on whoever's lowest. It's how they keep order.
 Cleric: That's horrible.
-Wren: It works for them. Learn it before they use it on you.
+Wren: It works for them.
 
 === pecking_order.open
 @ open pecking_order
@@ -102,7 +119,7 @@ Bea: The catch is the list comes in speed order, not hp order. So the weakest on
 Cleric: So we kick whoever's already down.
 Bea: They do it to you. The goblins save their Cheap Shot for your lowest.
 -> editor
-Bea: The starter has one blank function, weakest(). It should return the enemy with the least hp, out of all of them.
+Bea: The stub has a weakest() function that just hands back the first enemy. It should return the one with the least hp, out of all of them.
 
 === pecking_order.wrong
 @ replay answer
@@ -113,6 +130,14 @@ Bea: The starter has one blank function, weakest(). It should return the enemy w
 -> target
 Cleric: That one landed soft. No bonus.
 Bea: Somebody on that field was lower. Read the whole list, not just the front of it.
+
+=== pecking_order.lost.first
+@ lost pecking_order
+? not outcome error
+? not outcome compile_error
+? losses == 1
+? once
+Bea: They got you first, then. Look at who they hit, and who you did.
 
 === pecking_order.lost.third
 @ lost pecking_order
@@ -128,7 +153,7 @@ Bea: Return it after the loop is done, never inside it. And return the enemy its
 ? not outcome compile_error
 ? losses >= 2
 ? once
-Bea: Check all of them, not just the first one on the list. Keep the lowest hp you've seen so far, and swap it whenever you meet something lower.
+Bea: Check all of them, not just the first one on the list. Keep the lowest hp you've seen so far, and swap it whenever you meet something lower. The Codex has a "Choosing a target" section on it.
 
 === pecking_order.won
 @ won pecking_order
@@ -136,7 +161,7 @@ Bea: Check all of them, not just the first one on the list. Keep the lowest hp y
 Knight: Weakest first, every turn. It felt very organised.
 Bea: It is. That's why they do it.
 Cleric: And now we do it back.
-Bea: The gate's next. It's the black tower at the end of the road, and you'll want the tunnel done first, if Pip hasn't finished it yet.
+Bea: The gate's at the end of the road. Pip's tunnels and my rows are all the Warden will want.
 
 # --- 3-3 Gatehouse ---
 
@@ -147,7 +172,7 @@ A pale figure stands in front of the shut gate.
 Bea: That's the Warden. The black tower behind him is the Gatehouse.
 Cleric: I shouted at him for a month. He never answered once.
 Knight: I said good morning every day.
-Bea: He wasn't ignoring you. He only talks to someone carrying the toll.
+Bea: He doesn't answer anyone. He's only waiting for the toll.
 Knight: Should I knock?
 Bea: Knock if you like. I'd save the knuckles.
 
@@ -156,7 +181,6 @@ Bea: Knock if you like. I'd save the knuckles.
 ? once
 Warden: HALT. NO BLOW PASSES THIS GATE UNPAID.
 Warden: THE TOLL IS THE MEDIAN OF EVERY VALUE IN EVERY BODY BEFORE ME.
-Cleric: A whole season out here, and not one word. Now he can't stop.
 -> briefing
 Cleric: What's a median?
 Bea: Put every value in one pile, from every body in front of you. Worms and swarms both. Sort it. The middle one is the toll.
@@ -167,7 +191,7 @@ Bea: On the order. Like this: .rule("median", 21.5).
 -> editor
 Bea: Crits still count. They go on the same order: .crit(4).rule("median", 21.5).
 Cleric: And if the crit changes a body?
-Bea: Then the toll changes with it. The starter gathers the values for you. What's left is median().
+Bea: Then the toll changes with it. The stub already gathers every value from every body into one list, so what's left is median().
 
 === gatehouse.bounce
 @ replay blocked
@@ -175,7 +199,7 @@ Bea: Then the toll changes with it. The starter gathers the values for you. What
 ? once
 -> target
 Warden: TOLL UNPAID. THE BLOW IS REFUSED.
-Cleric: Wrong median. An even pile has no single middle, so the toll sits halfway between the two in the middle.
+Cleric: That hit was refused. Whatever toll we sent, it wasn't the one he wanted.
 
 === gatehouse.lost.first
 @ lost gatehouse
@@ -191,8 +215,8 @@ Bea: Every hit bounced. He wants the toll on the order, and the toll's the media
 ? not outcome error
 ? not outcome compile_error
 ? losses >= 3
-Bea: Three. All of it. The starter already gathers every value into one list. Sort a copy of it. If the count is odd, the answer is the one at the middle place, which is count divided by two.
-Bea: If the count is even, add the two middle ones, at count/2 minus one and count/2, and divide by 2.0. The .0 matters, or you'll lose the half.
+Bea: Three. All of it. Sort a copy of that list. If the count is odd, the answer is the one at the middle place, which is count divided by two.
+Bea: If the count is even, add the two middle ones, at count/2 minus one and count/2, and divide by 2.0. The .0 matters, or you'll lose the half. The Codex's "Sorting" section shows where the middle is.
 
 === gatehouse.lost
 @ lost gatehouse
@@ -208,8 +232,8 @@ Bea: Then check that against what median() hands back. If they differ, that's yo
 ? once
 Warden: TOLL PAID. PASS.
 Knight: The gate's open, commander!
-Cleric: All that time hitting that gate, and all it wanted was a sum.
-Ada comes up the road with her ledger under one arm.
+Cleric: All that shouting, and all he wanted was a middle number.
+Ada comes up the road from camp.
 Ada: I heard it from camp. Nobody's heard that gate open in years.
 Ada: The merchants are going to want to see this. Come on, the market street's right inside.
 
@@ -219,11 +243,10 @@ Ada: The merchants are going to want to see this. Come on, the market street's r
 @ before mimic_row
 ? once
 A long street of shuttered stalls lies under years of dust.
-Knight: Commander, the lantern's earned its keep. It's the only light on this whole street.
-Cleric: It's noon.
-Knight: It's very dark.
 Bea: This is the Row, the market street just inside the gate.
-Bea: Don't buy anything. Half those stalls aren't stalls. They're mimics, and each one is copying a long row of sorted numbers. They'll let you stand there reading it one number at a time until the afternoon's gone.
+Bea: Don't buy anything. Half those stalls are mimics, and each one copies a long row of sorted numbers.
+Knight: Are they dangerous?
+Bea: Only if you read a row one number at a time. You'd be there all afternoon.
 
 === mimic_row.open
 @ open mimic_row
@@ -237,6 +260,7 @@ Bea: Don't. It's sorted. Go to the middle.
 Cleric: Then what?
 Bea: If the middle is too small, the target's further in, so throw away everything before it. If it's too big, throw away everything after. Then do the same to what's left.
 -> editor
+Bea: The stub already hands you the row and the target. indexOf() is the blank.
 Knight: How many looks does a row of fifteen take?
 Bea: Four, at most. A million is twenty.
 
@@ -248,8 +272,8 @@ Bea: Four, at most. A million is twenty.
 ? once
 -> target
 Bea: Not its place. Count from zero, and send the place, not the number.
-Knight: I went to the place the book named, exactly as asked.
-Cleric: He did. Nobody's blaming the walking.
+Knight: I counted from one, I think.
+Cleric: Then that's the fix. The first place is zero.
 
 === mimic_row.lost.first
 @ lost mimic_row
@@ -273,7 +297,7 @@ Bea: If the number at mid is the target, send mid. If it's smaller, lo becomes m
 ? not outcome compile_error
 ? losses >= 2
 ? once
-Bea: Halve the row on every look. Check the middle, and the answer tells you which half to throw away. Keep track of where what's left begins and ends. And send the place, not the number.
+Bea: Halve the row on every look. Check the middle, and the answer tells you which half to throw away. Keep track of where what's left begins and ends. The Codex has this under "Halving a sorted range".
 
 === mimic_row.won.first
 @ won mimic_row
@@ -281,7 +305,7 @@ Bea: Halve the row on every look. Check the middle, and the answer tells you whi
 Knight: The street's clear, commander!
 Bea: And the stalls are just stalls again. Somebody's going to want to open one of those.
 Ada has come up the street behind you with her ledger.
-Ada: That's it. Gate open, street clear, and I just got word from the merchants. They're clearing the camp's debts, every coin.
+Ada: That's it. Gate open, street clear, and I just got word from the merchants. They wanted the street cleared too, so that finishes the job. They're clearing the camp's debts, every coin.
 Bea: Every one?
 Ada: Every one. Thank you, all of you. Honestly.
 Knight: Does that mean we're done, Ada?
@@ -297,7 +321,7 @@ Ada: Leave it, Knight. It's daytime.
 ? cleared nest
 ? not cleared pecking_order
 ? once
-Bea: I walked past the nest this morning. Quiet.
+Bea: The nest has gone quiet. Good.
 Bea: There's a field further down the road, with goblins in it. That's the next place to look.
 
 === bea.hello

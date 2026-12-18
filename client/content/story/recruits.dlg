@@ -45,7 +45,7 @@ Mira: And if something big keeps hitting us, I can cast Chill. Two mana, and wha
 @ open trial_mira
 ? once
 -> mira
-Mira: Anyone with a skill of their own has a kit, and you read mine with self.get("kit"). Mine's mana. I start with two out of six.
+Mira: Anyone with a skill of their own has a kit, and you read mine with self.get("kit"). The stub already pulls my mana out of it. I start with two out of six.
 Mira: Fireball costs three. I get one back at the start of each turn, and Meditate gives me two more.
 -> editor
 Mira: So check my mana before you decide. Under three, Meditate. Otherwise, Fireball. A Fireball without the mana fizzles, and the turn goes with it.
@@ -64,7 +64,7 @@ Mira: Nothing broke. A wrong skill order costs you the turn and that's it.
 ? not outcome compile_error
 ? outcome out_of_turns
 ? losses >= 3
-Mira: Third time. It's one if. If mana is under 3, return the meditate order. Otherwise, return the fireball order you already have.
+Mira: Third time. It's one if. If mana is under 3, return Command.use("meditate"). Otherwise, return the fireball order you already have.
 
 === trial_mira.lost.method
 @ lost trial_mira
@@ -107,11 +107,12 @@ Wren: Then we can talk.
 ? once
 ? not recruited wren
 Wren watches you come up the road.
-Wren: I watched the field. You look at all of them first. Most don't.
-Cleric: Most people don't look at all the enemies before they swing?
-Wren: Most go for the nearest. I loose four arrows a turn, and if they go in the wrong order, I've wasted them. I don't waste arrows. I make every one myself.
-Wren: What I want is someone who works out the order before the first arrow goes. The one that matters most, then the next.
-Knight: How do you know which one matters?
+Wren: I watched the field. You looked at all of them first. Most people don't.
+Cleric: What do most people do?
+Wren: Go for the nearest. I loose four arrows a turn. In the wrong order, they're wasted.
+Wren: I make every arrow myself. I don't waste them.
+Wren: I want someone who works out the order before the first one goes.
+Knight: How do you know which comes first?
 Wren: Count their hp. Then rank them.
 Wren: I'm the most expensive on your roster. Three a job.
 Wren: Show me you can rank before you act, and I'll shoot for you.
@@ -121,8 +122,7 @@ Wren: Show me you can rank before you act, and I'll shoot for you.
 @ talk wren
 ? not recruited wren
 Wren: Four slimes. Five turns. Only me.
-Wren: Sort them first. Once you know which one's weakest, every arrow has somewhere to go.
-Wren: Don't read them in the order they come. They won't be in hp order.
+Wren: Show me.
 => trial_wren
 
 === wren.joined
@@ -138,7 +138,7 @@ Wren: I'll be at the back. I see more from there.
 Wren: Volley looses up to four arrows at the ids you name, in the order you name them.
 Wren: There's one condition. Each target has to have at least as much hp as the one before it. The first one that doesn't stops the volley, and the arrows after it stay in the quiver.
 -> editor
-Wren: So sort them by hp, lowest first, and name them in that order. Their hp changes after every volley.
+Wren: So byHp() has to give them back sorted, lowest hp first, and the stub names the first four. Their hp changes after every volley, so don't reuse an old order.
 
 === trial_wren.partial
 @ replay fizzle
@@ -153,8 +153,8 @@ Wren: It stopped. That target had less hp than the one before it, so everything 
 ? not outcome compile_error
 ? outcome out_of_turns
 ? losses >= 3
-Wren: Third time. Sort a copy of the list so that the lowest hp comes first. Compare two enemies by their hp, and the lower one goes ahead. Either List.sort with a comparator or a swap loop works.
-Wren: Name the first four of the sorted list. The starter already does that part.
+Wren: Third time. Copy the list, then sort the copy. Compare two enemies by their hp, and the lower one goes ahead. List.sort with a comparator works, and so does a swap loop. The Codex has the comparator under "Sorting".
+Wren: Return the sorted copy. The stub already names the first four.
 
 === trial_wren.lost.method
 @ lost trial_wren
@@ -187,11 +187,11 @@ Wren: Four arrows, four hits. Nothing wasted, nothing shot twice. I'll come.
 @ open trial_pip
 ? once
 -> pip
-Pip: That's my spare rope, already tied to all four. It's in my kit, so you read it with self.get("kit").get("rope").
-Pip: It's a chain, like a worm's. Start at the head, follow next, stop at null. The nodes are shuffled again, so don't read them from the top. Each knot also says which enemy it's tied to.
+Pip: That's my spare rope, already tied to all four. The stub pulls it out of my kit and goes after the strongest enemy, and ropeIndex() is the part that's missing.
+Pip: The rope's a chain, like a worm's. Start at the head, follow next, stop at null. The nodes are shuffled again, so don't read them from the top. Each knot also says which enemy it's tied to.
 -> editor
-Pip: To pull one, order Command.use("pull").args(k), where k is how many knots along from the head. The head itself is 0.
-Pip: The ogre hits hard, so find its knot first and pull it before anything else.
+Pip: To pull one, order Command.use("pull").args(k), where k is how many knots along from the head. The head itself is 0. The stub does that for you once ropeIndex() hands it a k.
+Pip: The ogre hits hard, so its knot's the one to pull first.
 
 === trial_pip.fizzle
 @ replay fizzle
@@ -208,7 +208,7 @@ Pip: A pulled knot comes off, so everything behind it moves up by one. Count aga
 ? outcome out_of_turns
 ? losses >= 3
 Pip: Three. Okay. Start k at 0 and cur at the rope's head. While the knot at cur isn't tied to your target, add one to k and move cur to its next. If cur ever becomes null, return -1. When you stop, return k.
-Pip: Look each knot up in nodes by its id, the same way you did with the worm.
+Pip: Look each knot up in nodes by its id, the same way you did with the worm. The Codex has the walk under "Walking a linked list".
 
 === trial_pip.lost.method
 @ lost trial_pip

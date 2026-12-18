@@ -13,7 +13,7 @@ You ask what he's drawing.
 Pip: The tunnels! I'm Pip, I'm a surveyor. Well, I'd be a surveyor if I'd finished anything. These hills were mined for two hundred years and the miners never wrote a thing down, so somebody has to. I'm on my fourth sheet.
 Cleric: Four sheets of what, exactly?
 Pip: Tunnel! And it actually matters to you, because the tunnels run right under the road to Harrow. I know them better than anyone. Well, up to a point. My map stops at a pit near the end, where something ate my best rope. I'll tell you about it when I've worked up to it.
-Knight: Why not go in with a lantern, like me?
+Knight: Why not go in and look for yourself?
 Pip: Because I'm terrible in a fight, and the first tunnel's full of worms. I can't tell where one worm ends and the next one starts, so I can't finish the sheet. I was hoping you could help.
 Knight: We'd be happy to! Where do we start?
 Pip: Through the arch right behind me. I'll stand at the arch with the chalk, where I can see the way out.
@@ -41,6 +41,14 @@ Pip: Your book doesn't get it drawn like this, though. It gets a pile of links a
 -> e1
 Pip: That one in the middle is the one you want. Its value is what you send.
 
+=== burrow.lost.first
+@ lost burrow
+? not outcome error
+? not outcome compile_error
+? losses == 1
+? once
+Pip: Oh. That didn't go well. It's fine, the worms are still in one piece, and it took me a week to get the middle right.
+
 === burrow.lost.third
 @ lost burrow
 ? not outcome error
@@ -58,6 +66,7 @@ Pip: Then send slow's value, not its id. Print both markers each round, so you c
 ? once
 Pip: Stuck on the middle? I do it with my hands. Put two fingers on the head. One finger goes a link at a time, slow. The other goes two at a time, fast.
 Pip: When the fast finger can't take another full step, the slow one is standing in the middle. If there's an even number of links, it ends up on the second of the two middle ones, and that's the one a worm counts as its heart.
+Pip: The Codex has the walking part written out, under "Walking a linked list".
 
 === burrow.won.first
 @ won burrow
@@ -74,7 +83,7 @@ Pip: Very fast. Let's go together this time.
 @ before ouroboros
 ? once
 Pip: This is the pit. I've stood on this edge four times, and four times I went home.
-Pip: Everything I've lowered into it is gone. My best rope, a lantern, one boot.
+Pip: Everything I've lowered into it is gone. My best rope, a bucket, one boot.
 Knight: Four times is a lot of turning around.
 Pip: I'll stay up here with the chalk and shout directions. I'm not proud of that.
 
@@ -85,7 +94,7 @@ Pip: Its body's a chain, like a worm's, except the tail loops back into the body
 -> briefing
 Pip: Its weak point is where the loop closes, the first link you'd reach twice. Send that link's id. If the chain turns out not to loop at all, send null.
 -> editor
-Pip: There are two ways to find it. You can keep a record of every link you've visited and watch for a repeat. Or you can use slow and fast again, like with the worms, and if fast ever lands on slow, there's a loop. The Codex draws the second one out.
+Pip: There are two ways to find it. You can keep a record of every link you've visited and watch for a repeat. Or you can use slow and fast again, like with the worms, and if fast ever lands on slow, there's a loop. The Codex's Simple strategies page covers the first one, under "Remembering what you've seen".
 
 === ouroboros.first_look
 @ replay intent
@@ -93,6 +102,14 @@ Pip: There are two ways to find it. You can keep a record of every link you've v
 ? once
 -> body:e1
 Pip: See the orange line? That's the tail's next, pointing back into the chain. The link it points at is your answer.
+
+=== ouroboros.lost.first
+@ lost ouroboros
+? not outcome error
+? not outcome compile_error
+? losses == 1
+? once
+Pip: Ah. Yeah. That's about how my first four tries went too, and I was only watching. Take a look at the replay and see where the loop actually is.
 
 === ouroboros.lost.third
 @ lost ouroboros
@@ -116,10 +133,9 @@ Pip: Draw it out with dots and arrows. You don't need to keep a record of anythi
 ? once
 Pip: You got it. You actually got it!
 Pip: It's a circle. I drew a dead end on my map, and it was a loop the whole time.
-Knight: Three years on one wrong line.
+Knight: All that time, and it was a circle.
 Pip: Don't. I'll feel that later. Right now I'm just happy.
-Cleric: The way on is through the loop, then.
-Pip: Which means the road to the gate is open from my side. Go and find Bea. I'll get my rope back, if it left any.
+Pip: Go and find Bea down south, if you haven't yet. I'm going to sit here and look at the loop for a while, and maybe get my rope back, if it left any.
 
 # --- Pip ---
 # The first scene that holds plays, so the later the story, the higher up it goes. His offer comes first once the burrow is clear.
@@ -129,7 +145,7 @@ Pip: Which means the road to the gate is open from my side. Go and find Bea. I'l
 ? cleared burrow
 ? not recruited pip
 ? once
-Pip: You're back! I slept in the burrow last night, first time in a year, and I didn't hear a thing.
+Pip: Guess where I slept last night. The burrow! First time in a year, and I didn't hear a thing.
 Pip: I'm on the fifth sheet now. It's got the whole tunnel on it, from the arch to the bend.
 Pip: Listen, I've been thinking. I've still got a length of my second-best rope, the one that wasn't eaten, and I'm tired of drawing where you went. Let me show you what I can do with it.
 Pip: Bea keeps the pay chest, and she says I'm worth two a job, which is more than I've ever earned drawing squares.
@@ -141,7 +157,8 @@ Pip: Let me show you first. Three slimes and an ogre, with that rope already tie
 ? not cleared burrow
 ? not recruited pip
 ? once
-Pip: What am I drawing? Arrows, mostly. Each chalk mark only knows where the next tunnel is, so you can't tell the order from how they're lying on the ground. It's next, then next, then next.
+You ask what he's drawing.
+Pip: Arrows, mostly. Each chalk mark only knows where the next tunnel is, so you can't tell the order from how they're lying on the ground. It's next, then next, then next.
 Knight: Then I follow next. Understood!
 Pip: You'd make a good surveyor. Don't tell the miners, they'd try to hire you.
 
