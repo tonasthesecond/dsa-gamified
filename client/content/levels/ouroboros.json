@@ -1,6 +1,6 @@
 {
   "title": "2-2 Ouroboros Pit",
-  "briefing": "Each ouroboros has a linked-list `body` whose tail may loop back to an earlier node.\n\nWrite: `cycleStart(body)`: return the id of the first node the list loops back to, or `null` if it ends.\nSend: `.crit(id)` or `.crit(null)`.",
+  "briefing": "Each ouroboros has a linked-list `body` whose tail may loop back to an earlier node.\n\nWrite: `cycleStart(body)`: return the id of the first node reached twice when walking from the head, or `null` if the list ends. Walking `next` forever on a loop never reaches the end, so remember where you have been.\nSend: `.crit(id)` or `.crit(null)`.",
   "starter_code": "starters/ouroboros.java",
   "rng_seed": 106,
   "max_turns": 50,

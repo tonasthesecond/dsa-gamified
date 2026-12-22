@@ -68,7 +68,7 @@ func _rules() -> void:
 
 	var invalid := _battle("demo", _borrows_heal).run()
 	_check("a move the unit does not know: error", invalid.error,
-		"Knight tried to use \"heal\", which it does not know.")
+		"Knight tried to use \"heal\", which it does not know. Its moves: attack, smite, cleave, taunt, pass, block.")
 	_check("a move the unit does not know: reason repeats it", invalid.reason, invalid.error)
 	_check("a move the unit does not know: last event is end", invalid.events[-1].type, "end")
 

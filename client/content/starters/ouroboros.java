@@ -17,7 +17,7 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) target.get("id")).crit(cycleStart(body));
     }
 
-    // Return the id of the node the list loops back to, or null if the list ends.
+    // Return the id of the first node reached twice, or null if the list ends. Ids are Strings: cast `next` with (String).
     @SuppressWarnings("unchecked")
     static String cycleStart(Map<String, Object> body) {
         Map<String, Object> nodes = (Map<String, Object>) body.get("nodes");

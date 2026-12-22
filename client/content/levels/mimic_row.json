@@ -1,6 +1,6 @@
 {
   "title": "3-4 Mimic Row",
-  "briefing": "Each mimic's `body` is a sorted array and a `target` number. Its crit is the index of the target (from 0).\n\nWrite: `indexOf(values, target)`. Binary search is intended: the rows are long and you have limited time.\nSend: `.crit(index)`.",
+  "briefing": "Each mimic's `body` is a sorted array and a `target` number. Its crit is the index of the target (from 0).\n\nWrite: `indexOf(values, target)`. Binary search is intended: halve the range each step. A plain scan also passes this level, but binary search is the skill it practises.\nSend: `.crit(index)`.",
   "starter_code": "starters/mimic_row.java",
   "rng_seed": 107,
   "max_turns": 50,

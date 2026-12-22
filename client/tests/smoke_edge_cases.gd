@@ -272,8 +272,8 @@ func _speed_ties() -> void:
 
 func _illegal_commands() -> void:
 	var cases := {
-		"a move it does not know": ["flurry e1", 'Knight tried to use "flurry", which it does not know.'],
-		"the wrong case": ["Attack e1", 'Knight tried to use "Attack", which it does not know.'],
+		"a move it does not know": ["flurry e1", 'Knight tried to use "flurry", which it does not know. Its moves: attack, smite, cleave, taunt, pass, block.'],
+		"the wrong case": ["Attack e1", 'Knight tried to use "Attack", which it does not know. Its moves: attack, smite, cleave, taunt, pass, block.'],
 		"an unknown target": ["attack e9", 'Knight tried to use Attack on "e9", which is not in this battle.'],
 		"a friend with an enemy move": ["attack cleric", "Knight tried to use Attack on Cleric, which is not an enemy."],
 		"yourself with an enemy move": ["attack knight", "Knight tried to use Attack on Knight, which is not an enemy."],
@@ -293,7 +293,7 @@ func _illegal_commands() -> void:
 
 	var b := _battle("demo", _pass)
 	var knight := b.find("knight")
-	_check("empty move id: unknown", b.use_error(knight, "", []), 'Knight tried to use "", which it does not know.')
+	_check("empty move id: unknown", b.use_error(knight, "", []), 'Knight tried to use "", which it does not know. Its moves: attack, smite, cleave, taunt, pass, block.')
 	_check("a null move id: unknown", b.use_error(knight, str(null), []).is_empty(), false)
 	_check("args to a move that takes none", b.use_error(knight, "attack", ["e1"], [1]),
 		"Knight tried to use Attack with args, but it takes none.")

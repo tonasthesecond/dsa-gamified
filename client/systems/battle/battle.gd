@@ -230,7 +230,8 @@ func resolve_targets(user: Combatant, move: Move, target_ids: Array) -> Array[Co
 func use_error(user: Combatant, move_id: String, target_ids: Array, args: Array = []) -> String:
 	var move := user.find_move(move_id)
 	if move == null:
-		return '%s tried to use "%s", which it does not know.' % [user.display_name(), move_id]
+		var known := ", ".join(user.moves.map(func(m: Move) -> String: return m.id))
+		return '%s tried to use "%s", which it does not know. Its moves: %s.' % [user.display_name(), move_id, known]
 	if args.size() != move.args.size():
 		if move.args.is_empty():
 			return (
@@ -394,14 +395,16 @@ func use(
 		_apply(move.effects, user, target, move_context)
 		if not crit.is_empty():
 			battle_log.answer(turn, target, crit, move)
-		if crit.get("right", false) and not move_context.halted:
+		# A target the move already killed takes no bonus: no second damage or death.
+		if crit.get("right", false) and not move_context.halted and target.is_alive():
 			_apply(move.crit_effects, user, target, move_context)
 			if target.is_alive() and target.unit.body != null:
 				target.reroll_body(rng)
 				battle_log.body(turn, target, move)
 		for rule in right:
 			battle_log.answer(turn, target, judgments[rule], move)
-			_apply(rule.when_right, user, target, move_context)
+			if target.is_alive():
+				_apply(rule.when_right, user, target, move_context)
 	if move.skill != null:
 		move.skill.after(self, user, targets, args)
 	_resolving = null

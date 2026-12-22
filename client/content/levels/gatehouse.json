@@ -1,6 +1,6 @@
 {
   "title": "3-3 Gatehouse",
-  "briefing": "Every attack must carry a toll: the median of all values in all enemy bodies (arrays and linked lists alike).\n\nWrite: `median(all)`: return it (the mean of the middle two if the count is even).\nSend: `.rule(\"median\", value)`. The values are already collected for you.",
+  "briefing": "Every attack must carry a toll: the median of all values in all enemy bodies (arrays and linked lists alike).\n\nWrite: `median(all)`: return it (sort the values, take the middle one; the mean of the middle two if the count is even).\nSend: `.rule(\"median\", value)`. The values are already collected for you.",
   "starter_code": "starters/gatehouse.java",
   "rng_seed": 105,
   "max_turns": 50,
@@ -28,7 +28,7 @@
       "id": "median",
       "description": "Send the median of every value in every enemy body, or the attack bounces off.",
       "problem": "median_of_all",
-      "when_wrong": [{"type": "bounce", "why": "The median was wrong, so the attack bounced off."}]
+      "when_wrong": [{"type": "bounce", "why": "The median was wrong, so the attack bounced off. It is the middle value once all values are sorted (the mean of the middle two if the count is even)."}]
     }
   ]
 }
