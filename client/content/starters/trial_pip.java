@@ -23,12 +23,13 @@ public class Submission implements Strategy {
         return Command.use("pull").args(k);
     }
 
-    // Return how many knots from the head (0 = head) the knot tied to target is, or -1.
+    // EDIT HERE: write this method. Return how many knots from the head (0 = head) the knot tied to target is, or -1 if there is none.
     @SuppressWarnings("unchecked")
     int ropeIndex(Map<String, Object> rope, String target) {
         Map<String, Object> nodes = (Map<String, Object>) rope.get("nodes");
         String head = (String) rope.get("head");
         // Map<String, Object> knot = (Map<String, Object>) nodes.get(head); knot.get("target"), knot.get("next")
+        // EDIT HERE: replace this return with the knot's position.
         return -1;
     }
 }

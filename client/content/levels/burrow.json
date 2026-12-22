@@ -1,6 +1,6 @@
 {
   "title": "2-1 Worm Burrow",
-  "briefing": "Each worm's `body` is a linked list. Its crit is the value in the middle node (the second of the two middle ones if the length is even).\n\nWrite: `middle(body)`: return that value.\nThe `nodes` map is not in list order: start at `head` and follow each `next`.\nSend: `.crit(value)` with the attack. A right crit hits 50% harder and redraws the list.",
+  "briefing": "Goal: beat the worms. Each worm's crit is the value in its middle link. A crit is a bonus hit: send the right answer and the attack hits 50% harder.\n\nWrite: `middle(body)`: return that value. A worm's `body` is a linked list, a chain of links. The `nodes` are not in order, so start at `head` and follow each `next`. With an even number of links, use the second of the two middle ones.\nYou get: `body`, the worm's `head` and its `nodes`.\nReturn: `.crit(value)` on your attack. A right crit also changes the list's shape, so the next answer is new.",
   "starter_code": "starters/burrow.java",
   "rng_seed": 102,
   "max_turns": 50,

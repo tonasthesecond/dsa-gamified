@@ -116,7 +116,8 @@ func _show_line(new_index: int) -> void:
 	%Text.text = line.text
 	%Text.visible_ratio = 0.0
 	%Text.add_theme_color_override("font_color", NARRATOR_COLOR if line.speaker.is_empty() else Color(0.92, 0.92, 0.94))
-	%More.text = "E / click ▸" if index + 1 < _dialogue.lines.size() else "E / click ■"
+	%More.text = "E or click for next  ·  Esc skips" if index + 1 < _dialogue.lines.size() \
+		else "E or click to close  ·  Esc skips"
 	if _typing:
 		_typing.kill()
 	_typing = create_tween()

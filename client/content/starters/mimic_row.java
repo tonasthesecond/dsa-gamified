@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Submission implements Strategy {
-    // Who fights: ids from scouting.get("roster"). null keeps the level's party.
+    // Optional. Return the ids of who fights, taken from scouting.get("roster"). null keeps the level's own team.
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }
@@ -19,9 +19,10 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) enemy.get("id")).crit(indexOf(values, target));
     }
 
-    // Return the index of target in the sorted values. It is always there.
+    // EDIT HERE: write this method. Return the index of target in the sorted values (counting from 0). It is always there. Halve the range each step.
     static int indexOf(List<Object> values, int target) {
         // int v = ((Number) values.get(mid)).intValue();
+        // EDIT HERE: replace this return with the index you found.
         return 0;
     }
 }

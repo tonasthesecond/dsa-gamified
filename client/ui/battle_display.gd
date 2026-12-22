@@ -148,7 +148,7 @@ func banner_text(won: bool, reason: String, error: String, turn: int) -> String:
 	if won:
 		return "Victory: %s in %d turn%s" % [reason, turn, "" if turn == 1 else "s"]
 	if not error.is_empty():
-		return "Defeat: your code stopped the battle (see under the editor)"
+		return "Defeat: your code hit an error (the red box under the editor says why)"
 	if reason == Battle.OUT_OF_TURNS and max_turns > 0:
 		return "Defeat: %s (%d turns), enemies still standing" % [reason, max_turns]
 	return "Defeat: %s" % reason

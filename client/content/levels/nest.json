@@ -1,6 +1,6 @@
 {
   "title": "3-1 Swarm Nest",
-  "briefing": "Each swarm's `body` is an array of distinct numbers. Its crit is the index of the smallest value (from 0).\n\nWrite: `minIndex(values)`. Start your minimum from `values.get(0)`, not from 0: the numbers can be any size.\nSend: `.crit(index)`. Swarms also poison; the cleric's `cleanse` removes it, and poison can kill a unit left unattended.\n\nBefore the fight your `party(scouting)` picks who fights, from `scouting.get(\"roster\")`; their wages must fit the budget of 6.",
+  "briefing": "Goal: beat the swarms. Each swarm's crit (a bonus hit) is the index of its smallest number: its place in the row, counting from 0. Swarms also poison. The cleric's Cleanse removes poison, and poison can kill a unit left without help.\n\nWrite: `minIndex(values)`: return the index of the smallest value. Start your minimum at `values.get(0)`, not at 0, because the numbers can be any size.\nYou get: `values`, the swarm's numbers in order.\nReturn: `.crit(index)` on your attack.\n\nParty: before the fight, `party()` picks who fights. Return the ids you want from `scouting.get(\"roster\")`. A wage is what a recruit costs per job. The budget is the most wages you may spend, here 6, so the total wage of your picks must fit it.",
   "starter_code": "starters/nest.java",
   "rng_seed": 103,
   "max_turns": 50,

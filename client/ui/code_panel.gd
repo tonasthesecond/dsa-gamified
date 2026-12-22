@@ -441,7 +441,7 @@ func show_waiting(waited_ms: int) -> void:
 
 ## Shows that the server could not be reached.
 func show_transport_error(reason: String) -> void:
-	_set_error("Could not reach the server: %s. Is it running? Your code is kept; Submit tries again." % reason)
+	_set_error("Could not reach the server (%s). Is it running? Wait a moment, then press Submit again; your code is kept." % reason)
 	_set_state(State.ERROR)
 
 
@@ -472,7 +472,7 @@ func _mark_error_line(line: int) -> void:
 ## Shows why the code lost a battle (it threw, returned null or a bad command) under the editor, keeping
 ## the replay controls; the box under it holds that decide() call.
 func show_battle_error(message: String) -> void:
-	_set_error("Your code lost the battle: %s" % message)
+	_set_error("Your code lost the battle: %s. Change the code, then press Run again (Ctrl+Enter)." % message.trim_suffix("."))
 	_error.show()
 
 

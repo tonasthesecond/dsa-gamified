@@ -1,6 +1,6 @@
 {
   "title": "1-1 Training Yard",
-  "briefing": "Defeat the dummy (id `e1`) within 5 turns. Your knight is the only unit; each turn `decide()` returns what he does.\n\nReturn: a command. The Codex (F1) lists the moves and how to write a command.",
+  "briefing": "Goal: defeat the straw dummy (id `e1`) within 5 turns. A turn is one round in which every fighter acts once. The Knight is your only fighter.\n\nWrite: `decide()`. It runs on each of the Knight's turns and returns what he does. It currently returns `pass`, which does nothing.\nYou get: `state`, the battle as it stands. The Codex (F1) lists the moves and how to write a command.\nReturn: a command, such as `Command.use(\"attack\").at(\"e1\")`.",
   "starter_code": "starters/yard.java",
   "rng_seed": 100,
   "max_turns": 5,

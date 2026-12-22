@@ -34,7 +34,7 @@ func check() -> void:
 ## Shows a /health reply; an empty one means no answer.
 func show_answer(reply: Dictionary) -> void:
 	if reply.get("status") != "ok":
-		text = "✗ The server is not answering, so code can't run right now."
+		text = "✗ The game server is not answering, so code can't run yet. It is checked again shortly."
 		tooltip_text = Config.settings.server_url
 		return
 	var running := int(reply.get("instances", 0))

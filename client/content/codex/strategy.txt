@@ -18,15 +18,15 @@ public class Submission implements Strategy {
 
 ## decide(state)
 
-This is the method the game calls once for each of your units, on that unit's turn. `state` describes the whole field (see {{state|The state}}), and what you return is a **command**. A command says which move to use and who it's aimed at.
+This is the method the game calls once for each of your units, on that unit's turn. A turn is one round: every unit acts once, fastest first. `state` describes the whole field (see {{state|The state}}), and what you return is a **command**. A command says which move to use and who it's aimed at.
 
 ## Command
 
 You build a command with `Command`. The move is required, and every other part is optional.
 
 - `Command.use("attack")`: the move, written as its id (see {{moves|Moves}}).
-- `.at("e1")` or `.at("e1", "e2")`: the targets, written as unit ids. Moves that don't need a target, such as `block`, can leave this out.
-- `.crit(4)`: your answer to the target's crit question. Each monster's Codex page explains what its question is, so check there if you're not sure.
+- `.at("e1")` or `.at("e1", "e2")`: the targets, written as unit ids. Moves that don't need a target, such as `block` (guard yourself, so damage is soaked up), can leave this out.
+- `.crit(4)`: your answer to the target's crit question. A crit is a bonus hit: a right answer makes the attack land harder. Each monster's Codex page explains what its question is, so check there if you're not sure.
 - `.rule("median", 5.5)`: your answer to one of the level's rules (see {{state#rules|Rules}}).
 - `.args(0, 3)`: a move's own input. Recruits' skills use it, for example to say which knot Pip should pull.
 
@@ -40,7 +40,7 @@ If you get a crit or rule answer wrong, you just miss out on its reward. It's ne
 
 ## party(scouting)
 
-On levels where you pick who fights, the game calls `party` once, before the very first `decide`. `scouting` holds the level's `slots` (how many you may bring), its `budget` (the most wages you may spend, or `null` for no limit), your `roster` (a list of Maps, each with an `id` and a `wage`), plus the `enemies` and `rules`. Return up to `slots` ids from the roster, or `null` to keep the level's own party. If your class doesn't have a `party` method at all, you get the level's own party too.
+On levels where you pick who fights, the game calls `party` once, before the very first `decide`. `scouting` holds the level's `slots` (how many you may bring), its `budget` (the most wages you may spend, or `null` for no limit; a wage is what a recruit costs per job), your `roster` (a list of Maps, each with an `id` and a `wage`), plus the `enemies` and `rules`. Return up to `slots` ids from the roster, or `null` to keep the level's own team. If your class doesn't have a `party` method at all, you get the level's own party too.
 
 ## Printing
 

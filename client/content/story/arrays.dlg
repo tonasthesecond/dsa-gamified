@@ -8,7 +8,7 @@
 ? once
 Bea walks down a storehouse aisle carrying an empty crate and doesn't turn around.
 Bea: Ada's new commander. Shut the door, the damp gets in. I'm Bea. I keep the stores, the pay chest and the camp's tab.
-Bea: Gate opens, the merchants pay what the camp owes me. So I want it open. Anyone you hire is paid from my chest, and I won't pay for a crowd.
+Bea: Open the gate and the merchants pay what the camp owes me. Anyone you hire is paid a wage from my chest, and I won't pay for a crowd.
 Cleric: The first shelf by the door is labelled zero.
 Bea: It's how many steps in from the door. Shelf zero is no steps in. Shelf four is four steps in.
 Knight: So the fifth shelf along is shelf four!
@@ -55,7 +55,7 @@ Bea: That wasn't the runt's place. Check that you sent where it sits, and that y
 ? event status poison
 ? once
 -> target
-Bea: That's their sting. Poison takes hp at the start of each turn, for three turns.
+Bea: That's their sting. Poison takes HP at the start of each turn, for three turns.
 Cleric: Cleanse takes it off and heals a little too. Command.use("cleanse").at("knight"), or at whoever got stung.
 
 === nest.lost.first
@@ -108,13 +108,13 @@ Wren: It works for them.
 === pecking_order.open
 @ open pecking_order
 ? once
-Bea: Here's what the field does. If you hit the enemy with the least hp, the blow lands harder. You don't send me anything extra for it. It just depends on who you pick.
+Bea: Here's what the field does. Hit the enemy with the least HP and the blow lands harder. You don't send anything extra. It just depends on who you pick.
 -> briefing
-Bea: The catch is the list comes in speed order, not hp order. So the weakest one won't be at the front. Check every one of them before you choose.
+Bea: The catch is the list comes in speed order, not HP order. So the weakest one won't be at the front. Check every one of them before you choose.
 Cleric: So we kick whoever's already down.
 Bea: They do it to you. The goblins save their Cheap Shot for your lowest.
 -> editor
-Bea: The stub has a weakest() function that just hands back the first enemy. It should return the one with the least hp, out of all of them.
+Bea: The stub has a weakest() function that just hands back the first enemy. It should return the one with the least HP, out of all of them.
 
 === pecking_order.wrong
 @ replay answer
@@ -140,7 +140,7 @@ Bea: They got you first, then. Look at who they hit, and who you did.
 ? not outcome compile_error
 ? losses >= 3
 ? once
-Bea: Three. Take the first enemy as your weakest so far. Go through the rest, and whenever one has less hp than your weakest, it becomes the new weakest.
+Bea: Three. Take the first enemy as your weakest so far. Go through the rest, and whenever one has less HP than your weakest, it becomes the new weakest.
 Bea: Return it after the loop is done, never inside it. And return the enemy itself, the whole Map, not just its id.
 
 === pecking_order.lost
@@ -149,7 +149,7 @@ Bea: Return it after the loop is done, never inside it. And return the enemy its
 ? not outcome compile_error
 ? losses >= 2
 ? once
-Bea: Check all of them, not just the first one on the list. Keep the lowest hp you've seen so far, and swap it whenever you meet something lower. The Codex has a "Choosing a target" section on it.
+Bea: Check all of them, not just the first one on the list. Keep the lowest HP you've seen so far, and swap it whenever you meet something lower. The Codex has a "Choosing a target" section on it.
 
 === pecking_order.won
 @ won pecking_order
@@ -179,7 +179,7 @@ Warden: HALT. NO BLOW PASSES THIS GATE UNPAID.
 Warden: THE TOLL IS THE MEDIAN OF EVERY VALUE IN EVERY BODY BEFORE ME.
 -> briefing
 Cleric: What's a median?
-Bea: Put every value in one pile, from every body in front of you. Worms and swarms both. Sort it. The middle one is the toll.
+Bea: Put every value from every body in front of you into one pile. Worms and swarms both. Sort it. The middle one is the toll.
 Knight: And if the pile's even?
 Bea: Halfway between the two in the middle. Don't round it. 21.5 is 21.5.
 Cleric: And how do we pay?

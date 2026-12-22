@@ -1,6 +1,6 @@
 {
   "title": "1-3 Wraith Ford",
-  "briefing": "Three wraiths drain whoever acts first, then heal themselves. Keep your side alive long enough to win.\n\nGiven: `state` with `allies`, `enemies` and each unit's `hp` and `maxHp`.\nReturn: a command for the unit in `self`.\n\nSee \"Simple strategies\" in the Codex.",
+  "briefing": "Goal: keep your side alive long enough to beat the three wraiths. They drain whoever acts first, then heal themselves. A unit is down when its HP (health left) reaches zero. Only the Cleric can heal. A unit is hurt when it has under half its HP.\n\nWrite: `decide()`: if someone on your side is hurt, the Cleric heals them. Otherwise, attack as before.\nYou get: `state`, with `allies` (your side, the Cleric included), `enemies`, and each unit's `hp` and `maxHp`.\nReturn: a command for the unit in `self`. See \"Simple strategies\" in the Codex.",
   "starter_code": "starters/ford.java",
   "rng_seed": 107,
   "max_turns": 20,

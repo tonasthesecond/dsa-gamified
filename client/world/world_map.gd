@@ -426,13 +426,13 @@ func info() -> Dictionary:
 	var found := {"place": "", "detail": heading, "keys": ""}
 	if npc:
 		found.place = (nodes[at] as NpcNode).character.name
-		found.keys = "Arrows/WASD walk   E talks   F1 Codex"
+		found.keys = "Arrows/WASD or click to walk   E talks   F1 Codex"
 	else:
 		var node: MapNode = nodes[at]
 		found.place = node.title
 		var status := "cleared, best %d turns" % node.best_turns if node.state == MapNode.State.CLEARED else "not cleared yet"
 		found.detail = "%s  ·  %s" % [heading, status]
-		found.keys = "Arrows/WASD walk   E fights   F1 Codex"
+		found.keys = "Arrows/WASD or click to walk   E fights the level   F1 Codex"
 	if unlock_all:
 		found.keys += "\n[dev] every level open (F9)"
 	var next := objective()

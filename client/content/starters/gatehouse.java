@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Submission implements Strategy {
-    // Who fights: ids from scouting.get("roster"). null keeps the level's party.
+    // Optional. Return the ids of who fights, taken from scouting.get("roster"). null keeps the level's own team.
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }
@@ -20,9 +20,10 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) enemies.get(0).get("id")).rule("median", median(all));
     }
 
-    // Return the median (the mean of the middle two if the count is even).
+    // EDIT HERE: write this method. Return the median of the values: sort a copy, take the middle one (the mean of the middle two if the count is even).
     static double median(List<Integer> all) {
         // int v = all.get(i);
+        // EDIT HERE: replace this return with the median.
         return 0;
     }
 

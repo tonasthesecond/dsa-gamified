@@ -20,31 +20,31 @@ Mira: Come and find me afterward.
 Mira hops down from her boulder.
 Mira: You're the one who beat the wraiths. Mira, hedge-mage, for hire. My last two employers had me dry by the second fight.
 Knight: Dry of what?
-Mira: Mana. It's a purse. Every cast comes out of it, it refills slowly, and when it's empty I'm just standing there with my hands out.
+Mira: Mana. It's a purse. Every spell comes out of it, it refills slowly, and when it's empty I'm just standing there with my hands out.
 Mira: So I want someone who checks the purse before giving orders. Two a job. Show me you can count.
 >> mira.offer
 
 === mira.offer
 @ talk mira
 ? not recruited mira
-Mira: Here's the test. A golem. It won't hit back, but it has sixty-four hp, and you get ten turns. Keep me casting, and don't run me dry.
+Mira: Here's the test. A golem. It won't hit back, but it has 64 HP, and you get ten turns. Keep me casting, and don't run me dry.
 Mira: If you can't keep one mage in mana for ten turns, you won't manage it for three people at once.
 => trial_mira
 
 === mira.joined
 @ talk mira
 ? recruited mira
-Mira: I'm on your roster. Two a job. Put "mira" in the party when you want me, and I'll be counting.
-Mira: And if something big keeps hitting us, I can cast Chill. Two mana, and whatever it hits does less damage for two turns. It costs me a turn I'd otherwise spend on Fireball, so save it for when it matters.
+Mira: I'm on your list. Two a job. Put "mira" in party() when you want me, and I'll be counting.
+Mira: And if something big keeps hitting us, I can cast Chill. Two mana. It hits one enemy and weakens it: that enemy's hits do 40% less for two turns. It costs me the turn I'd spend on Fireball, so save it for when it matters.
 
 === trial_mira.open
 @ open trial_mira
 ? once
 -> mira
-Mira: Anyone with a skill of their own has a kit, and you read mine with self.get("kit"). The stub already pulls my mana out of it. I start with two out of six.
+Mira: My mana is kept in my kit. You read it with self.get("kit"), and the stub already pulls the number out. I start with two out of six.
 Mira: Fireball costs three. I get one back at the start of each turn, and Meditate gives me two more.
 -> editor
-Mira: So check my mana before you decide. Under three, Meditate. Otherwise, Fireball. A Fireball without the mana fizzles, and the turn goes with it.
+Mira: So check my mana before you decide. Under three, Meditate. Otherwise, Fireball. A Fireball without the mana fizzles, and that turn is wasted.
 
 === trial_mira.fizzle
 @ replay fizzle
@@ -110,8 +110,8 @@ Wren: Go for the nearest. I loose four arrows a turn. In the wrong order, they'r
 Wren: I make every arrow myself. I don't waste them.
 Wren: I want someone who works out the order before the first one goes.
 Knight: How do you know which comes first?
-Wren: Count their hp. Then rank them.
-Wren: I'm the most expensive on your roster. Three a job.
+Wren: Count their HP. Then rank them.
+Wren: I'm the most expensive on your list. Three a job.
 Wren: Show me you can rank before you act, and I'll shoot for you.
 >> wren.offer
 
@@ -125,7 +125,7 @@ Wren: Show me.
 === wren.joined
 @ talk wren
 ? recruited wren
-Wren: I'm on your roster. Three a job. Put "wren" in your party when you want me.
+Wren: I'm on your list. Three a job. Put "wren" in party() when you want me.
 Wren: I'll be at the back. I see more from there.
 
 === trial_wren.open
@@ -133,16 +133,16 @@ Wren: I'll be at the back. I see more from there.
 ? once
 -> briefing
 Wren: Volley looses up to four arrows at the ids you name, in the order you name them.
-Wren: There's one condition. Each target has to have at least as much hp as the one before it. The first one that doesn't stops the volley, and the arrows after it stay in the quiver.
+Wren: There's one condition. Each target has to have at least as much HP as the one before it. The first one that doesn't stops the volley, and the arrows after it stay in the quiver.
 -> editor
-Wren: So byHp() has to give them back sorted, lowest hp first, and the stub names the first four. Their hp changes after every volley, so don't reuse an old order.
+Wren: So byHp() has to give them back sorted, lowest HP first, and the stub names the first four. Their HP changes after every volley, so don't reuse an old order.
 
 === trial_wren.partial
 @ replay fizzle
 ? level trial_wren
 ? once
 -> wren
-Wren: It stopped. That target had less hp than the one before it, so everything after it stayed in the quiver. Check your sort.
+Wren: It stopped. That target had less HP than the one before it, so everything after it stayed in the quiver. Check your sort.
 
 === trial_wren.lost.third
 @ lost trial_wren
@@ -151,7 +151,7 @@ Wren: It stopped. That target had less hp than the one before it, so everything 
 ? outcome out_of_turns
 ? losses >= 3
 ? once
-Wren: Third time. Copy the list, then sort the copy. Compare two enemies by their hp, and the lower one goes ahead. List.sort with a comparator works, and so does a swap loop. The Codex has the comparator under "Sorting".
+Wren: Third time. Copy the list, then sort the copy. Compare two enemies by their HP, and the lower one goes ahead. List.sort with a comparator works, and so does a swap loop. The Codex has the comparator under "Sorting".
 Wren: Return the sorted copy. The stub already names the first four.
 
 === trial_wren.lost.method
@@ -162,7 +162,7 @@ Wren: Return the sorted copy. The stub already names the first four.
 ? losses >= 2
 ? once
 -> editor
-Wren: Print the sorted ids with each one's hp beside it. Find the arrow that stopped the volley, and compare its hp with the one before it. If it's lower, the sort is wrong.
+Wren: Print the sorted ids with each one's HP beside it. Find the arrow that stopped the volley, and compare its HP with the one before it. If it's lower, the sort is wrong.
 
 === trial_wren.lost
 @ lost trial_wren

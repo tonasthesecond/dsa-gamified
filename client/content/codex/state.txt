@@ -22,8 +22,8 @@ The lists are in turn order, fastest first. Every unit in them looks like this:
 ```
 
 - `intent` is the command that an enemy has planned for its turn. It chooses at the start of the turn, before anyone acts, so you get to see what's coming.
-- `guard` is the amount of damage the unit soaks up before its hp is touched.
-- `statuses` maps each status on a unit to `{"turns", "amount"}`: `poison` (loses `amount` hp at each turn's start), `weaken` (its hits do `amount`% less), `taunt` (enemies aim at it). It's `{}` when the unit has none.
+- `guard` is a shield: the amount of damage the unit soaks up before its `hp` (health left) is touched. A unit with 0 `hp` is down.
+- `statuses` maps each status on a unit to `{"turns", "amount"}`: `poison` (loses `amount` hp at the start of each turn), `weaken` (its hits do `amount`% less), `taunt` (enemies aim at it). It's `{}` when the unit has none.
 - `body` is a monster's data structure, and `crit` is the question about it (`{"id", "description"}`). Both are `null` for units that don't have one.
 - For each move, `target` says who it can be aimed at (`enemy`, `ally` or `self`), and `targets` says the most ids it takes.
 

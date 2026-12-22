@@ -163,8 +163,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 15
-text = "Write the code that picks each move, then Submit.
-The fight plays out here."
+text = "Write the code that picks each move, then press Submit (Ctrl+Enter).
+The fight plays out here. F1 explains the moves and monsters."
 horizontal_alignment = 1
 
 [node name="Bottom" type="HSplitContainer" parent="Layout" unique_id=420000115]

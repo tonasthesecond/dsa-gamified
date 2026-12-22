@@ -15,7 +15,7 @@ for (Map<String, Object> unit : list) {
 }
 ```
 
-That chooses the unit with the least hp. To ask a question about one unit, test a field: `unit.get("hp")` against `unit.get("maxHp")`, or `statuses.containsKey("poison")`.
+That chooses the unit with the least HP (health left). To ask a question about one unit, test a field: `unit.get("hp")` against `unit.get("maxHp")`, or `statuses.containsKey("poison")`.
 
 ## Who is acting
 

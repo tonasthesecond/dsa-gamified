@@ -121,7 +121,7 @@ offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_type_variation = &"MutedLabel"
-text = "Arrows or WASD walk  ·  E or Enter acts  ·  Ctrl+Enter submits code"
+text = "Tab or arrows move between buttons  ·  Enter chooses  ·  F1 opens the Codex (help)"
 horizontal_alignment = 1
 
 [node name="Problems" type="Label" parent="."]

@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Submission implements Strategy {
-    // Who fights: ids from scouting.get("roster"). null keeps the level's party.
+    // Optional. Return the ids of who fights, taken from scouting.get("roster"). null keeps the level's own team.
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }
@@ -15,9 +15,10 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) weakest(enemies).get("id"));
     }
 
-    // Return the enemy with the least hp.
+    // EDIT HERE: write this method. Return the enemy Map with the least HP. Check every enemy, not just the first.
     static Map<String, Object> weakest(List<Map<String, Object>> enemies) {
         // int hp = ((Number) enemies.get(i).get("hp")).intValue();
+        // EDIT HERE: replace this return with the weakest enemy.
         return enemies.get(0);
     }
 }

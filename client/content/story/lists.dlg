@@ -7,8 +7,8 @@
 ? once
 Pip is chalking squares at the mouth of a mine tunnel.
 Pip: Stop! Don't move your left foot. Chalk. Sorry, there's a hole under there I haven't marked yet.
-Pip: You're Ada's new commander? I'm Pip, I'm a surveyor. These tunnels run right under the road to Harrow, and I'm mapping them. I'm on my fourth sheet.
-Pip: Except the first tunnel's full of worms, and I can't tell where one worm ends and the next one starts. And I'm terrible in a fight.
+Pip: You're Ada's new commander? I'm Pip, a surveyor. These tunnels run right under the road to Harrow, and I'm mapping them. I'm on my fourth sheet.
+Pip: The first tunnel's full of worms, and I can't tell where one worm ends and the next one starts. And I'm terrible in a fight.
 Knight: We'd be happy to help! Where do we start?
 Pip: Through the arch behind me. I'll stand at the arch with the chalk, where I can see the way out.
 
@@ -17,11 +17,11 @@ Pip: Through the arch behind me. I'll stand at the arch with the chalk, where I 
 === burrow.open
 @ open burrow
 ? once
-Pip: I'll shout from the arch, if that's okay. A worm looks like one long creature, but it's actually a chain of links. Each link only knows about the link after it, and that's all that holds the worm together.
+Pip: I'll shout from the arch, if that's okay. A worm looks like one long creature, but it's a chain of links. Each link only knows the link after it, and that's all that holds the worm together.
 Cleric: So where do we hit it?
-Pip: The middle link. It's the one the others hang from, so it's the heart. Hit the heart and the worm really feels it. Hit anything else and it barely notices.
+Pip: The middle link. Hit the heart and the worm really feels it. Hit anything else and it barely notices.
 Knight: How do I find the middle of something that looks like one long creature?
-Pip: There's a trick for that. If you get stuck, I'll show you. For now, the briefing has what the book needs: you send the value in the middle link.
+Pip: There's a trick. If you get stuck, I'll show you. For now, the briefing has what the book needs: send the value in the middle link.
 -> briefing
 >> tutorial.crits
 
@@ -142,8 +142,8 @@ Pip: Go and find Bea down south, if you haven't yet. I'm going to sit here and l
 ? once
 Pip: Guess where I slept last night. The burrow! First time in a year, and I didn't hear a thing.
 Pip: I'm on the fifth sheet now. It's got the whole tunnel on it, from the arch to the bend.
-Pip: Listen, I've been thinking. I've still got a length of my second-best rope, the one that wasn't eaten, and I'm tired of drawing where you went. Let me show you what I can do with it.
-Pip: Bea keeps the pay chest, and she says I'm worth two a job, which is more than I've ever earned drawing squares.
+Pip: I've still got a length of my second-best rope, the one that wasn't eaten, and I'm tired of drawing where you went. Let me show you what I can do with it.
+Pip: Bea pays wages from the pay chest. Mine's two a job, which is more than I ever got for drawing squares.
 Pip: Let me show you first. Three slimes and an ogre, with that rope already tied to all four. You write the orders that tell me which knot to pull.
 => trial_pip
 
@@ -162,7 +162,7 @@ Pip: You'd make a good surveyor. Don't tell the miners, they'd try to hire you.
 ? recruited pip
 ? not cleared ouroboros
 ? once
-Pip: I'm on your roster now. Two a job, and I'll carry my own chalk. The rope's packed.
+Pip: I'm on your list now. Two a job, and I'll carry my own chalk. The rope's packed.
 Pip: I'll stay close to the Cleric, if she doesn't mind. She looks like she knows what to do when somebody falls in something.
 Cleric: I do. Mostly I yell first.
 

@@ -165,4 +165,4 @@ Tab / Shift+Tab: indent or unindent the selection
 Ctrl+wheel, Ctrl+= / Ctrl+-: text size (Ctrl+0 resets)"
 mouse_filter = 1
 theme_type_variation = &"MutedLabel"
-text = "Shortcuts"
+text = "Shortcuts (hover)"

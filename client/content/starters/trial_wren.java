@@ -17,9 +17,10 @@ public class Submission implements Strategy {
         return Command.use("volley").at(order);
     }
 
-    // Return the enemies sorted by hp, lowest first.
+    // EDIT HERE: write this method. Return the enemies sorted by HP, lowest first. Work on a copy, not the original list.
     List<Map<String, Object>> byHp(List<Map<String, Object>> enemies) {
         // int hp = ((Number) enemies.get(i).get("hp")).intValue();
+        // EDIT HERE: sort the copy and return it instead.
         return new ArrayList<>(enemies);
     }
 }

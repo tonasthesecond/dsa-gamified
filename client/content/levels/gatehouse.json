@@ -1,6 +1,6 @@
 {
   "title": "3-3 Gatehouse",
-  "briefing": "Every attack must carry a toll: the median of all values in all enemy bodies (arrays and linked lists alike).\n\nWrite: `median(all)`: return it (sort the values, take the middle one; the mean of the middle two if the count is even).\nSend: `.rule(\"median\", value)`. The values are already collected for you.",
+  "briefing": "Goal: open the gate by paying the toll. Every attack must carry the toll: the median of all the values in all enemy bodies (arrays and linked lists alike). The median is the middle value once they are sorted. With an even count, it is the mean of the middle two.\n\nWrite: `median(all)`: return it. Sort the values and take the middle one, or the mean of the middle two if the count is even.\nYou get: `all`, every value from every enemy body, already collected.\nReturn: `.rule(\"median\", value)` on your attack.",
   "starter_code": "starters/gatehouse.java",
   "rng_seed": 105,
   "max_turns": 50,

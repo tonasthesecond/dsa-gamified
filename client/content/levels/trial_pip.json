@@ -1,6 +1,6 @@
 {
   "title": "Trial: Pip",
-  "briefing": "Pip fights three slimes and an ogre (9 damage per hit) for 8 turns. His `kit.rope` is a linked list of knots, each tied to an enemy. `Command.use(\"pull\").args(k)` pulls the k-th knot from the head (0 = head).\n\nWrite: `ropeIndex(rope, target)`: the position of the knot tied to `target`, or -1.",
+  "briefing": "Goal: beat the three slimes and the ogre (9 damage per hit) within 8 turns. Pip's rope is a linked list of knots, and each knot is tied to an enemy. Pulling a knot hits whoever it is tied to and cuts it out.\n\nWrite: `ropeIndex(rope, target)`: return how many knots from the head the knot tied to `target` is (0 is the head), or -1 if there is none.\nYou get: `rope`, Pip's kit (in `self.get(\"kit\")`), and the enemies. The stub aims at the strongest enemy.\nReturn: the pull the stub builds from `k`, which is `Command.use(\"pull\").args(k)`.",
   "starter_code": "starters/trial_pip.java",
   "rng_seed": 202,
   "max_turns": 8,

@@ -1,6 +1,6 @@
 {
   "title": "Trial: Wren",
-  "briefing": "Wren fights four slimes for 5 turns. `volley` fires at the targets in the order named, but stops at the first target with less hp than the one before it.\n\nWrite: `byHp(enemies)`: return them sorted by hp, lowest first.",
+  "briefing": "Goal: beat the four slimes within 5 turns. `volley` fires up to four arrows at the targets you name, in the order you name them. It stops at the first target with less HP than the one before it.\n\nWrite: `byHp(enemies)`: return the enemies sorted by HP, lowest first.\nYou get: `enemies`, every enemy still standing.\nReturn: a volley with the first four ids of that sorted list. The stub does this part once `byHp` is written.",
   "starter_code": "starters/trial_wren.java",
   "rng_seed": 214,
   "max_turns": 5,

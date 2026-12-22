@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Submission implements Strategy {
-    // Who fights: ids from scouting.get("roster"). null keeps the level's party.
+    // Optional. Return the ids of who fights, taken from scouting.get("roster"). null keeps the level's own team.
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }
@@ -17,12 +17,13 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) target.get("id")).crit(cycleStart(body));
     }
 
-    // Return the id of the first node reached twice, or null if the list ends. Ids are Strings: cast `next` with (String).
+    // EDIT HERE: write this method. Return the id of the first node you reach twice, or null if the list ends. Ids are Strings: cast `next` with (String).
     @SuppressWarnings("unchecked")
     static String cycleStart(Map<String, Object> body) {
         Map<String, Object> nodes = (Map<String, Object>) body.get("nodes");
         String head = (String) body.get("head");
         // String next = (String) ((Map<String, Object>) nodes.get(head)).get("next");
+        // EDIT HERE: replace this return with the id of the loop's first node.
         return null;
     }
 }

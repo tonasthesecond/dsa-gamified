@@ -4,6 +4,6 @@ The replay draws the chain from the head down, but `body` doesn't arrive in that
 
 ## What to work out
 
-The crit is the value in the middle node. You can only reach nodes by following `next` from `head`, so the middle isn't a lookup. There are two ordinary ways to get there: count the nodes first and walk again, or move two pointers at different speeds. Pick one. If the length is even, take the second of the two middle nodes.
+The crit (a bonus hit, when your answer is right) is the value in the middle node. You can only reach nodes by following `next` from `head`, so the middle isn't a lookup. There are two ordinary ways to get there: count the nodes first and walk again, or move two pointers at different speeds. Pick one. If the length is even, take the second of the two middle nodes.
 
 Walking a list is shown in the "Simple strategies" page.

@@ -23,7 +23,7 @@ public Map<String, Object> decide(Map<String, Object> state) {
 
 ## party(scouting)
 
-Called once before the fight, on levels where you pick who fights. `null` keeps the level's party.
+Called once before the fight, on levels where you pick who fights. `null` keeps the level's own team.
 
 ```
 public List<String> party(Map<String, Object> scouting) {

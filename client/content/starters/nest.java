@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Submission implements Strategy {
-    // Who fights: ids from scouting.get("roster"). null keeps the level's party.
+    // Optional. Return the ids of who fights, taken from scouting.get("roster"). null keeps the level's own team.
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }
@@ -18,9 +18,10 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) target.get("id")).crit(minIndex(values));
     }
 
-    // Return the index (from 0) of the smallest value.
+    // EDIT HERE: write this method. Return the index (counting from 0) of the smallest value.
     static int minIndex(List<Object> values) {
         // int v = ((Number) values.get(i)).intValue();
+        // EDIT HERE: replace this return with the index of the smallest value.
         return 0;
     }
 }

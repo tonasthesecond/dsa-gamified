@@ -7,11 +7,11 @@
 # The cleric and knight say it, since they are in every fight.
 === tutorial.crits
 ? once
-Cleric: One thing before we start. Everything out here has a weak point, and we only hit it if the book tells us where. The scouts call that a crit.
+Cleric: One thing before we start. Everything out here has a weak point. Answer its question right and we hit it harder. The scouts call that a crit.
 Knight: If the answer's right, I hit half again as hard!
-Cleric: You send the answer on the same order as the attack, like Command.use("attack").at("e1").crit(4). A wrong answer just means no bonus, so send your best guess every time.
+Cleric: You send the answer with the attack, like Command.use("attack").at("e1").crit(4). A wrong answer just means no bonus, so send your best guess every time.
 -> editor
-Cleric: And a right answer changes the monster's shape, so the next question has a new answer. The stub already sends an answer with the attack. What's missing is the function that works it out, and the briefing names it. Writing that is the whole level.
+Cleric: The stub already sends an answer with the attack. What's missing is the function that works it out, and the briefing names it. Writing that is the whole level.
 
 === tutorial.first_crit
 @ replay answer
@@ -37,7 +37,7 @@ Cleric: I know you did. The swing wasn't the wrong part.
 @ replay body
 ? once
 -> body:target
-Cleric: Don't reuse the last answer. It changed shape.
+Cleric: Its shape changed after that hit. Work the answer out fresh, don't reuse the old one.
 
 # --- Your side ---
 
@@ -47,7 +47,7 @@ Cleric: Don't reuse the last answer. It changed shape.
 ? once
 -> target
 Knight: I feel better already.
-Cleric: That's the idea. A heal stops at max hp, so don't spend one on someone who's nearly full.
+Cleric: That's the idea. A heal stops at full HP, so don't spend one on someone who's nearly full.
 
 === tutorial.first_guard
 @ replay guard
@@ -55,7 +55,7 @@ Cleric: That's the idea. A heal stops at max hp, so don't spend one on someone w
 ? once
 -> target
 Knight: So it's a shield that wears off?
-Cleric: A guard soaks up damage before any of it reaches hp, and it's gone at that unit's next turn.
+Cleric: A guard soaks up damage before any of it reaches HP, and it's gone at that unit's next turn.
 
 # --- When things go wrong ---
 
@@ -117,8 +117,8 @@ Ada: That's {losses} tries. Read the briefing again, slowly. Then walk the first
 ? once
 Ada catches up with you on the road, the order book open in her hands.
 Ada: Recruits don't tag along on their own. Before the first turn, the game asks party() who's coming.
-Ada: From the burrow on, every stub has one. It returns null, which means the level's usual pair.
+Ada: From the burrow on, the starter code has one. It returns null, which means the level's own party.
 Knight: What does it get?
-Ada: scouting, a Map with your roster, the enemies and the level's rules. Return up to three ids, like List.of("knight", "mira").
+Ada: scouting, a Map with your roster (who could join), the enemies and the level's rules. Return up to three ids, like List.of("knight", "mira").
 Cleric: And what stops us bringing everyone?
-Ada: Bea. Each person in scouting has a "wage", and the level has a "budget", null when there's no limit. Keep the total wage at or under it.
+Ada: Bea. Each person on the roster has a "wage", what they cost per job. The level has a "budget", the most wages you may spend, or null when there's no limit. Keep the total wage at or under it.

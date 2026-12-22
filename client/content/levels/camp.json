@@ -1,6 +1,6 @@
 {
   "title": "1-2 Goblin Camp",
-  "briefing": "Defeat the goblins and the slime. Two units share one `decide()`; it runs once per unit, on that unit's turn.\n\nGiven: `state` (see \"The state\" in the Codex).\nReturn: a command for the unit in `state.get(\"self\")`.\n\nThe knight and the cleric have different moves. Check the Codex for what each can do.",
+  "briefing": "Goal: defeat the two goblins and the slime. You have two fighters. They share one `decide()`, which runs once for each of them, on their own turn.\n\nWrite: `decide()`: return a command for whichever fighter is acting.\nYou get: `state`, the battle as it stands (see \"The state\" in the Codex). `state.get(\"self\")` is the fighter whose turn it is.\nReturn: a command for that fighter. The Knight and the Cleric have different moves, so check the Codex for what each can do.",
   "starter_code": "starters/camp.java",
   "rng_seed": 101,
   "max_turns": 50,
