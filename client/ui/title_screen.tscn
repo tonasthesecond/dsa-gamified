@@ -58,7 +58,7 @@ horizontal_alignment = 1
 [node name="Tagline" type="Label" parent="Center"]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 19
 text = "Write the Java that wins the fight."
 horizontal_alignment = 1
 
@@ -137,7 +137,7 @@ offset_right = 640.0
 offset_bottom = -44.0
 grow_vertical = 0
 theme_override_colors/font_color = Color(1, 0.55, 0.5, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 14
 autowrap_mode = 3
 vertical_alignment = 2
 

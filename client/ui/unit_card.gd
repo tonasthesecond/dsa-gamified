@@ -157,7 +157,7 @@ func die(animate: bool) -> void:
 func set_compact(on: bool) -> void:
 	sprite.custom_minimum_size = COMPACT_SPRITE if on else UnitSprite.SIZE
 	if on:
-		_name_label.add_theme_font_size_override("font_size", 13)
+		_name_label.add_theme_font_size_override("font_size", 15)
 	else:
 		_name_label.remove_theme_font_size_override("font_size")
 
@@ -218,7 +218,7 @@ func _build_info(left: bool) -> VBoxContainer:
 	hp_row.alignment = row_align
 	bar = HealthBar.new()
 	_hp_label = Label.new()
-	_hp_label.add_theme_font_size_override("font_size", 13)
+	_hp_label.add_theme_font_size_override("font_size", 15)
 	_hp_label.custom_minimum_size.x = 52
 	_hp_label.horizontal_alignment = align
 	hp_row.add_child(bar)
@@ -235,13 +235,13 @@ func _build_info(left: bool) -> VBoxContainer:
 	_move_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_move_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_move_label = Label.new()
-	_move_label.add_theme_font_size_override("font_size", 13)
+	_move_label.add_theme_font_size_override("font_size", 15)
 	move_row.add_child(_move_icon)
 	move_row.add_child(_move_label)
 	info.add_child(move_row)
 
 	_kit_label = Label.new()
-	_kit_label.add_theme_font_size_override("font_size", 13)
+	_kit_label.add_theme_font_size_override("font_size", 15)
 	_kit_label.add_theme_color_override("font_color", UnitSprite.FIZZLE_COLOR)
 	_kit_label.horizontal_alignment = align
 	_kit_label.visible = not kit.is_empty()
@@ -328,6 +328,6 @@ static func _status_chip(icon_id: String, word: String, count: int) -> HBoxConta
 		chip.add_child(icon)
 	var label := Label.new()
 	label.text = str(count) if texture else "%s %d" % [word, count]
-	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_font_size_override("font_size", 15)
 	chip.add_child(label)
 	return chip

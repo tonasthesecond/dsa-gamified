@@ -78,9 +78,10 @@ autowrap_mode = 3
 layout_mode = 2
 theme_override_styles/panel = SubResource("bar")
 
-[node name="Row" type="HBoxContainer" parent="VBox/Bar" unique_id=938411721]
+[node name="Row" type="HFlowContainer" parent="VBox/Bar" unique_id=938411721]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
 
 [node name="Submit" type="Button" parent="VBox/Bar/Row" unique_id=773166711]
 unique_name_in_owner = true

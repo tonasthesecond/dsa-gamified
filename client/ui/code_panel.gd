@@ -507,6 +507,9 @@ func _set_state(new_state: State) -> void:
 		_status.text = "Compiling…"
 	_replay.visible = state == State.REPLAYING
 	timeline.visible = state == State.REPLAYING
+	# File buttons step aside during a replay, so the controls fit one row and the editor keeps its height.
+	for extra: Control in [%Keys, %SaveFile, %OpenFile, %ResetCode]:
+		extra.visible = state != State.REPLAYING
 	%Keys.visible = state != State.REPLAYING and state != State.SUBMITTING
 	if state != State.REPLAYING:
 		set_paused(false)

@@ -195,12 +195,26 @@ func _float(text: String, color: Color, rise: float = 0.0) -> Label:
 	label.add_theme_constant_override("outline_size", 6)
 	label.add_theme_font_size_override("font_size", FLOAT_FONT_SIZE)
 	label.size = Vector2(SIZE.x * 3, FLOAT_FONT_SIZE + 8)
-	label.position = Vector2(-SIZE.x, (SIZE.y - label.size.y) / 2 + rise)
+	var above := get_children().filter(func(child: Node) -> bool:
+		return child is Label and not child.is_queued_for_deletion()).size()
+	label.position = Vector2(-SIZE.x, (SIZE.y - label.size.y) / 2 + (rise if above == 0 else -above * label.size.y))
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.z_index = 2
 	add_child(label)
+	_keep_on_screen(label)
 	var tween := label.create_tween().set_parallel()
 	tween.tween_property(label, "position:y", label.position.y - FLOAT_PIXELS, EFFECT_SECONDS * 1.5)
 	tween.tween_property(label, "modulate:a", 0.0, EFFECT_SECONDS * 1.5).set_delay(EFFECT_SECONDS / 2)
 	tween.chain().tween_callback(label.queue_free)
 	return label
+
+
+## Slides a float sideways so its words never run past the window's edge.
+func _keep_on_screen(label: Label) -> void:
+	if not is_inside_tree():
+		return
+	var words := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT,
+		-1, FLOAT_FONT_SIZE).x
+	var middle := global_position.x + label.position.x + label.size.x / 2
+	var half := words / 2 + 8
+	label.position.x += clampf(middle, half, get_viewport_rect().size.x - half) - middle

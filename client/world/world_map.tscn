@@ -75,12 +75,16 @@ theme_type_variation = &"HeaderLabel"
 [node name="Detail" type="Label" parent="Hud/Panel/Row/Text"]
 unique_name_in_owner = true
 layout_mode = 2
+autowrap_mode = 3
 theme_type_variation = &"MutedLabel"
 
 [node name="Keys" type="Label" parent="Hud/Panel/Row"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
 size_flags_vertical = 4
+autowrap_mode = 3
 tooltip_text = "Mouse wheel zooms, drag to look around, Home re-centres on the hero"
 mouse_filter = 1
 theme_type_variation = &"MutedLabel"
