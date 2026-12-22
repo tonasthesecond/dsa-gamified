@@ -1,0 +1,45 @@
+# Sort a list
+
+**The idea:** copy the list, then tell Java how to compare two things. Java does the sorting.
+
+In this example the team hits the **fastest** enemy, by sorting them from fastest to slowest.
+
+```
+import dsagame.api.Command;
+import dsagame.api.Strategy;
+import java.util.*;
+
+public class Submission implements Strategy {
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> decide(Map<String, Object> state) {
+        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
+        List<Map<String, Object>> sorted = new ArrayList<>(enemies);     // a copy
+        sorted.sort((a, b) -> Integer.compare(speed(b), speed(a)));      // b first: high to low
+        return Command.use("attack").at((String) sorted.get(0).get("id"));
+    }
+
+    static int speed(Map<String, Object> unit) {
+        return ((Number) unit.get("speed")).intValue();
+    }
+}
+```
+
+## How it works
+
+- `(a, b) -> ...` answers "which of these two comes first?"
+- `compare(speed(a), speed(b))` sorts low to high. Swapping `a` and `b` sorts high to low.
+
+## Sorting plain numbers
+
+```
+List<Integer> copy = new ArrayList<>(numbers);
+Collections.sort(copy);
+```
+
+After that the smallest is at place 0 and the largest is at place `copy.size() - 1`.
+
+Dividing two whole numbers in Java drops the rest: `7 / 2` is 3. `7 / 2.0` is 3.5.
+
+## Make it yours
+
+Decide what to compare and which way round. Then use the sorted copy, not the original list.

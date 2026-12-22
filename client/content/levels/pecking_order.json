@@ -1,6 +1,6 @@
 {
   "title": "3-2 Pecking Order",
-  "briefing": "Goal: beat the field. Hitting the enemy with the least HP (health left) lands 50% harder. There is nothing extra to send: just pick that target.\n\nWrite: `weakest(enemies)`: return the enemy Map with the lowest HP. `enemies` is in speed order, not HP order, so check every one.\nYou get: `enemies`, every enemy still standing.\nReturn: the attack, aimed at that enemy's id.",
+  "briefing": "Goal: clear the field. Attacks on the enemy with the least health hit 50% harder.\n\nWhat to do: write `weakest(enemies)` so it returns the enemy with the lowest `hp`. The list is sorted by speed, not health, so look at all of them.\n\nThe rest is done: the code already attacks whoever you return. There is no answer to send here.",
   "starter_code": "starters/pecking_order.java",
   "rng_seed": 104,
   "max_turns": 50,

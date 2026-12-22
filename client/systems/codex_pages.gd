@@ -1,26 +1,30 @@
 class_name CodexPages
 extends RefCounted
-## The Codex's pages, built from content: the written ones in content/codex/, every move on one page and
-## each on its own (a monster's own moves once it is met), and a page per monster met. Pages are {id, group, title, text}, `text` in BBCode for a RichTextLabel.
+## The Codex's pages, built from content: the written ones in content/codex/ (their groups, order and the
+## levels that unlock them in codex/index.json), each fighter's moves, and a page per monster met. Pages are
+## {id, group, title, text, code}, `text` in BBCode for a RichTextLabel.
 
-const BASICS := "Basics"
 const MONSTERS := "Monsters"
-const MOVES := "Moves"
+## The group of a written page that codex/index.json doesn't list (one an author dropped in).
+const OTHER := "More"
+## The heading over one fighter's moves, and over the moves everyone has.
+const MOVES_OF := "%s's moves"
+const SHARED_MOVES := "Moves everyone has"
 ## Example ids for a move's example call, enemies and allies.
 const EXAMPLE_ENEMIES: Array[String] = ["e1", "e2", "e3", "e4"]
 const EXAMPLE_ALLIES: Array[String] = ["knight", "cleric", "mira"]
-## The written pages and "moves" in the order the Codex lists them; other content/codex/*.txt files follow.
-const ORDER := ["strategy", "functions", "recipes", "state", "moves", "java"]
 const CODE_COLOR := "#bfe0ff"
 const HEADING_COLOR := "#ffd94d"
+## A // comment inside a code block.
+const COMMENT_COLOR := "#8fce8f"
 ## The Copy link after each code block.
 const COPY_COLOR := "#9a9aa8"
 ## What each kind of body is, by the Body script's class name.
 const BODY_KINDS := {
-	"ArrayBody": "an array: `values`, a list of distinct whole numbers.",
-	"SortedArrayBody": "a sorted array: `values`, distinct whole numbers in increasing order, and `target`, one of them.",
-	"LinkedListBody": "a singly linked list: `head` is the first node's id, and `nodes` maps each id to `{value, next}`. The table is not in list order, and `next` is `null` at the tail.",
-	"CyclicListBody": "a linked list whose tail may point back to an earlier node, so following `next` can go round forever. When it does, no `next` is `null`.",
+	"ArrayBody": "a row of numbers (an array). `values` is the list, and no number appears twice.",
+	"SortedArrayBody": "a row of numbers sorted from smallest to largest. `values` is the list, and `target` is one of the numbers in it.",
+	"LinkedListBody": "a chain (a singly linked list). `head` is the id of the first link. `nodes` holds every link by its id, in no useful order. Each link has a `value` and a `next`, the id of the link after it. The last link's `next` is `null`.",
+	"CyclicListBody": "a chain (a linked list) whose last link may point back to an earlier one. If it does, following `next` goes round forever and never reaches `null`.",
 }
 ## The seed the example bodies are drawn with, so a page reads the same every time.
 const EXAMPLE_SEED := 7
@@ -29,30 +33,81 @@ const EXAMPLE_SEED := 7
 static var LINK := RegEx.create_from_string("\\{\\{([a-z_]+(?::[a-z0-9_]+)?(?:#[a-z0-9_]+)?)\\|([^}|]+)\\}\\}")
 
 
-## Every page the player can open: the basics, then a page per monster `is_met.call(unit_id)` accepts.
-static func all(is_met: Callable) -> Array[Dictionary]:
+## Every page the player can open: the written pages and moves whose level `is_opened.call(level_id)` accepts,
+## then a page per monster `is_met.call(unit_id)` accepts.
+static func all(is_met: Callable, is_opened: Callable) -> Array[Dictionary]:
 	var pages: Array[Dictionary] = []
-	var written := Content.list("codex", "txt")
-	var ids: Array = ORDER.duplicate()
-	for file in written:
-		if not file.get_basename() in ids:
-			ids.append(file.get_basename())
-	var met: Array = monsters().filter(func(def: UnitDef) -> bool: return is_met.call(def.id))
-	var players := player_moves()
-	var moves := Content.moves()
-	moves.sort_custom(func(a: Move, b: Move) -> bool: return a.name < b.name)
-	var shown := moves.filter(func(move: Move) -> bool:
-		return move in players or met.any(func(def: UnitDef) -> bool: return move in def.moves))
-	for id: String in ids:
-		var found := moves_page(shown) if id == "moves" else written_page(id)
-		if not found.is_empty():
-			pages.append(found)
-	for move: Move in shown:
-		pages.append(move_page(move))
+	var listed := {}
+	for entry: Dictionary in Content.codex_index.get("pages", []):
+		listed[entry.id] = true
+		if _is_unlocked(entry.get("unlock", []), is_opened):
+			pages.append(written_page(entry.id, entry.group))
+	for file in Content.list("codex", "txt"):
+		if not listed.has(file.get_basename()):
+			pages.append(written_page(file.get_basename(), OTHER))
+	pages.assign(pages.filter(func(p: Dictionary) -> bool: return not p.is_empty()))
+	var groups := move_groups()
+	for group: String in groups:
+		for move: Move in groups[group]:
+			if _is_unlocked(move_unlock(move), is_opened):
+				pages.append(move_page(move, group))
 	for def in monsters():
 		if is_met.call(def.id):
 			pages.append(unit_page(def))
 	return pages
+
+
+## How many pages there are once everything is unlocked.
+static func total() -> int:
+	var anything := func(_id: String) -> bool: return true
+	return all(anything, anything).size()
+
+
+## The written pages that opening `level_id` unlocks, as {id, title}: example programs first, being
+## the closest to what the level asks for, then how fights work, then the rest.
+static func unlocked_by(level_id: String) -> Array[Dictionary]:
+	var by_group := {}
+	for entry: Dictionary in Content.codex_index.get("pages", []):
+		if level_id in entry.get("unlock", []):
+			var made := written_page(entry.id, entry.group)
+			if not made.is_empty():
+				by_group.get_or_add(entry.group, []).append({"id": entry.id, "title": made.title})
+	var groups := by_group.keys()
+	groups.reverse()
+	var found: Array[Dictionary] = []
+	for group: String in groups:
+		found.append_array(by_group[group])
+	return found
+
+
+## The player's moves by who has them: the ones everyone has, then each recruit's own, in recruits.json's order.
+static func move_groups() -> Dictionary:
+	var owners := {}  # Move -> the names of the recruits whose own move it is
+	for recruit: Recruit in Content.recruits():
+		for move in recruit.unit.moves:
+			owners.get_or_add(move, []).append(recruit.unit.name)
+	var groups := {SHARED_MOVES: []}
+	for move in player_moves():
+		var names: Array = owners.get(move, [])
+		var group: String = MOVES_OF % names[0] if names.size() == 1 else SHARED_MOVES
+		groups.get_or_add(group, []).append(move)
+	return groups
+
+
+## The levels that unlock a move's page: codex/index.json's, else the trial of the recruit who has it.
+static func move_unlock(move: Move) -> Array:
+	var listed: Dictionary = Content.codex_index.get("moves", {})
+	if listed.has(move.id):
+		return listed[move.id]
+	for recruit: Recruit in Content.recruits():
+		if move in recruit.unit.moves and not recruit.trial.is_empty():
+			return [recruit.trial]
+	return []
+
+
+## True when any of `levels` is opened, or there are none to wait for.
+static func _is_unlocked(levels: Array, is_opened: Callable) -> bool:
+	return levels.is_empty() or levels.any(func(id: String) -> bool: return is_opened.call(id))
 
 
 ## The page id for a monster's page.
@@ -91,7 +146,7 @@ static func enemies_in(level: Level) -> Array[UnitDef]:
 
 
 ## content/codex/<id>.txt as a page; empty when there is no such file.
-static func written_page(id: String) -> Dictionary:
+static func written_page(id: String, group: String) -> Dictionary:
 	var source := Content.read_text("codex/%s.txt" % id)
 	if source.is_empty():
 		return {}
@@ -100,19 +155,7 @@ static func written_page(id: String) -> Dictionary:
 	if lines.size() > 0 and lines[0].begins_with("# "):
 		title = lines[0].substr(2).strip_edges()
 		lines.remove_at(0)
-	return page(id, BASICS, title, "\n".join(lines))
-
-
-## Every move, with who it hits, what it costs and takes, and whether it can crit; the name of each in
-## `linked` (those with a page of their own) links to that page.
-static func moves_page(linked: Array = []) -> Dictionary:
-	var moves := Content.moves()
-	moves.sort_custom(func(a: Move, b: Move) -> bool: return a.name < b.name)
-	var text := "Use a move by its id: `Command.use(\"attack\")`. A unit can only use the moves in its own `moves` list. Each move also has its own page, under Moves, with an example.\n"
-	for move: Move in moves:
-		var title := link(move_page_id(move.id), move.name) if move in linked else move.name
-		text += "\n## %s (`%s`)\n%s\n%s\n" % [title, move.id, move.description, _move_facts(move)]
-	return page("moves", BASICS, "Moves", text)
+	return page(id, group, title, "\n".join(lines))
 
 
 ## The page id for a move's page.
@@ -134,32 +177,22 @@ static func player_moves() -> Array[Move]:
 	return found
 
 
-## One move's page: what it does, who it hits, what it costs, who knows it, and the Command that uses it.
-static func move_page(move: Move) -> Dictionary:
-	var text := "%s\n\n## At a glance\n- Targets: %s\n" % [move.description, _targets_text(move)]
-	var costs: PackedStringArray = []
+## One move's page: what it does, the Command that uses it, who it hits and what it costs.
+static func move_page(move: Move, group: String) -> Dictionary:
+	var text := "%s\n\n## Use it like this\n```\nreturn %s;\n```\n\n## Good to know\n- Who it can target: %s.\n" % [
+		move.description, example_call(move), _targets_text(move)]
 	for resource: String in move.cost:
-		costs.append("%d %s from your kit" % [int(move.cost[resource]), resource])
-	text += "- Cost: %s\n" % (", ".join(costs) if not costs.is_empty() else "nothing")
+		text += "- It costs %d %s from the fighter's {{skills|kit}}.\n" % [int(move.cost[resource]), resource]
 	if not move.args.is_empty():
-		text += "- Args: %s, after the targets with `.args(...)`\n" % ", ".join(move.args)
-	text += "- Crits: %s\n" % ("yes, with `.crit(...)` on a monster with a body" if not move.crit_effects.is_empty() else "no")
+		text += "- It needs a number or an id of its own, sent with `.args(...)`.\n"
+	if not move.crit_effects.is_empty():
+		text += "- It can {{crits|crit}}: add `.crit(yourAnswer)` when the enemy has a question.\n"
 	if move.skill != null:
-		text += "- Its question: %s\n" % move.skill.description
-	var shared := Content.level_ids().any(func(id: String) -> bool: return move in Content.level(id).shared_moves)
-	var knowers: PackedStringArray = []
-	for def: UnitDef in Content.units():
-		if move in def.moves:
-			knowers.append(def.name)
-	text += "- Known by: %s\n" % ("every unit" if shared else ", ".join(knowers))
-	text += "\n## Using it\n```\nreturn %s;\n```\n" % example_call(move)
-	if not move in player_moves():
-		text += "\nOnly monsters use this one. You see it coming as their `intent`, such as `\"%s\"`.\n" % \
-			Combatant.command(move, [Combatant.new("knight", Content.unit("knight"), 0, 1, [])])
-	return page(move_page_id(move.id), MOVES, move.name, text)
+		text += "- To land it: %s\n" % move.skill.description
+	return page(move_page_id(move.id), group, move.name, text)
 
 
-## The Command that uses a move on example ids, with example args and, for a move that can crit, a crit.
+## The Command that uses a move on example ids, with example args.
 static func example_call(move: Move) -> String:
 	var call := "Command.use(\"%s\")" % move.id
 	var ids: Array[String] = EXAMPLE_ENEMIES if move.target == Move.Target.ENEMY else EXAMPLE_ALLIES
@@ -168,8 +201,6 @@ static func example_call(move: Move) -> String:
 		call += ".at(%s)" % ", ".join(named.map(func(id: String) -> String: return "\"%s\"" % id))
 	if not move.args.is_empty():
 		call += ".args(%s)" % ", ".join(move.args.map(func(kind: String) -> String: return "\"e1\"" if kind == "id" else "0"))
-	if not move.crit_effects.is_empty():
-		call += ".crit(4)"
 	return call
 
 
@@ -177,26 +208,26 @@ static func example_call(move: Move) -> String:
 ## and content/codex/units/<id>.txt if there is one.
 static func unit_page(def: UnitDef) -> Dictionary:
 	var stats := def.stats
-	var text := "hp %d · strength %d · speed %d" % [stats.hp, stats.strength, stats.speed]
+	var text := "## Its numbers\n- HP %d: how much damage it can take.\n- Strength %d: how hard it hits.\n" % [stats.hp, stats.strength]
 	if stats.magic > 0:
-		text += " · magic %d" % stats.magic
-	text += "\n\n## Moves\n"
+		text += "- Magic %d: how strong its magic is.\n" % stats.magic
+	text += "- Speed %d: higher speed acts earlier in the turn.\n" % stats.speed
+	text += "\n## What it can do\n"
 	for move in def.moves:
-		text += "- **%s** (`%s`): %s\n" % [link(move_page_id(move.id), move.name), move.id, move.description]
+		text += "- **%s** (`%s`): %s\n" % [move.name, move.id, move.description]
 	if not def.tactics.is_empty():
-		text += "\n## How it fights\nIt telegraphs the first of these that holds each turn:\n"
+		text += "\n## How it picks a move\nEach turn it goes down this list and takes the first one that fits. You see its choice before anyone acts.\n"
 		for tactic in def.tactics:
 			text += "- %s\n" % _tactic_text(tactic)
-		text += "A unit with `taunt` in its `statuses` draws every move it aims at your side.\n"
 	if def.body != null:
 		var kind: String = def.body.get_script().get_global_name()
-		text += "\n## Its body\nIn the state, `body` is %s\n" % BODY_KINDS.get(kind, "a data structure.")
+		text += "\n## Its body\nIts `body` is %s\n" % BODY_KINDS.get(kind, "a data structure.")
 		var example := _example(def)
-		text += "\nFor example:\n```\n%s\n```\n" % _format_body(example.body_value)
+		text += "\nHere is one:\n```\n%s\n```\n" % _format_body(example.body_value)
 		if def.crit != null:
 			var answer: Variant = def.crit.expected(null, null, example)
-			text += "\n## Its crit: `%s`\n%s\n\nAnswer it with `.crit(...)` on a move aimed at it. In the example above the answer is `%s`: `Command.use(\"attack\").at(\"e1\").crit(%s)`. A right answer crits (an attack hits for 50%% more) and the body is drawn anew; a wrong one is just a normal hit.\n" % [
-				def.crit.id, def.crit.description, JSON.stringify(answer), _java_literal(answer)]
+			text += "\n## Its question (for a {{crits|crit}})\n%s\n\nFor the body above, the answer is `%s`. You would send it like this:\n```\nreturn Command.use(\"attack\").at(\"e1\").crit(%s);\n```\nAfter a right answer the body changes, so work it out again every time.\n" % [
+				def.crit.description, JSON.stringify(answer), _java_literal(answer)]
 	var extra := Content.read_text("codex/units/%s.txt" % def.id)
 	if not extra.is_empty():
 		text += "\n" + extra.strip_edges() + "\n"
@@ -245,24 +276,38 @@ static func link(page_id: String, text: String) -> String:
 
 ## Turns the Codex's markup into BBCode: "## heading", "- item", **bold**, `code`, ``` blocks and
 ## {{page|text}} links (the Codex opens the page); square brackets stay text, so Java's int[] needs no escaping.
-## Each block ends in a Copy link, [url=copy:<n>], n counting the blocks from 0 (see code_blocks()).
+## Each block ends in a Copy link, [url=copy:<n>], n counting the blocks from 0 (see code_blocks()); a whole
+## program (one with a Submission class) also gets [url=try:<n>], which puts it in the editor.
 static func to_bbcode(markup: String) -> String:
 	var out: PackedStringArray = []
 	var in_block := false
 	var opening := ""  # a block's opening tags, put before its first line so no blank line shows
 	var blocks := 0
+	var whole := false  # the block holds a whole program
+	var under_heading := false
 	for raw in markup.split("\n"):
+		if under_heading and raw.strip_edges().is_empty():
+			continue  # no gap between a heading and what it heads
+		under_heading = raw.begins_with("## ") and not in_block
 		var line := raw.replace("[", "[lb]")
 		if raw.strip_edges().begins_with("```"):
 			in_block = not in_block
 			if in_block:
 				opening = "[indent][color=%s][code]" % CODE_COLOR
+				whole = false
 			else:
-				out.append(opening + "[/code][/color]   [url=copy:%d][color=%s]Copy[/color][/url][/indent]" % [blocks, COPY_COLOR])
+				var links := "   [url=copy:%d][color=%s]Copy[/color][/url]" % [blocks, COPY_COLOR]
+				if whole:
+					links = "\n\n[url=try:%d]▸ Put this code in my editor[/url]%s" % [blocks, links]
+				out.append(opening + "[/code][/color]%s[/indent]" % links)
 				opening = ""
 				blocks += 1
 			continue
 		if in_block:
+			whole = whole or "class Submission" in line
+			var comment := line.find("//")
+			if comment >= 0:
+				line = "%s[color=%s]%s[/color]" % [line.substr(0, comment), COMMENT_COLOR, line.substr(comment)]
 			out.append(opening + line)
 			opening = ""
 			continue
@@ -283,24 +328,24 @@ static func to_bbcode(markup: String) -> String:
 static func _targets_text(move: Move) -> String:
 	match move.target:
 		Move.Target.SELF:
-			return "yourself; name no target"
+			return "only the fighter using it, so leave out `.at(...)`"
 		Move.Target.ALLY:
-			return "one ally, or yourself" if move.max_targets == 1 else "up to %d allies" % move.max_targets
+			return "one fighter on your side, the one using it included" if move.max_targets == 1 else "up to %d fighters on your side" % move.max_targets
 	if move.max_targets == 0:
-		return "none named; its args say where it lands"
-	return "one enemy" if move.max_targets == 1 else "up to %d enemies, in the order named" % move.max_targets
+		return "nobody by name, so leave out `.at(...)`; the number in `.args(...)` decides who is hit"
+	return "one enemy, by its id" if move.max_targets == 1 else "up to %d enemies, in the order named" % move.max_targets
 
 
 ## A tactic as a line, such as "`cheap_shot` at the enemy with the least hp, on every 3rd turn".
 static func _tactic_text(tactic: Tactic) -> String:
 	var line := "`%s`" % tactic.move.id
 	if tactic.move.target == Move.Target.ENEMY:
-		line += " at the enemy with the least hp" if tactic.aim == Tactic.Aim.WEAKEST else " at the first enemy in turn order"
+		line += " at whoever on your side has the least HP" if tactic.aim == Tactic.Aim.WEAKEST else " at whoever on your side acts first"
 	var when: PackedStringArray = []
 	if tactic.every > 1:
 		when.append("on every %s turn" % _ordinal(tactic.every))
 	if tactic.hp_under > 0:
-		when.append("while under %d%% of its hp" % tactic.hp_under)
+		when.append("while it has under %d%% of its HP" % tactic.hp_under)
 	line += (", " + " and ".join(when)) if not when.is_empty() else ", otherwise"
 	return line
 
@@ -310,24 +355,6 @@ static func _ordinal(n: int) -> String:
 		2: return "2nd"
 		3: return "3rd"
 	return "%dth" % n
-
-
-static func _move_facts(move: Move) -> String:
-	var facts: PackedStringArray = []
-	match move.target:
-		Move.Target.SELF:
-			facts.append("on yourself, no target")
-		Move.Target.ALLY:
-			facts.append("on %s" % ("an ally" if move.max_targets == 1 else "up to %d allies" % move.max_targets))
-		_:
-			facts.append("on %s" % ("an enemy" if move.max_targets == 1 else "up to %d enemies" % move.max_targets))
-	if not move.args.is_empty():
-		facts.append("args: %s" % ", ".join(move.args))
-	for resource: String in move.cost:
-		facts.append("costs %d %s" % [int(move.cost[resource]), resource])
-	if not move.crit_effects.is_empty():
-		facts.append("can crit")
-	return " · ".join(facts)
 
 
 ## A unit of this kind with a body drawn from EXAMPLE_SEED.

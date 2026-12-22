@@ -116,7 +116,7 @@ equals the recorded one.
 - [ ] naive loses or is clearly slower, idea wins, checked in `smoke_battle`
 - [ ] same seed gives the same battle (no randomness outside `battle.rng`)
 - [ ] winning run under ~30 student calls; `max_turns` × student units ≤ 100
-- [ ] briefing names the idea and shows one example command
+- [ ] briefing states the goal and rules and shows one example command; no text (briefing, starter, hints, Codex) gives the plan or algorithm (`docs/story.md`, standard 6)
 - [ ] starter compiles and plays; filling only its TODO wins or wins faster
 - [ ] `docs/runner.md` rows for any new body kind or crit id
 - [ ] a new monster: `codex/units/<id>.txt`, `introduces` on its first stage; `smoke_codex` passes

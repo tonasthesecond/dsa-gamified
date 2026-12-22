@@ -1,0 +1,18 @@
+# Poison, weaken, taunt
+
+Some moves leave an effect that lasts a few turns. A small icon on the fighter shows how many turns are left.
+
+- **Poison**: lose some HP at the start of every turn.
+- **Weaken**: your hits do less damage.
+- **Taunt**: enemies aim at the fighter who used it.
+
+The Cleric's {{move:cleanse|Cleanse}} removes poison and weaken from one fighter.
+
+## Check for one in code
+
+```
+Map<String, Object> statuses = (Map<String, Object>) unit.get("statuses");
+if (statuses.containsKey("poison")) {
+    // this fighter is poisoned
+}
+```

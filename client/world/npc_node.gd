@@ -40,7 +40,7 @@ static func create(new_npc: MapNpc, who: Character) -> NpcNode:
 	node._sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	node._sprite.scale = Vector2.ONE * SPRITE_SCALE
 	node.add_child(node._sprite)
-	node._label = _text(who.name, Vector2(-80, RADIUS + 4), 160)
+	node._label = _text(new_npc.place if not new_npc.place.is_empty() else who.name, Vector2(-80, RADIUS + 4), 160)
 	node.add_child(node._label)
 	node._news = _text("!", Vector2(-11, -RADIUS - 34), 22)
 	node._news.add_theme_color_override("font_color", NEWS)

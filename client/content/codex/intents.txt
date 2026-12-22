@@ -1,0 +1,14 @@
+# What enemies plan
+
+Enemies choose their move at the **start** of the turn, before anyone acts. You see it next to them as **next**, with an arrow to their target.
+
+Your code can see it too. It is a piece of text: the move, then the target.
+
+```
+String plan = (String) enemy.get("intent");   // for example "attack knight"
+if (plan.contains("cheap_shot")) {
+    // a hard hit is coming
+}
+```
+
+What you do about it is up to you.

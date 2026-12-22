@@ -411,7 +411,7 @@ func refresh() -> void:
 			node.set_state(MapNode.State.LOCKED, 0)
 	_light_new_paths()
 	var saved := Progress.location()
-	var stop := saved if nodes.has(saved) and is_reachable(saved) else campaign.stages[0].level
+	var stop := saved if nodes.has(saved) and is_reachable(saved) else campaign.start_stop()
 	# Snap only when the hero lands somewhere new (the map opening); a repaint after a walk or a talk
 	# leaves the camera gliding.
 	_place(stop, stop != at)
@@ -426,6 +426,8 @@ func info() -> Dictionary:
 	var found := {"place": "", "detail": heading, "keys": ""}
 	if npc:
 		found.place = (nodes[at] as NpcNode).character.name
+		if not npc.place.is_empty():
+			found.place = "%s: %s" % [npc.place, found.place]
 		found.keys = "Arrows/WASD or click to walk   E talks   F1 Codex"
 	else:
 		var node: MapNode = nodes[at]

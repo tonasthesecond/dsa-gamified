@@ -63,6 +63,10 @@ func _ready() -> void:
 	_draft_timer.timeout.connect(save_code)
 	add_child(_draft_timer)
 	code_panel.edited.connect(_draft_timer.start)
+	visibility_changed.connect(func() -> void: Codex.editor_open = is_visible_in_tree())
+	Codex.code_chosen.connect(func(code: String) -> void:
+		if is_visible_in_tree():
+			code_panel.use_example(code))
 	%Briefing.meta_clicked.connect(func(meta: Variant) -> void: Codex.open(str(meta)))
 	BattleRunner.progress.connect(code_panel.show_progress)
 	BattleRunner.waiting.connect(code_panel.show_waiting)
@@ -153,11 +157,20 @@ func open(level_id: String) -> void:
 	%LevelTitle.text = spec.title
 	show_next("")
 	backdrop.chapter = Content.campaign.chapter_of(level_id)
+	Progress.mark_opened(level_id)
 	%Briefing.text = briefing(spec, meet_enemies(spec))
+	Codex.refresh()
+	battle_display.show_preview(spec.create_battle().preview())
 	%Briefing.scroll_to_line(0)
 	%Hint.show()
-	_pick.call_deferred("open", {"level": level})
-	code_panel.focus_editor.call_deferred()
+	_start.call_deferred()
+
+
+## The level's opening scene, if one plays; else the keyboard goes straight to the editor.
+func _start() -> void:
+	_pick("open", {"level": level})
+	if not dialogue.active:
+		code_panel.focus_editor()
 
 
 ## Pauses the replay's autoplay (true) or resumes it (false); resuming a finished replay plays it again.
@@ -375,6 +388,7 @@ static func briefing(spec: Level, introduced: Array[String] = []) -> String:
 				seen[slot.unit] = []
 			seen[slot.unit].append(slot.id)
 	var parts: Array[String] = [_rich(spec.briefing)]
+	parts.append_array(_codex_lines(spec))
 	parts.append_array(_party_lines(spec))
 	if not seen.is_empty():
 		parts.append(_heading("Enemies"))
@@ -393,9 +407,22 @@ static func briefing(spec: Level, introduced: Array[String] = []) -> String:
 	return "\n".join(parts).strip_edges()
 
 
+## HELP FOR THIS LEVEL: links to the Codex pages this level unlocks.
+static func _codex_lines(spec: Level) -> Array[String]:
+	var lines: Array[String] = []
+	for entry in CodexPages.unlocked_by(spec.id):
+		lines.append("▸ [url=%s]%s[/url]" % [entry.id, entry.title])
+	if not lines.is_empty():
+		lines.push_front(_heading("Help for this level"))
+	return lines
+
+
 ## YOUR PARTY: who may fight (the roster, when party() is asked) with each one's skill, wage and the budget.
 static func _party_lines(spec: Level) -> Array[String]:
 	var members: Array[Recruit] = []
+	var asks_party := spec.pick_party and "party(" in FileAccess.get_file_as_string(spec.starter_code)
+	if spec.pick_party and not asks_party:
+		return []  # the first levels leave party() out, so the briefing does too
 	if spec.pick_party:
 		members = Progress.roster()
 	else:

@@ -9,3 +9,5 @@ extends Resource
 ## The level whose node this stop is joined to.
 @export var near: String = ""
 @export var position: Vector2 = Vector2.ZERO
+## The name of the place they stand in, such as "Tallow Camp"; "" for just their own name.
+@export var place: String = ""

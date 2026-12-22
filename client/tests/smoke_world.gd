@@ -22,7 +22,7 @@ func _ready() -> void:
 	var world := game.world
 	_layout(world)
 	_first_visit(game)
-	_walking(world)
+	await _walking(world)
 	await _clicking(world)
 	await _camera(world)
 	await _looking(world)
@@ -82,7 +82,7 @@ func _first_visit(game: Game) -> void:
 	Input.action_press("move_right")
 	world._process(0.0)
 	Input.action_release("move_right")
-	_check("no walking during a dialogue", [world._moving, world.at], [false, "yard"])
+	_check("no walking during a dialogue", [world._moving, world.at], [false, "ada"])
 	var shown := _dismiss(world.dialogue)
 	_check("every line is shown, then the box closes", [shown, world.dialogue.active], [arrive.lines.size(), false])
 	_check("the scene is remembered", Progress.has_seen("scene:basics.arrive"), true)
@@ -90,10 +90,18 @@ func _first_visit(game: Game) -> void:
 	_check("and not played again", world.dialogue.active, false)
 
 
-## A new player stands on the yard with nowhere to go; each clear opens the next path, and stepping into a
+## A new player stands in Ada's camp with one way to walk, to the yard; each clear opens the next path, and stepping into a
 ## new chapter plays its arrival.
 func _walking(world: WorldMap) -> void:
-	_check("fresh: the hero stands on the first level", world.at, "yard")
+	_check("fresh: the hero stands in the camp, before the first level", world.at, "ada")
+	_check("fresh: talking to Ada says where to go", Story.pick("talk", "ada").id, "ada.start")
+	Input.action_press("move_right")
+	world._process(0.0)
+	Input.action_release("move_right")
+	_check("fresh: D already walks somewhere", world._moving, true)
+	while world._moving:
+		await get_tree().process_frame
+	_check("fresh: to the yard", world.at, "yard")
 	_check("fresh: yard open, camp locked", [world.nodes.yard.state, world.nodes.camp.state],
 		[MapNode.State.OPEN, MapNode.State.LOCKED])
 	_check("fresh: no path out of the yard", [world.step(Vector2.RIGHT, false), world.at], [false, "yard"])
@@ -289,6 +297,19 @@ func _entering(game: Game) -> void:
 	_check("then the level starts", [chosen, game.current == game.battle, game.battle.level], [["ford"], true, "ford"])
 	await get_tree().process_frame
 	var battle := game.battle
+	var editor: CodeEdit = battle.code_panel.get_node("%Editor")
+	var code := editor.text
+	_check("the editor doesn't take the keyboard during it", editor.has_focus(), false)
+	_check("the field shows both sides before any code runs",
+		[battle.battle_display.card("knight") != null, battle.battle_display.card("e3") != null], [true, true])
+	editor.grab_focus()  # even if it had it
+	var line := battle.dialogue.index
+	for i in 2:  # finish typing the line, then the next one
+		_press_e(true)
+		_press_e(true, true)
+		_press_e(false)
+	_check("E moves the dialogue on and types nothing", [battle.dialogue.index, editor.text == code], [line + 1, true])
+	battle.dialogue.play(Content.scene("ford.open"))
 	_check("the battle's open scene plays", [battle.dialogue.active, battle.dialogue.text()],
 		[true, Content.scene("ford.open").line(0).text])
 	battle.get_node("%Leave").pressed.emit()
@@ -405,7 +426,7 @@ func _dev_unlock(world: WorldMap) -> void:
 	_check_contains("unlocked: the panel says so", world.describe(), "[dev]")
 	world.unlock_all = false
 	world.refresh()
-	_check("locked again: the hero is put back on an open stop", world.at, "yard")
+	_check("locked again: the hero is put back where the game starts", world.at, "ada")
 	_check("a level never cleared, behind one that isn't, is locked", world.is_open("gatehouse"), false)
 	Progress.mark_cleared("gatehouse", 9)
 	_check("a cleared level stays open even when what it needs isn't cleared", world.is_open("gatehouse"), true)
@@ -421,7 +442,7 @@ func _reload(world: WorldMap) -> void:
 	_check("and keeps the hero in place", world.at, "nest")
 
 
-## Where the hero stands survives a reload; a saved node that is locked falls back to the first level.
+## Where the hero stands survives a reload; a saved node that is locked falls back to the start.
 func _saved_place(world: WorldMap) -> void:
 	Progress.use_file(FILE)
 	_check("the node is saved", Progress.location(), "nest")
@@ -429,7 +450,7 @@ func _saved_place(world: WorldMap) -> void:
 	_check("a reload puts the hero back on it", world.at, "nest")
 	Progress.set_location("ouroboros")
 	world.refresh()
-	_check("a locked saved node falls back to the first level", world.at, "yard")
+	_check("a locked saved node falls back to where the game starts", world.at, "ada")
 
 
 ## A v1 save keeps its clears and drafts and gains a location, flags and results; v2 and v3 saves catch up.
@@ -460,8 +481,19 @@ func _dismiss(box: DialogueBox) -> int:
 		if box.index != last:
 			shown += 1
 			last = box.index
-		box._unhandled_input(_interact())
+		box._input(_interact())
 	return shown
+
+
+## The E key itself, through the viewport as a keyboard sends it.
+func _press_e(down: bool, echo: bool = false) -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_E
+	key.physical_keycode = KEY_E
+	key.unicode = KEY_E + 32 if down else 0
+	key.pressed = down
+	key.echo = echo
+	get_viewport().push_input(key)
 
 
 func _interact() -> InputEventAction:

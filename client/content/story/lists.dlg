@@ -5,133 +5,119 @@
 === lists.arrive
 @ enter lists
 ? once
-Pip is chalking squares at the mouth of a mine tunnel.
-Pip: Stop! Don't move your left foot. Chalk. Sorry, there's a hole under there I haven't marked yet.
-Pip: You're Ada's new commander? I'm Pip, a surveyor. These tunnels run right under the road to Harrow, and I'm mapping them. I'm on my fourth sheet.
-Pip: The first tunnel's full of worms, and I can't tell where one worm ends and the next one starts. And I'm terrible in a fight.
-Knight: We'd be happy to help! Where do we start?
-Pip: Through the arch behind me. I'll stand at the arch with the chalk, where I can see the way out.
-
+Someone is drawing chalk marks at the mouth of a tunnel.
+Pip: Stop! Sorry. There's a hole there. I haven't marked it yet.
+Pip: You're the new commander? I'm Pip. I make maps of these tunnels. They run right under the road to Harrow.
+Knight: Nice to meet you! What's in the tunnels?
+Pip: Worms. Big ones. I'm no good in a fight, so I've been waiting for someone like you.
+Pip: The first tunnel is right here. I'll shout from outside, if that's okay.
 # --- 2-1 Worm Burrow ---
 
 === burrow.open
 @ open burrow
 ? once
-Pip: I'll shout from the arch, if that's okay. A worm looks like one long creature, but it's a chain of links. Each link only knows the link after it, and that's all that holds the worm together.
-Cleric: So where do we hit it?
-Pip: The middle link. Hit the heart and the worm really feels it. Hit anything else and it barely notices.
-Knight: How do I find the middle of something that looks like one long creature?
-Pip: There's a trick. If you get stuck, I'll show you. For now, the briefing has what the book needs: send the value in the middle link.
+-> body:e1
+Pip: That's a worm. It's a chain of links. Each link only knows which one comes after it.
+Cleric: Where do we hit it?
+Pip: Right in the middle! Your code has to find the number in the middle link.
+Knight: Can't we just look?
+Pip: You can see it. Your code can't. It only gets the first link, and has to walk along from there.
 -> briefing
+Pip: There's a Codex page called "Follow a chain". Start with that one.
 >> tutorial.crits
-
 === burrow.first_look
 @ replay intent
 ? level burrow
 ? once
 -> body:e1
-Pip: That's its chain, drawn from the head down: a linked list. Your book gets the links shuffled, plus the head. The Codex page on worms shows how.
--> e1
-Pip: That one in the middle is the one you want. Its value is what you send.
-
+Pip: The first link is at the head end, and the arrows show which one is next. We want the number in the middle.
 === burrow.lost.first
 @ lost burrow
 ? not outcome error
 ? not outcome compile_error
 ? losses == 1
 ? once
-Pip: Oh. That didn't go well. It's fine, the worms are still in one piece, and it took me a week to get the middle right.
-
+Pip: Oh no. Okay. Put the mouse over a worm. You can see the answer we sent, and the right one next to it.
 === burrow.lost.third
 @ lost burrow
 ? not outcome error
 ? not outcome compile_error
 ? losses >= 3
 ? once
-Pip: Three tries. Okay, here's nearly all of it. Make two markers, slow and fast, and start both at the head.
-Pip: Each round, slow moves to its next link once and fast moves twice. Stop when fast has nowhere left to go. Slow is sitting on the heart.
-Pip: Then send slow's value, not its id. Print both markers each round, so you can see where they are when fast runs out.
-
+-> editor
+Pip: Let's find out where it goes wrong. Print the value of every link you stop on, in order.
+Pip: Is it the whole worm? Then walking works, and it's the choosing that's off. Try a worm with five links, then one with six.
 === burrow.lost
 @ lost burrow
 ? not outcome error
 ? not outcome compile_error
 ? losses >= 2
 ? once
-Pip: Stuck on the middle? I do it with my hands. Put two fingers on the head. One finger goes a link at a time, slow. The other goes two at a time, fast.
-Pip: When the fast finger can't take another full step, the slow one is standing in the middle. If there's an even number of links, it ends up on the second of the two middle ones, and that's the one a worm counts as its heart.
-Pip: The Codex has the walking part written out, under "Walking a linked list".
-
+-> editor
+Pip: Try it on paper! Draw a worm with five links, and put your finger on the first one. You can only move along the arrows.
+Pip: How do you know when you're in the middle? Whatever you just did, that's what the code has to do.
 === burrow.won.first
 @ won burrow
 ? once
-Pip: You found the heart every single time! It took me a week to learn that, and I still got it wrong twice.
-Pip: Thank you. I haven't been able to go in that tunnel for a year. I'm going to start the sheet there tonight.
-Pip: The pit's next, past the arch. Something in there bites its own tail, and it ate my best rope. I tied it to the head once and started walking down, and the rope ran out. The chain didn't.
-Cleric: And you ran?
-Pip: Very fast. Let's go together this time.
-
+Pip: You did it! I haven't been in that tunnel for a year!
+Pip: So, um. There's another one. The pit. Something in there bites its own tail, and it ate my best rope.
+Cleric: What did you do?
+Pip: I ran. Very fast.
 # --- 2-2 Ouroboros Pit ---
 
 === ouroboros.before
 @ before ouroboros
 ? once
-Pip: This is the pit. I've stood on this edge four times, and four times I went home.
-Pip: Everything I've lowered into it is gone. My best rope, a bucket, one boot.
-Knight: Four times is a lot of turning around.
-Pip: I'll stay up here with the chalk and shout directions. I'm not proud of that.
-
+Pip: This is the pit. I've come here four times, and I went home four times.
+Knight: You came back, though!
+Pip: I did, didn't I? I'll still wait up here.
 === ouroboros.open
 @ open ouroboros
 ? once
-Pip: Its body's a chain, like a worm's, except the tail loops back into the body. If you follow the links from the head, you never get to the end. That's what happened to my rope.
+-> body:e1
+Pip: It's a chain, like the worms. But the last link points back into the chain. So if you keep following it, you go round forever.
+Cleric: So what do we look for?
+Pip: The place where the loop starts. It's the first link you'd reach a second time. Send its id. If there's no loop, send null.
 -> briefing
-Pip: Its weak point is where the loop closes, the first link you'd reach twice. Send that link's id. If the chain turns out not to loop at all, send null.
--> editor
-Pip: There are two ways to find it. You can keep a record of every link you've visited and watch for a repeat. Or you can use slow and fast again, like with the worms, and if fast ever lands on slow, there's a loop. The Codex's Simple strategies page covers the first one, under "Remembering what you've seen".
-
+Pip: The Codex page "Spot a repeat" isn't about chains, but have a look at it anyway.
 === ouroboros.first_look
 @ replay intent
 ? level ouroboros
 ? once
 -> body:e1
-Pip: See the orange line? That's the tail's next, pointing back into the chain. The link it points at is your answer.
-
+Pip: See the orange line? That's the last link pointing back. The link it points to is the answer.
 === ouroboros.lost.first
 @ lost ouroboros
 ? not outcome error
 ? not outcome compile_error
 ? losses == 1
 ? once
-Pip: Ah. Yeah. That's about how my first four tries went too, and I was only watching. Take a look at the replay and see where the loop actually is.
-
+Pip: That's about how my first try went. Put the mouse over it to see what we sent, and what the answer was.
 === ouroboros.lost.third
 @ lost ouroboros
 ? not outcome error
 ? not outcome compile_error
 ? losses >= 3
 ? once
-Pip: Three. All right, the whole recipe. Start slow and fast at the head. Slow moves one link, fast moves two, and repeat. If fast runs into null, there's no loop, so send null.
-Pip: If they ever land on the same link, stop. Put slow back at the head and leave fast where it is. Now move both of them one link at a time. The link where they meet is where the loop starts, so send that link's id.
-
+-> editor
+Pip: Print the id of every link you visit. Then look at the drawing and follow along with your finger.
+Pip: Find the spot in that list where you'd say "stop, that's it!" How did you know? Your code needs to know the same thing.
 === ouroboros.lost
 @ lost ouroboros
 ? not outcome error
 ? not outcome compile_error
 ? losses >= 2
 ? once
-Pip: This is the part I didn't believe either. Once fast has met slow inside the loop, put one of them back at the head. Then move both of them one link at a time. Where they meet next is where the loop starts.
-Pip: Draw it out with dots and arrows. You don't need to keep a record of anything.
-
+Pip: When I'm lost in a tunnel, I ask myself one thing. Have I been here before?
+Pip: Your code can't tell yet, can it? Every link looks new to it. What would it need to keep?
 === ouroboros.won.first
 @ won ouroboros
 ? once
-Pip: You got it. You actually got it!
-Pip: It's a circle. I drew a dead end on my map, and it was a loop the whole time.
-Knight: All that time, and it was a circle.
-Pip: Don't. I'll feel that later. Right now I'm just happy.
-Pip: Go and find Bea down south, if you haven't yet. I'm going to sit here and look at the loop for a while, and maybe get my rope back, if it left any.
-
+Pip: You got it! You actually got it!
+Pip: It was a loop the whole time. No wonder my rope ran out.
+Knight: Is the rope still down there?
+Pip: Some of it. I'm going to go and look.
+Pip: If you haven't met Bea yet, she's south of the river. She knows about the gate.
 # --- Pip ---
 # The first scene that holds plays, so the later the story, the higher up it goes. His offer comes first once the burrow is clear.
 
@@ -140,45 +126,36 @@ Pip: Go and find Bea down south, if you haven't yet. I'm going to sit here and l
 ? cleared burrow
 ? not recruited pip
 ? once
-Pip: Guess where I slept last night. The burrow! First time in a year, and I didn't hear a thing.
-Pip: I'm on the fifth sheet now. It's got the whole tunnel on it, from the arch to the bend.
-Pip: I've still got a length of my second-best rope, the one that wasn't eaten, and I'm tired of drawing where you went. Let me show you what I can do with it.
-Pip: Bea pays wages from the pay chest. Mine's two a job, which is more than I ever got for drawing squares.
-Pip: Let me show you first. Three slimes and an ogre, with that rope already tied to all four. You write the orders that tell me which knot to pull.
+Pip: I slept in the burrow last night! It's so quiet now.
+Pip: I've been thinking. I don't want to only draw maps of where you went. I want to come with you.
+Pip: I still have my second-best rope. Let me show you what I can do with it.
+Pip: Three slimes and an ogre, and the rope is tied to all of them. You write the code that picks which knot I pull.
 => trial_pip
-
 === pip.hello
 @ talk pip
 ? not cleared burrow
 ? not recruited pip
 ? once
-You ask what he's drawing.
-Pip: Arrows, mostly. Each chalk mark only knows where the next tunnel is, so you can't tell the order from how they're lying on the ground. It's next, then next, then next.
-Knight: Then I follow next. Understood!
-Pip: You'd make a good surveyor. Don't tell the miners, they'd try to hire you.
-
+Pip: I'm drawing the tunnels. Every mark points to the next one.
+Knight: So I just follow the arrows?
+Pip: Exactly! Start at the first one and keep following. That's all there is to it.
 === pip.joined
 @ talk pip
 ? recruited pip
 ? not cleared ouroboros
 ? once
-Pip: I'm on your list now. Two a job, and I'll carry my own chalk. The rope's packed.
-Pip: I'll stay close to the Cleric, if she doesn't mind. She looks like she knows what to do when somebody falls in something.
-Cleric: I do. Mostly I yell first.
-
+Pip: I'm on the team! I packed the rope. And chalk. And a second chalk.
+Cleric: Stay close to me, and don't fall in anything.
 === pip.offer.again
 @ talk pip
 ? cleared burrow
 ? not recruited pip
-Pip: The offer's still open. Three slimes and an ogre, with the rope tied to all four. Whenever you want to see it work.
+Pip: Want to see what the rope can do? Three slimes and an ogre, whenever you're ready.
 => trial_pip
-
 === pip.packed
 @ talk pip
 ? recruited pip
-Pip: I'm packed. Say when.
-
+Pip: I'm ready when you are. Put "pip" in party() and I'll come.
 === pip.again
 @ talk pip
-Pip: The sheet's coming along. I'd show you, but it's not finished. The first tunnel's still full of worms, so it stops at the arch.
-Pip: Come back when they're down.
+Pip: I can't finish this map until the worms are gone. The tunnel is right there, if you want to try.

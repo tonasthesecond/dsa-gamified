@@ -1,23 +1,23 @@
 {
   "cycle_start": {
     "type": "cycle_start",
-    "description": "The id of the node where the list loops back: following next from head, the first node you reach a second time. null when the list ends (some next is null)."
+    "description": "The id of the link where the loop starts: the first one you reach a second time. null when there is no loop."
   },
-  "lowest_hp_target": {"type": "lowest_hp_target", "description": "Aim at the enemy with the least hp."},
+  "lowest_hp_target": {"type": "lowest_hp_target", "description": "Aim at the enemy with the least HP."},
   "median_of_all": {
     "type": "median_of_all",
-    "description": "The median of every value in every enemy's body; with an even count, the mean of the two middle values."
+    "description": "The median of all the numbers in all the enemies: the middle one once they are sorted. With two in the middle, add them and divide by 2."
   },
   "middle": {
     "type": "middle_value",
-    "description": "The value of the middle node, following next from head. With an even length, the second of the two middles."
+    "description": "The number in the middle link of the chain. With two in the middle, the second one."
   },
   "target_index": {
     "type": "target_index",
-    "description": "The index, counting from 0, of the body's target in its sorted values. The target is always one of the values."
+    "description": "The place of the target number in the sorted row, counting from 0."
   },
   "min_index": {
     "type": "min_index",
-    "description": "The index of the smallest value, counting from 0."
+    "description": "The place of the smallest number in the row, counting from 0."
   }
 }

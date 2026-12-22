@@ -8,52 +8,44 @@
 === mira.wait
 @ talk mira
 ? not cleared ford
-A woman in a travelling cloak sits on a boulder by the ford.
-Mira: Don't mind me. I'm watching the water. You cross first, and I'll see how it goes.
-Mira: Come and find me afterward.
-
+Someone in a cloak is sitting on a rock by the river.
+Mira: Don't mind me. I'm waiting to see if you get across.
+Mira: Come and talk to me when you do.
 === mira.hello
 @ talk mira
 ? cleared ford
 ? once
 ? not recruited mira
-Mira hops down from her boulder.
-Mira: You're the one who beat the wraiths. Mira, hedge-mage, for hire. My last two employers had me dry by the second fight.
-Knight: Dry of what?
-Mira: Mana. It's a purse. Every spell comes out of it, it refills slowly, and when it's empty I'm just standing there with my hands out.
-Mira: So I want someone who checks the purse before giving orders. Two a job. Show me you can count.
+Mira: You beat the wraiths. Not bad. I'm Mira, I'm a mage, and I'm looking for work.
+Knight: What happened to your last job?
+Mira: They kept telling me to cast spells when I had no mana left. So I stood there and did nothing.
+Mira: I want someone who checks first.
 >> mira.offer
-
 === mira.offer
 @ talk mira
 ? not recruited mira
-Mira: Here's the test. A golem. It won't hit back, but it has 64 HP, and you get ten turns. Keep me casting, and don't run me dry.
-Mira: If you can't keep one mage in mana for ten turns, you won't manage it for three people at once.
+Mira: Here's a test. One golem. It doesn't hit back, but it's tough. You have ten turns, and you only get me.
+Mira: Don't let me run out of mana.
 => trial_mira
-
 === mira.joined
 @ talk mira
 ? recruited mira
-Mira: I'm on your list. Two a job. Put "mira" in party() when you want me, and I'll be counting.
-Mira: And if something big keeps hitting us, I can cast Chill. Two mana. It hits one enemy and weakens it: that enemy's hits do 40% less for two turns. It costs me the turn I'd spend on Fireball, so save it for when it matters.
-
+Mira: Put "mira" in party() when you want me along.
+Mira: I also know Chill. It costs 2 mana, and it makes one enemy hit 40% weaker for two turns. Good against something big.
 === trial_mira.open
 @ open trial_mira
 ? once
 -> mira
-Mira: My mana is kept in my kit. You read it with self.get("kit"), and the stub already pulls the number out. I start with two out of six.
-Mira: Fireball costs three. I get one back at the start of each turn, and Meditate gives me two more.
+Mira: See the number under my health? That's my mana. I start with 2, and I get 1 back every turn.
+Mira: Fireball costs 3. Meditate gives me 2 more.
 -> editor
-Mira: So check my mana before you decide. Under three, Meditate. Otherwise, Fireball. A Fireball without the mana fizzles, and that turn is wasted.
-
+Mira: Your code already reads my mana. It just doesn't do anything with it. That part's yours.
 === trial_mira.fizzle
 @ replay fizzle
 ? level trial_mira
 ? once
 -> mira
-Mira: That's what I was talking about. I didn't have the mana, so nothing happened and the turn got spent.
-Mira: Nothing broke. A wrong skill order costs you the turn and that's it.
-
+Mira: That's what I meant. I didn't have enough mana, so nothing happened and the turn was wasted.
 === trial_mira.lost.third
 @ lost trial_mira
 ? not outcome error
@@ -61,8 +53,9 @@ Mira: Nothing broke. A wrong skill order costs you the turn and that's it.
 ? outcome out_of_turns
 ? losses >= 3
 ? once
-Mira: Third time. It's one if. If mana is under 3, return Command.use("meditate"). Otherwise, return the fireball order you already have.
-
+-> editor
+Mira: Get some paper and plan my first five turns by hand. My mana at the start of each one, and what I should do with it.
+Mira: Then look at how you chose. That's what the code is missing.
 === trial_mira.lost.method
 @ lost trial_mira
 ? not outcome error
@@ -71,79 +64,62 @@ Mira: Third time. It's one if. If mana is under 3, return Command.use("meditate"
 ? losses >= 2
 ? once
 -> editor
-Mira: Print my mana at the top of decide and compare it with the replay. Find the first turn it was under 3 and the book still sent Fireball. That's the turn to fix.
-
+Mira: Print my mana at the top of decide(). Next to each number, write down what you told me to do. Would you have spent it that way?
 === trial_mira.lost
 @ lost trial_mira
 ? not outcome error
 ? not outcome compile_error
 ? outcome out_of_turns
 ? once
-Mira: Ten turns and the golem's still standing. It never even swung at me, so it's not about surviving. Something in my casting went wrong. Watch the replay for where I stopped.
--> editor
-
+Mira: Ten turns, and it's still standing. I wasted some of them. Watch the replay for turns where nothing happened.
 === trial_mira.won
 @ won trial_mira
 ? once
-Mira: Down in {turns} turns, and I never ran dry. You count. I'm in.
-Mira: Two a job, like I said. Don't spend me on trash.
+Mira: {turns} turns, and I never ran out. You checked first. I like that.
+Mira: I'm in.
 >> tutorial.party
-
 # --- Wren ---
 
 === wren.wait
 @ talk wren
 ? not cleared pecking_order
-Wren sits very still on a stack of crates by the road.
-Wren: Clear the field first. I'll watch.
-Wren: Then we can talk.
-
+Someone sits very still on a stack of crates.
+Wren: Clear the field first. Then we can talk.
 === wren.hello
 @ talk wren
 ? cleared pecking_order
 ? once
 ? not recruited wren
-Wren watches you come up the road.
-Wren: I watched the field. You looked at all of them first. Most people don't.
-Cleric: What do most people do?
-Wren: Go for the nearest. I loose four arrows a turn. In the wrong order, they're wasted.
-Wren: I make every arrow myself. I don't waste them.
-Wren: I want someone who works out the order before the first one goes.
-Knight: How do you know which comes first?
-Wren: Count their HP. Then rank them.
-Wren: I'm the most expensive on your list. Three a job.
-Wren: Show me you can rank before you act, and I'll shoot for you.
+Wren: I watched you fight. You looked at all of them before you picked one.
+Cleric: Doesn't everyone?
+Wren: No. Most people hit whoever is closest.
+Wren: I'm Wren. I shoot four arrows a turn, but only in the right order. I need someone who can work out that order.
 >> wren.offer
-
 === wren.offer
 @ talk wren
 ? not recruited wren
 Wren: Four slimes. Five turns. Only me.
 Wren: Show me.
 => trial_wren
-
 === wren.joined
 @ talk wren
 ? recruited wren
-Wren: I'm on your list. Three a job. Put "wren" in party() when you want me.
-Wren: I'll be at the back. I see more from there.
-
+Wren: Put "wren" in party() when you want me. I cost three.
+Wren: I'll stand at the back. I can see everyone from there.
 === trial_wren.open
 @ open trial_wren
 ? once
--> briefing
-Wren: Volley looses up to four arrows at the ids you name, in the order you name them.
-Wren: There's one condition. Each target has to have at least as much HP as the one before it. The first one that doesn't stops the volley, and the arrows after it stay in the quiver.
+-> enemies
+Wren: Volley shoots up to four arrows, at the targets you name, in your order.
+Wren: Each target needs at least as much health as the one before. If not, I stop shooting.
 -> editor
-Wren: So byHp() has to give them back sorted, lowest HP first, and the stub names the first four. Their HP changes after every volley, so don't reuse an old order.
-
+Wren: So sort them by health, lowest first. That's what byHp() is for. The rest is written.
 === trial_wren.partial
 @ replay fizzle
 ? level trial_wren
 ? once
 -> wren
-Wren: It stopped. That target had less HP than the one before it, so everything after it stayed in the quiver. Check your sort.
-
+Wren: I stopped. That target had less health than the one before it. The order was wrong.
 === trial_wren.lost.third
 @ lost trial_wren
 ? not outcome error
@@ -151,9 +127,9 @@ Wren: It stopped. That target had less HP than the one before it, so everything 
 ? outcome out_of_turns
 ? losses >= 3
 ? once
-Wren: Third time. Copy the list, then sort the copy. Compare two enemies by their HP, and the lower one goes ahead. List.sort with a comparator works, and so does a swap loop. The Codex has the comparator under "Sorting".
-Wren: Return the sorted copy. The stub already names the first four.
-
+-> editor
+Wren: Check two things. Does byHp() return the list you sorted, or a different one? And which end is lowest?
+Wren: The Codex page "Sort a list" sorts by something else. Read how it compares.
 === trial_wren.lost.method
 @ lost trial_wren
 ? not outcome error
@@ -162,43 +138,39 @@ Wren: Return the sorted copy. The stub already names the first four.
 ? losses >= 2
 ? once
 -> editor
-Wren: Print the sorted ids with each one's HP beside it. Find the arrow that stopped the volley, and compare its HP with the one before it. If it's lower, the sort is wrong.
-
+Wren: Print each enemy's id and health after you sort. Read down the list. Health should never go down.
 === trial_wren.lost
 @ lost trial_wren
 ? not outcome error
 ? not outcome compile_error
 ? outcome out_of_turns
 ? once
-Wren: The volley stopped early. Watch which arrow it was.
--> editor
-
+Wren: I stopped early. Watch the replay and see which arrow was the last one.
 === trial_wren.won
 @ won trial_wren
 ? once
-Wren: Four arrows, four hits. Nothing wasted, nothing shot twice. I'll come.
+Wren: Four arrows, four hits. Good.
+Wren: I'll come with you.
 >> tutorial.party
-
 # --- Pip's trial (his offer is in lists.dlg) ---
 
 === trial_pip.open
 @ open trial_pip
 ? once
 -> pip
-Pip: That's my spare rope, already tied to all four. The stub pulls it out of my kit and goes after the strongest enemy, and ropeIndex() is the part that's missing.
-Pip: The rope's a chain, like a worm's. Start at the head, follow next, stop at null. The nodes are shuffled again, so don't read them from the top. Each knot also says which enemy it's tied to.
+Pip: That's my rope! It's tied to all four of them. When I pull a knot, whoever is tied to it gets hit.
+-> e4
+Pip: The ogre is the scary one, so let's get it first.
 -> editor
-Pip: To pull one, order Command.use("pull").args(k), where k is how many knots along from the head. The head itself is 0. The stub does that for you once ropeIndex() hands it a k.
-Pip: The ogre hits hard, so its knot's the one to pull first.
-
+Pip: ropeIndex() has to tell me which knot to pull. Start at the head and count. The first knot is 0, then 1, and so on.
+Pip: It's a chain, like the worms. Same trick!
 === trial_pip.fizzle
 @ replay fizzle
 ? level trial_pip
 ? once
 -> pip
-Pip: Nothing happened! Either the rope isn't that long, or whoever was on that knot is already down.
-Pip: A pulled knot comes off, so everything behind it moves up by one. Count again from the head every turn, starting at 0.
-
+Pip: Nothing happened! Either there's no knot there, or whoever was on it is already down.
+Pip: When I pull a knot, it comes off the rope. So count again from the start every time.
 === trial_pip.lost.third
 @ lost trial_pip
 ? not outcome error
@@ -206,9 +178,9 @@ Pip: A pulled knot comes off, so everything behind it moves up by one. Count aga
 ? outcome out_of_turns
 ? losses >= 3
 ? once
-Pip: Three. Okay. Start k at 0 and cur at the rope's head. While the knot at cur isn't tied to your target, add one to k and move cur to its next. If cur ever becomes null, return -1. When you stop, return k.
-Pip: Look each knot up in nodes by its id, the same way you did with the worm. The Codex has the walk under "Walking a linked list".
-
+-> editor
+Pip: Let's test it! Print what ropeIndex() returns for every enemy, e1 to e4. Then count the knots in the drawing.
+Pip: Are they all wrong, or only some? And what do you get for somebody who isn't on the rope?
 === trial_pip.lost.method
 @ lost trial_pip
 ? not outcome error
@@ -217,20 +189,17 @@ Pip: Look each knot up in nodes by its id, the same way you did with the worm. T
 ? losses >= 2
 ? once
 -> editor
-Pip: Print k and the knot you stopped on. If that knot isn't tied to the ogre, your count has gone wrong somewhere, and it's usually an off-by-one at the head.
-
+Pip: Print k and the id of the knot you stopped on. Is it tied to the ogre? If you're off by one, check that you start counting at 0.
 === trial_pip.lost
 @ lost trial_pip
 ? not outcome error
 ? not outcome compile_error
 ? outcome out_of_turns
 ? once
-Pip: Did the ogre last too long? It hits hard, so the knot you pull first matters. Watch which one the rope pulled.
--> editor
-
+Pip: We ran out of time. Watch which knot I pulled first. Was it the ogre's?
 === trial_pip.won
 @ won trial_pip
 ? once
-Pip: You pulled it! Right on the ogre's knot!
-Pip: I'm coming. And I'll bring the rope.
+Pip: That was the right knot! Did you see the ogre's face?
+Pip: I'm coming with you. And so is the rope.
 >> tutorial.party

@@ -1,0 +1,47 @@
+# Follow a chain
+
+**The idea:** start at the first link and keep going to the next one until there isn't one.
+
+In this example `lastValue` walks the whole chain and returns the number in the **last** link.
+
+```
+import dsagame.api.Command;
+import dsagame.api.Strategy;
+import java.util.*;
+
+public class Submission implements Strategy {
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> decide(Map<String, Object> state) {
+        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
+        Map<String, Object> target = enemies.get(0);
+        Map<String, Object> body = (Map<String, Object>) target.get("body");
+        return Command.use("attack").at((String) target.get("id")).crit(lastValue(body));
+    }
+
+    @SuppressWarnings("unchecked")
+    static int lastValue(Map<String, Object> body) {
+        Map<String, Object> nodes = (Map<String, Object>) body.get("nodes");
+        String here = (String) body.get("head");          // start at the first link
+        int value = 0;
+        while (here != null) {                            // null means the chain ended
+            Map<String, Object> link = (Map<String, Object>) nodes.get(here);
+            value = ((Number) link.get("value")).intValue();
+            here = (String) link.get("next");             // step to the next link
+        }
+        return value;
+    }
+}
+```
+
+## How it works
+
+- `nodes` holds every link by its id, in no useful order. Only `next` tells you which comes after which.
+- `here` is a bookmark. It holds the id of the link you are looking at.
+
+Take care: if the chain loops, this never ends. See {{seen|Spot a repeat}}.
+
+## Make it yours
+
+This one stops at the end. You can't jump to any other link, because you don't know how long the chain is. What could you find out, or keep track of, while you walk?
+
+You can walk a chain more than once, and you can have more than one bookmark.

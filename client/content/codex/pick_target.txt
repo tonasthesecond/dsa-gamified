@@ -1,0 +1,40 @@
+# Pick a target
+
+**The idea:** compare every enemy and keep the one you want most.
+
+In this example the team always hits the **strongest** enemy.
+
+```
+import dsagame.api.Command;
+import dsagame.api.Strategy;
+import java.util.*;
+
+public class Submission implements Strategy {
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> decide(Map<String, Object> state) {
+        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
+        return Command.use("attack").at((String) strongest(enemies).get("id"));
+    }
+
+    static Map<String, Object> strongest(List<Map<String, Object>> enemies) {
+        Map<String, Object> pick = enemies.get(0);            // start with the first enemy
+        for (Map<String, Object> enemy : enemies) {
+            int strength = ((Number) enemy.get("strength")).intValue();
+            int best = ((Number) pick.get("strength")).intValue();
+            if (strength > best) {                            // this one is stronger
+                pick = enemy;
+            }
+        }
+        return pick;
+    }
+}
+```
+
+## How it works
+
+- `pick` is the best choice so far. It is a whole enemy, not only its id.
+- After the loop, every enemy has been compared.
+
+## Make it yours
+
+Who do you want to hit? Find the line that decides who gets picked, and work out what it should say instead.

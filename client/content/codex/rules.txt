@@ -1,0 +1,21 @@
+# Level rules
+
+Some levels have a rule of their own. The briefing shows it in yellow, next to **RULE**. There are two kinds.
+
+## Rules about who you pick
+
+You send nothing extra. The game looks at which enemy you aimed at. On Pecking Order, hitting the enemy with the least HP does more damage.
+
+## Rules that want an answer
+
+You add the answer to your order, with the rule's name:
+
+```
+return Command.use("attack").at("e1").rule("median", 5.5);
+```
+
+A crit and a rule can go on the same order:
+
+```
+return Command.use("attack").at("e1").crit(4).rule("median", 5.5);
+```

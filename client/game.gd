@@ -32,6 +32,7 @@ func show_title() -> void:
 ## Shows the world map, freshly painted from Progress, and the chapter's intro if it is new.
 func show_world() -> void:
 	world.refresh()
+	Codex.refresh()
 	_show(world)
 	world.greet()
 

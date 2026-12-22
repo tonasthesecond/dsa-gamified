@@ -1,0 +1,41 @@
+# Spot a repeat
+
+**The idea:** keep a note of everything you have come across. Before you add something, check if it is already there.
+
+In this example `hasTwins` tells you if two enemies have the same amount of health.
+
+```
+import dsagame.api.Command;
+import dsagame.api.Strategy;
+import java.util.*;
+
+public class Submission implements Strategy {
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> decide(Map<String, Object> state) {
+        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
+        System.out.println("twins: " + hasTwins(enemies));
+        return Command.use("attack").at((String) enemies.get(0).get("id"));
+    }
+
+    static boolean hasTwins(List<Map<String, Object>> enemies) {
+        Set<Integer> seen = new HashSet<>();              // the numbers so far
+        for (Map<String, Object> enemy : enemies) {
+            int hp = ((Number) enemy.get("hp")).intValue();
+            if (seen.contains(hp)) {                      // we had this one before
+                return true;
+            }
+            seen.add(hp);
+        }
+        return false;                                     // no repeats
+    }
+}
+```
+
+## How it works
+
+- A `Set` is a collection that never holds the same thing twice. `contains` tells you if something is already in it.
+- The check comes before the `add`. The other way round, everything would look like a repeat.
+
+## Make it yours
+
+A set can hold text too: `Set<String>`. What are you looking for a repeat of? And when you find one, what do you want to know about it?

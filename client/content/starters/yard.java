@@ -3,9 +3,10 @@ import dsagame.api.Strategy;
 import java.util.Map;
 
 public class Submission implements Strategy {
-    // EDIT HERE: return what the Knight does this turn, e.g. Command.use("attack").at("e1").
+    // The game runs this on each of the Knight's turns and does what it returns.
     public Map<String, Object> decide(Map<String, Object> state) {
-        // EDIT HERE: replace pass with your command.
+        // EDIT HERE: change the line under this to
+        // return Command.use("attack").at("e1");
         return Command.use("pass");
     }
 }

@@ -5,6 +5,8 @@ extends Resource
 @export var chapters: Array[Chapter] = []
 @export var stages: Array[CampaignStage] = []
 @export var npcs: Array[MapNpc] = []
+## The stop a new player stands on: a level or npc id; "" for the first stage.
+@export var start: String = ""
 
 
 ## True when every level `level_id` requires is cleared; a level outside the campaign is always open.
@@ -33,6 +35,11 @@ func chapter_of(stop_id: String) -> Chapter:
 		if chapter.id == found.chapter:
 			return chapter
 	return null
+
+
+## Where a new player stands, and where the hero goes back to when their saved stop is locked.
+func start_stop() -> String:
+	return start if not start.is_empty() else stages[0].level
 
 
 ## The stops joined to this one by a path: for a level, the levels it requires, the levels that require it

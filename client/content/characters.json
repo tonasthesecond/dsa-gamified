@@ -3,13 +3,13 @@
     "name": "You",
     "look": "Hero",
     "color": "#e8e8f0",
-    "about": "The Lantern Company's new commander. Never fights: writes the order book the party follows. Never speaks on screen; the others talk to you directly and react to what the book made them do."
+    "about": "The Lantern Company's new commander. Never fights: writes the Java code the party follows. Never speaks on screen; the others talk to you directly and react to what the code made them do."
   },
   "knight": {
     "name": "Knight",
     "look": "Knight",
     "color": "#8fb0ff",
-    "about": "Voice: sincere, literal, upbeat. Does exactly what the order book says and reports it without blame; the joke is the gap between what was written and what was meant, never him being stupid. Loyal to the commander and the cleric. Never sarcastic, never guesses, never complains. Modern casual speech."
+    "about": "Voice: sincere, literal, upbeat. Does exactly what the code says and reports it without blame; the joke is the gap between what was written and what was meant, never him being stupid. Loyal to the commander and the cleric. Never sarcastic, never guesses, never complains. Modern casual speech."
   },
   "cleric": {
     "name": "Cleric",

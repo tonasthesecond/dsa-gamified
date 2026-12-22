@@ -19,9 +19,9 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) enemy.get("id")).crit(indexOf(values, target));
     }
 
-    // EDIT HERE: write this method. Return the index of target in the sorted values (counting from 0). It is always there. Halve the range each step.
+    // EDIT HERE: write this method. Return the index of target in the sorted values (counting from 0). It is always there.
     static int indexOf(List<Object> values, int target) {
-        // int v = ((Number) values.get(mid)).intValue();
+        // int v = ((Number) values.get(i)).intValue();
         // EDIT HERE: replace this return with the index you found.
         return 0;
     }

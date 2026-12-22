@@ -1,4 +1,5 @@
 {
+  "start": "ada",
   "chapters": [
     {"id": "basics", "title": "1. Basics", "idea": "orders, targets, keeping your side alive", "color": "#332b1f"},
     {"id": "lists", "title": "2. Lists", "idea": "pointers and cycles", "color": "#1c3024"},
@@ -16,7 +17,7 @@
     {"level": "mimic_row", "chapter": "arrays", "position": [1040, 160], "requires": ["gatehouse"], "introduces": ["mimic_row"]}
   ],
   "npcs": [
-    {"id": "ada", "near": "camp", "position": [-260, 170]},
+    {"id": "ada", "near": "yard", "position": [-780, 0], "place": "Tallow Camp"},
     {"id": "pip", "near": "burrow", "position": [260, -330]},
     {"id": "bea", "near": "nest", "position": [260, 330]},
     {"id": "mira", "near": "ford", "position": [0, 170]},

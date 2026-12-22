@@ -1,44 +1,51 @@
-# The state
+# What your code can see
 
-Every time the game calls `decide`, it hands you one `Map<String, Object>` called the state. It describes the whole battle as it stands right now, and it looks like this:
+`state` holds the whole fight. You take things out of it by name, with `.get("name")`.
 
-```
-{"turn": 1,
- "self":    {"id": "knight", "name": "Knight", "hp": 34, "maxHp": 34, ...},
- "allies":  [ ...your units, self included... ],
- "enemies": [ ...units still standing... ],
- "rules":   [ ...the level's questions... ]}
-```
+- `state.get("self")`: the fighter whose turn it is.
+- `state.get("allies")`: a list of your team, `self` included.
+- `state.get("enemies")`: a list of the enemies still standing, fastest first.
+- `state.get("turn")`: the turn number.
 
-The lists are in turn order, fastest first. Every unit in them looks like this:
+## One fighter
 
-```
-{"id": "e3", "name": "Wraith", "unit": "wraith",
- "hp": 11, "maxHp": 11, "strength": 2, "magic": 3, "speed": 7,
- "guard": 0, "statuses": {}, "intent": "drain cleric",
- "moves": [{"id": "attack", "name": "Attack", "description": "...",
-            "target": "enemy", "targets": 1}, ...],
- "body": null, "crit": null, "kit": null}
-```
+Each fighter, friend or enemy, has these:
 
-- `intent` is the command that an enemy has planned for its turn. It chooses at the start of the turn, before anyone acts, so you get to see what's coming.
-- `guard` is a shield: the amount of damage the unit soaks up before its `hp` (health left) is touched. A unit with 0 `hp` is down.
-- `statuses` maps each status on a unit to `{"turns", "amount"}`: `poison` (loses `amount` hp at the start of each turn), `weaken` (its hits do `amount`% less), `taunt` (enemies aim at it). It's `{}` when the unit has none.
-- `body` is a monster's data structure, and `crit` is the question about it (`{"id", "description"}`). Both are `null` for units that don't have one.
-- For each move, `target` says who it can be aimed at (`enemy`, `ally` or `self`), and `targets` says the most ids it takes.
+- `"id"`: its short name, such as `"e1"`.
+- `"hp"` and `"maxHp"`: health now, and full health.
+- `"strength"`, `"magic"`, `"speed"`.
+- `"guard"`: see {{guard|Guard}}.
+- `"statuses"`: see {{statuses|Poison, weaken, taunt}}.
+- `"intent"`: see {{intents|What enemies plan}}.
+- `"body"`: only on some monsters. See {{crits|Crits}}.
 
-## Reading it in Java
+## Lines to copy
 
-Everything in the state is a Map, a List, a String, a number, a Boolean or `null`. Whole numbers can arrive as `Integer` or `Long`, and other numbers as `Double`, so the safe way to read a number is through `Number`:
+Java needs to be told what kind of thing comes out. That is the part in brackets. Copy the line and change the name in quotes.
+
+The list of enemies:
 
 ```
-Map<String, Object> self = (Map<String, Object>) state.get("self");
-int hp = ((Number) self.get("hp")).intValue();
 List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
 ```
 
-If you read a key that isn't there, it throws an error that names the key, so use `containsKey` for keys that might be missing. Also, those casts will make Java complain, so add `@SuppressWarnings("unchecked")` above `decide` to quiet the warnings.
+The first enemy, and its id:
 
-## Rules
+```
+Map<String, Object> first = enemies.get(0);
+String id = (String) first.get("id");
+```
 
-Some levels have rules, and each one is described as `{"id", "description", "answer"}`. When `answer` is true, you answer the rule by adding `.rule(id, value)` to your command. When `answer` is false, the game judges the rule from your move alone (for example, from whom you chose to attack), so there's nothing extra to send.
+A number, such as HP:
+
+```
+int hp = ((Number) first.get("hp")).intValue();
+```
+
+Look at everyone in a list, one by one:
+
+```
+for (Map<String, Object> enemy : enemies) {
+	System.out.println(enemy.get("id"));
+}
+```

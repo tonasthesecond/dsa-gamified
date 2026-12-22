@@ -1,0 +1,35 @@
+{
+  "pages": [
+    {"id": "orders", "group": "Start here", "unlock": ["yard"]},
+    {"id": "turns", "group": "Start here", "unlock": ["yard"]},
+    {"id": "errors", "group": "Start here", "unlock": ["yard"]},
+    {"id": "self", "group": "Start here", "unlock": ["camp"]},
+    {"id": "state", "group": "Start here", "unlock": ["ford"]},
+    {"id": "java", "group": "Start here", "unlock": ["burrow", "nest"]},
+    {"id": "intents", "group": "How fights work", "unlock": ["camp"]},
+    {"id": "statuses", "group": "How fights work", "unlock": ["camp"]},
+    {"id": "guard", "group": "How fights work", "unlock": ["ford"]},
+    {"id": "crits", "group": "How fights work", "unlock": ["burrow", "nest"]},
+    {"id": "party", "group": "How fights work", "unlock": ["burrow", "nest"]},
+    {"id": "rules", "group": "How fights work", "unlock": ["pecking_order"]},
+    {"id": "skills", "group": "How fights work", "unlock": ["trial_mira", "trial_pip", "trial_wren"]},
+    {"id": "roles", "group": "Example programs", "unlock": ["camp"]},
+    {"id": "choose", "group": "Example programs", "unlock": ["ford"]},
+    {"id": "walk", "group": "Example programs", "unlock": ["burrow"]},
+    {"id": "seen", "group": "Example programs", "unlock": ["ouroboros"]},
+    {"id": "best", "group": "Example programs", "unlock": ["nest"]},
+    {"id": "pick_target", "group": "Example programs", "unlock": ["pecking_order"]},
+    {"id": "sorting", "group": "Example programs", "unlock": ["gatehouse", "trial_wren"]},
+    {"id": "halving", "group": "Example programs", "unlock": ["mimic_row"]}
+  ],
+  "moves": {
+    "attack": ["yard"],
+    "pass": ["yard"],
+    "smite": ["camp"],
+    "heal": ["camp"],
+    "cleanse": ["camp"],
+    "block": ["ford"],
+    "cleave": ["ford"],
+    "taunt": ["ford"]
+  }
+}

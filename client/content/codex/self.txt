@@ -1,0 +1,18 @@
+# Whose turn is it?
+
+All your fighters share one `decide()`. To give them different orders, first ask who is acting.
+
+```
+Map<String, Object> self = (Map<String, Object>) state.get("self");
+if (self.get("id").equals("cleric")) {
+    // only the Cleric gets here
+}
+```
+
+- `state` is everything your code can see about the fight.
+- `state.get("self")` is the fighter whose turn it is.
+- `self.get("id")` is that fighter's id: `"knight"` or `"cleric"`.
+
+Compare text with `.equals(...)`, not `==`.
+
+See it in a full program: {{roles|A job for each fighter}}.

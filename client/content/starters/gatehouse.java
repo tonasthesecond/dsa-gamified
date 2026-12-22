@@ -20,7 +20,7 @@ public class Submission implements Strategy {
         return Command.use("attack").at((String) enemies.get(0).get("id")).rule("median", median(all));
     }
 
-    // EDIT HERE: write this method. Return the median of the values: sort a copy, take the middle one (the mean of the middle two if the count is even).
+    // EDIT HERE: write this method. Return the median of the values (the mean of the middle two if the count is even).
     static double median(List<Integer> all) {
         // int v = all.get(i);
         // EDIT HERE: replace this return with the median.

@@ -1,6 +1,6 @@
 {
   "title": "3-4 Mimic Row",
-  "briefing": "Goal: beat each mimic by finding its target number in its sorted row. Its crit (a bonus hit) is the index of that number: its place in the row, counting from 0.\n\nWrite: `indexOf(values, target)`: return that index. Binary search is the intended method: check the middle, throw away the half the target cannot be in, and repeat. A plain scan also passes, but binary search is the skill this level practises.\nYou get: `values`, the sorted row, and `target`, the number to find.\nReturn: `.crit(index)` on your attack.",
+  "briefing": "Goal: beat the mimics. Each one is a sorted row of numbers, and its weak spot is one number in it, the `target`.\n\nWhat to do: write `indexOf(values, target)` so it returns the place of `target`, counting from 0. The row is sorted, so you can find it without looking at every number.\n\nThe rest is done: the code already attacks and sends your answer as the crit.",
   "starter_code": "starters/mimic_row.java",
   "rng_seed": 107,
   "max_turns": 50,

@@ -161,6 +161,7 @@ stage in `content/campaign.json`.
 }
 ```
 
+- The briefing gives the goal, the rules and the API, never the plan or the algorithm ([story.md](story.md), standard 6).
 - In the briefing, `` `backticks` `` and `"quoted"` words show as code.
 - Same code + same level = same battle: all randomness comes from `rng_seed`.
 - Keep a winning run under ~30 `decide` calls (turns × student units) and
@@ -207,7 +208,7 @@ Knight: I can taunt. For two turns they'd have to aim at me.
 
 ## A Codex page
 
-A written page is `content/codex/<id>.txt` (it appears under Basics); a
+A written page is `content/codex/<id>.txt` (list it in `codex/index.json` with its group and the levels that unlock it); a
 monster's worked example is `content/codex/units/<unit id>.txt`, added under
 the generated part of its page. Move pages and monster numbers are generated
 from the JSON; don't write them.
@@ -233,4 +234,6 @@ Map<String, Object> self = (Map<String, Object>) state.get("self");
   and can't be linked.
 - A new monster's page opens itself the first time its level opens if the
   stage lists it in `introduces`.
+- An example program shows a technique on a **different** problem from the level that unlocks it, so pasting it
+  or changing one word never solves the level; "Make it yours" asks questions, it doesn't list the changes.
 - The Codex's search box finds a page by any word in its title or text.

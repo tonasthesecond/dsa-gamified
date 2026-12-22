@@ -1,0 +1,27 @@
+# When it goes wrong
+
+Losing is normal. Here is how to find out why.
+
+## A red line in the editor
+
+Java could not read your code, so there was no fight. Look at the red line and the one above it. Usually it is one of these:
+
+- a missing `;` at the end of a line
+- a missing `"` or `)`
+- a `{` that never gets its `}`
+
+## The fight ran, but you lost
+
+- Press **Step** to watch one action at a time.
+- Under the editor you can see what your code returned for each action.
+- Find the first action that surprises you. Fix that one, then run again.
+
+## See what your code sees
+
+Print anything you are unsure about:
+
+```
+System.out.println("enemies: " + state.get("enemies"));
+```
+
+Then press **Output** under the editor during the replay.

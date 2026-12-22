@@ -209,6 +209,12 @@ func reset_to_starter() -> void:
 	_replace_code(level_starter)
 
 
+## Puts an example's code in the editor; Ctrl+Z brings the player's back.
+func use_example(code: String) -> void:
+	_replace_code(code)
+	focus_editor()
+
+
 ## Replaces the code as one undoable edit, caret at the top.
 func _replace_code(text: String) -> void:
 	_editor.begin_complex_operation()

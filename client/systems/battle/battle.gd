@@ -141,6 +141,16 @@ func run() -> BattleResult:
 	return _end(max_turns, false, OUT_OF_TURNS)
 
 
+## The spawn events of everyone in the level's own line-up, for showing the field before any code runs.
+## Only on a battle that will not be run: it draws kits from `rng`.
+func preview() -> Array:
+	for unit in combatants:
+		if unit.unit.kit != null:
+			unit.kit = unit.unit.kit.generate(self, unit)
+	_spawn_all()
+	return battle_log.events
+
+
 # --- Queries ---
 
 

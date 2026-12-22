@@ -1,5 +1,5 @@
 extends Node
-## Plays the fixture submissions and every level's starter code through the server; `-- --record` rewrites the fixtures. Exits 1 if a starter does not build and play.
+## Plays the fixture submissions, every level's starter code and the Codex's example programs through the server; `-- --record` rewrites the fixtures. Exits 1 if a starter or an example does not build and play.
 
 const CASES := [
 	["smoke", "res://tests/fixtures/Submission.java", "res://tests/fixtures/smoke.json"],
@@ -45,7 +45,7 @@ func _ready() -> void:
 			var file := FileAccess.open(case[2], FileAccess.WRITE)
 			file.store_string(JSON.stringify(envelope, "", false) + "\n")
 			print("  recorded ", case[2])
-	var failures := await _starters()
+	var failures := await _starters() + await _codex_programs()
 	DirAccess.remove_absolute(PROGRESS_FILE)
 	Progress.use_file(Progress.DEFAULT_PATH)
 	get_tree().quit(1 if failures > 0 else 0)
@@ -72,6 +72,25 @@ func _starters() -> int:
 			else "FAIL: %s" % (outcome[1] if outcome[0] == "failed" else envelope)])
 		if not fine:
 			failures += 1
+	return failures
+
+
+## Every whole program in the Codex compiles, and plays the levels that unlock its page with no error.
+func _codex_programs() -> int:
+	var failures := 0
+	for entry: Dictionary in Content.codex_index.pages:
+		for code: String in CodexPages.written_page(entry.id, entry.group).code:
+			if not "class Submission" in code:
+				continue
+			for level_id: String in entry.unlock:
+				BattleRunner.submit(code, level_id)
+				var outcome: Array = await _next_outcome()
+				var envelope: Dictionary = outcome[1] if outcome[0] == "ok" else {}
+				var result: Variant = envelope.get("result")
+				var fine: bool = envelope.get("status") == "ok" and result != null and result.error == ""
+				print("codex %s on %s: %s" % [entry.id, level_id, "ok, won=%s" % result.won if fine else "FAIL: %s" % [outcome]])
+				if not fine:
+					failures += 1
 	return failures
 
 

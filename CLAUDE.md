@@ -33,8 +33,8 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   "Start server" button on the title and battle header runs `server/`'s `./gradlew run`,
   stopped when the game quits), `BattleRunner`, `HoverUI`, `Progress`
   (save file: clears, wins/losses, drafts, the map stop stood on, scenes seen),
-  `Codex` (the reference overlay, F1; pages from `systems/codex_pages.gd`: written, one per move, one per
-  monster met; search; `{{move:<id>|text}}`/`{{unit:<id>|text}}` links; a level's enemies are
+  `Codex` (the reference overlay, F1; pages from `systems/codex_pages.gd`: written, one per move grouped by
+  character, one per monster met; `content/codex/index.json` says which level unlocks each; unread count; search; `{{move:<id>|text}}`/`{{unit:<id>|text}}` links; a level's enemies are
   "met", and a stage's `introduces` marks a monster NEW in the briefing, its name a Codex link),
   `Content` (loads `client/content/`; `Content.level(id)`, `.unit`, `.move`,
   `.problem`, `.character`, `.campaign`, `.scenes()`, `.errors`).
@@ -42,7 +42,7 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   `campaign.json` (chapters, stages with position and `requires`, npcs),
   `characters.json`, `recruits.json` (who can fight: unit, starts or trial, wage),
   `problems.json`, `levels/` `units/` `moves/` `*.json`,
-  `starters/*.java`, `codex/*.txt` (Codex pages; `codex/units/<unit>.txt` adds a worked example), `story/*.dlg` (every line anyone says: triggers, conditions,
+  `starters/*.java`, `codex/*.txt` (Codex pages, unlocked by `codex/index.json`; whole programs in them are run by `smoke_submit`; `codex/units/<unit>.txt` adds a worked example), `story/*.dlg` (every line anyone says: triggers, conditions,
   `-> focus`, `>> next`, `=> level` to start a fight from the map), `art/units/*.txt` 16×16 and `art/icons/*.txt` 8×8 sprites
   (`#` ink, other letters `art/palette.txt` colours). Later roots override file by file: `user://content`, `-- --content <dir>`;
   Ctrl+R reloads in debug builds. JSON keys are the Resource's exported properties;

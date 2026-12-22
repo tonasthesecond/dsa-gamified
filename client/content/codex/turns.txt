@@ -1,0 +1,11 @@
+# Turns and winning
+
+A fight is a series of turns. In one turn, every fighter still standing acts **once**, and the one with the highest speed goes first.
+
+- **HP** is health. At 0 HP a fighter is out.
+- **You win** when every enemy is out.
+- **You lose** when your whole team is out, or when the turns run out. The counter at the top right shows how many you have.
+
+## When does my code run?
+
+`decide()` runs once for each of **your** fighters, every turn. With two fighters and three turns, that is six runs. Enemies choose for themselves.

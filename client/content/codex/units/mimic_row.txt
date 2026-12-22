@@ -1,3 +1,5 @@
-## What to work out
+## Working it out
 
-The crit is the index of the target in a sorted row. Checking every value works but is slow on long rows. Because the row is sorted, one comparison with the middle value rules out half of what is left. "Halving a sorted range" in the "Simple strategies" page describes the idea.
+The answer is the **place** of `target` in the row, counting from 0. The row is sorted, so you don't have to look at every number.
+
+Start with the example program {{halving|Search by halving}}.

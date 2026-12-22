@@ -1,6 +1,6 @@
 {
   "title": "2-2 Ouroboros Pit",
-  "briefing": "Goal: beat the ouroboros. Its body is a linked list whose tail may loop back to an earlier link. Its crit (a bonus hit) is the id of the link where that loop starts, or `null` if the list ends.\n\nWrite: `cycleStart(body)`: walk from the head and return the id of the first node you reach a second time, or `null` if the list ends. Walking `next` forever on a loop never reaches the end, so remember where you have been.\nYou get: `body`, with its `head` and `nodes`.\nReturn: `.crit(id)`, or `.crit(null)`, on your attack.",
+  "briefing": "Goal: beat the ouroboros. Its body is a chain, but the last link may point back to an earlier one and make a loop.\n\nWhat to do: write `cycleStart(body)` so it returns the id of the link where the loop starts. That is the first link you reach a second time. If there is no loop, return `null`.\n\nTake care: on a loop, \"keep going until `null`\" never stops.\n\nThe rest is done: the code already attacks and sends your answer as the crit.",
   "starter_code": "starters/ouroboros.java",
   "rng_seed": 106,
   "max_turns": 50,

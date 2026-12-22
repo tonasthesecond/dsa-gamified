@@ -1,0 +1,33 @@
+# Choose between two moves
+
+**The idea:** look at something in the fight, then use `if` to pick an order.
+
+In this example every fighter blocks on the first turn and attacks after that. It shows how to write a choice, and it is not a good plan.
+
+```
+import dsagame.api.Command;
+import dsagame.api.Strategy;
+import java.util.*;
+
+public class Submission implements Strategy {
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> decide(Map<String, Object> state) {
+        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
+        int turn = ((Number) state.get("turn")).intValue();
+
+        if (turn == 1) {
+            return Command.use("block");
+        }
+        return Command.use("attack").at((String) enemies.get(0).get("id"));
+    }
+}
+```
+
+## How it works
+
+- The part in brackets after `if` is a question with a yes or no answer. You can compare numbers with `<`, `>` and `==`.
+- The check comes **before** the attack. Once a `return` runs, nothing after it does.
+
+## Make it yours
+
+The turn number is only one thing you can ask about. {{state|What your code can see}} lists the rest, for you, your allies and your enemies. What would you want to know before giving an order?

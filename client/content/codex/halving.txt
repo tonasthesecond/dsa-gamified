@@ -1,0 +1,42 @@
+# Search by halving
+
+**The idea:** if things are in order, one look in the middle tells you which half to throw away. Repeat with what is left.
+
+In this example there is no row. `root` finds the largest whole number whose square is not over a limit, by guessing.
+
+```
+import dsagame.api.Command;
+import dsagame.api.Strategy;
+import java.util.*;
+
+public class Submission implements Strategy {
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> decide(Map<String, Object> state) {
+        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
+        System.out.println("root of 200: " + root(200));
+        return Command.use("attack").at((String) enemies.get(0).get("id"));
+    }
+
+    static int root(int limit) {
+        int low = 0;                             // never too big
+        int high = limit + 1;                    // always too big
+        while (high - low > 1) {                 // while there is something between them
+            int guess = (low + high) / 2;
+            if (guess * guess <= limit) {
+                low = guess;                     // not too big: forget everything below
+            } else {
+                high = guess;                    // too big: forget everything above
+            }
+        }
+        return low;
+    }
+}
+```
+
+## How it works
+
+Every guess removes half of what is left. 15 possibilities take about 4 guesses. A million take about 20.
+
+## Make it yours
+
+In a sorted row, what are you guessing: a number, or a place? What does one look tell you, and what can you forget after it? When can you stop?

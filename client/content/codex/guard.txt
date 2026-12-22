@@ -1,0 +1,11 @@
+# Guard
+
+Guard is a shield in front of HP. Damage uses up the guard first, and only what is left over hurts.
+
+A fighter with 6 guard who takes a 10 damage hit loses 4 HP.
+
+- `Command.use("block")` gives a fighter guard.
+- Guard disappears when that fighter's next turn comes.
+- Enemies can guard too.
+
+In code, `unit.get("guard")` is how much a fighter has. It is 0 when there is none.

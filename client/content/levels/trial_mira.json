@@ -1,6 +1,6 @@
 {
   "title": "Trial: Mira",
-  "briefing": "Goal: keep Mira casting until the golem falls, within 10 turns. The golem has 64 HP and never hits back. Fireball costs 3 mana. Without enough mana it fizzles, and that turn is wasted.\n\nWrite: `decide()`: each turn, choose one of Mira's moves based on her mana. See the Codex page for each move.\nYou get: `state`, with Mira as `self`. Her mana is in `self.get(\"kit\")`.\nReturn: a command for Mira, such as `Command.use(\"fireball\").at(\"e1\")` or `Command.use(\"meditate\")`.",
+  "briefing": "Goal: beat the golem within 10 turns with Mira alone. It has 64 HP and never hits back.\n\nFireball costs 3 mana. Without enough mana it does nothing and the turn is lost. Meditate gives 2 mana back, and 1 comes back by itself every turn.\n\nWhat to do: in `decide()`, choose her move for each turn. The code already reads `mana` for you. Her moves are `Command.use(\"fireball\").at(\"e1\")` and `Command.use(\"meditate\")`.",
   "starter_code": "starters/trial_mira.java",
   "rng_seed": 201,
   "max_turns": 10,

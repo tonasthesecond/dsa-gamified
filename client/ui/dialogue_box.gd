@@ -29,6 +29,8 @@ var _dialogue: Dialogue
 var _cast: Dictionary = {}  # speaker id -> their Control
 var _top := false
 var _typing: Tween
+## True from a press of `interact` until it is let go: holding it types nothing into the editor under the box.
+var _held := false
 
 
 func _ready() -> void:
@@ -102,11 +104,23 @@ func speaker() -> String:
 	return %Speaker.text
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if active and event.is_action_pressed("interact"):
+## Before the GUI sees it, so a focused code editor or button never takes the box's keys.
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key and key.is_command_or_control_pressed():
+		return  # Ctrl+Enter is Submit's
+	if _held and event.is_action("interact"):
+		if key and key.echo:
+			get_viewport().set_input_as_handled()
+			return
+		_held = false
+	if not active or not is_visible_in_tree():
+		return
+	if event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
+		_held = key != null
 		advance()
-	elif active and event.is_action_pressed("menu"):
+	elif event.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled()
 		skip()
 

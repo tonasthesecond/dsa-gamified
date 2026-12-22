@@ -37,6 +37,13 @@ func card(id: String) -> UnitCard:
 	return _cards.get(id)
 
 
+## Puts the units of these spawn events on an empty stage, before there is a battle to replay.
+func show_preview(spawns: Array) -> void:
+	_on_reset()
+	for event: Dictionary in spawns:
+		_on_spawned(event)
+
+
 # --- Events ---
 
 func _on_reset() -> void:

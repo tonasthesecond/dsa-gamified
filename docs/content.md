@@ -15,13 +15,14 @@ skills), which the files name by type.
 
 ```
 content/
-  campaign.json      chapters (id, title, idea, color), stages (level, chapter, position, requires, introduces), npcs
+  campaign.json      chapters (id, title, idea, color), stages (level, chapter, position, requires, introduces), npcs (near, position, place), start (where a new player stands)
   characters.json    who speaks: name, look (a sprite), color, about (notes for writers)
   recruits.json      who can fight: unit, starts or trial, wage, skill line
   problems.json      crit and rule questions by id: {"type": ..., "description": ...}
   levels/<id>.json   moves/<id>.json   units/<id>.json
   starters/<id>.java the editor's starting code per level
   story/*.dlg        every scene: chapter arrivals, npcs, tutorials, reactions
+  codex/index.json   which level unlocks each Codex page and move
   codex/*.txt        the Codex's written pages; codex/units/<unit>.txt adds to a monster's page
   art/palette.txt    the shared sprite colours
   art/units/*.txt    art/icons/*.txt
@@ -110,22 +111,26 @@ lines are never news.
 
 The `Codex` autoload (F1, or the Codex button on the title, the map and the
 battle header) pauses the game and shows a reference. Pages come from
-`CodexPages` (`systems/codex_pages.gd`), listed under three groups:
+`CodexPages` (`systems/codex_pages.gd`). They are written for someone who has
+never used documentation: one idea a page, plain words, full programs. Groups:
 
-- **Basics**: the written pages, `content/codex/<id>.txt`. `strategy`,
-  `functions` (copy-ready snippets), `recipes`, `state`, `moves` and `java`
-  come first, then any other file. `moves` has no
-  file: it is built from every move (its name, id, description and facts:
-  targets, args, cost, "can crit"), each name linking to that move's own page.
-- **Moves**: one page per move the player can meet: every recruit's moves,
-  every level's shared moves, and the moves of monsters met. A page gives the
-  description, targets, cost, args, whether it crits, its skill's question,
-  who knows it, and the `Command` that uses it; a monster-only move says it is
-  seen as an `intent`.
-- **Monsters**: one per monster met, built from its unit file: numbers, moves
-  (linked to their pages), "How it fights" (its `tactics`, in words), its body
-  with an example drawn from a fixed seed, its crit with that example's real
-  answer, then `content/codex/units/<unit>.txt` (a worked example).
+- **Start here**, **How fights work**, **Example programs**: the written pages,
+  `content/codex/<id>.txt`. `codex/index.json` gives each its group, its order
+  and the levels that `unlock` it (opening any one of them does); a file it
+  doesn't list goes under "More", always open. An example program solves a
+  *neighbour* of the level's problem and ends in "Make it yours", so the level's
+  answer is never printed. `smoke_submit` compiles and plays every one.
+- **Moves everyone has**, **Knight's moves**, **Cleric's moves**...: one page a
+  move, grouped by the recruit whose move it is. `index.json`'s `moves` says
+  when each unlocks; a move it leaves out comes with its recruit's trial.
+- **Monsters**: one per monster met, built from its unit file: numbers, moves,
+  how it picks one (its `tactics`, in words), its body with an example drawn
+  from a fixed seed, its crit with that example's real answer, then
+  `content/codex/units/<unit>.txt` (where to start).
+
+A page not read yet has a dot, and the Codex buttons count them. The briefing's
+"Help for this level" links the pages that level unlocks. A code block with a
+whole `Submission` class gets a "Put this code in my editor" link (Ctrl+Z undoes it).
 
 The search box above the list keeps only the pages whose title or text holds
 what is typed (any case); Enter opens the first match.
@@ -137,7 +142,7 @@ the clipboard), and **links** `{{page id|text}}`, which show `text` and open
 that page when clicked: `move:<move id>` (`{{move:heal|Heal}}`), `unit:<unit id>`
 (`{{unit:worm|the Worm}}`, a page only once the Worm is met), or a written
 page's id (`{{state|The state}}`). `#anchor` after the id scrolls to a heading,
-lower case with `_` between words (`{{state#reading_it_in_java|...}}`). Square
+lower case with `_` between words (`{{state#one_fighter|...}}`). Square
 brackets stay text, so Java's `int[]` needs nothing.
 
 Opening a level meets every enemy kind in it (`Progress.has_met`, a `met:<unit>`

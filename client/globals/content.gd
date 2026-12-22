@@ -19,6 +19,9 @@ var roots: PackedStringArray = []
 ## "<file>: <what>" for every mistake found by the last load.
 var errors: Array[String] = []
 var campaign: Campaign = Campaign.new()
+## codex/index.json: {"pages": [{id, group, unlock}], "moves": {id: unlock}}; `unlock` lists level ids, and
+## opening any of them unlocks the page.
+var codex_index: Dictionary = {}
 
 var _extra_roots: PackedStringArray = []
 var _levels: Dictionary = {}  # id -> Level
@@ -225,6 +228,7 @@ func _load_all() -> void:
 	var built := builder.build("Campaign", _json("campaign.json", {}), "campaign.json") as Campaign
 	campaign = built if built else Campaign.new()
 	errors.append_array(builder.errors)
+	codex_index = _json("codex/index.json", {})
 
 	var parser := StoryParser.new()
 	for file in list("story", "dlg"):
@@ -286,6 +290,9 @@ func _check() -> void:
 	for file in list("codex/units", "txt"):
 		if not _units.has(file.get_basename()):
 			errors.append("codex/units/%s: there is no units/%s.json" % [file, file.get_basename()])
+	if not campaign.start.is_empty() and campaign.stage(campaign.start) == null and campaign.npc(campaign.start) == null:
+		errors.append("campaign.json: start \"%s\" is not a stage or an npc" % campaign.start)
+	_check_codex()
 	for npc in campaign.npcs:
 		if character(npc.id) == null:
 			errors.append("campaign.json: npc \"%s\" is not in characters.json" % npc.id)
@@ -318,6 +325,23 @@ func _check() -> void:
 		_check_scene(found, chapter_ids, seen_ids)
 		if found.triggers.is_empty() and not reached.has(found.id):
 			errors.append("%s: scene \"%s\" has no \"@ trigger\" and no \">>\" leads to it, so it never plays" % [found.source, found.id])
+
+
+## The Codex index names only pages, moves and levels that exist.
+func _check_codex() -> void:
+	var unlocks := {}
+	for entry: Dictionary in codex_index.get("pages", []):
+		unlocks["page \"%s\"" % entry.get("id", "")] = entry.get("unlock", [])
+		if resolve("codex/%s.txt" % entry.get("id", "")).is_empty():
+			errors.append("codex/index.json: page \"%s\" has no codex/%s.txt" % [entry.get("id", ""), entry.get("id", "")])
+	for id: String in codex_index.get("moves", {}):
+		unlocks["move \"%s\"" % id] = codex_index.moves[id]
+		if not _moves.has(id):
+			errors.append("codex/index.json: no move \"%s\"" % id)
+	for what: String in unlocks:
+		for level_id: String in unlocks[what]:
+			if not _levels.has(level_id):
+				errors.append("codex/index.json: %s unlocks at \"%s\", which is not in levels/" % [what, level_id])
 
 
 ## True when a "? recruited <id>" condition names no recruit.

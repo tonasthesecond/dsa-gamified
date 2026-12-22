@@ -106,6 +106,16 @@ func meet(unit_id: String) -> void:
 	mark_seen("met:" + unit_id)
 
 
+## True once the player has opened this level's battle screen (or cleared it, in an older save).
+func has_opened(level_id: String) -> bool:
+	return has_seen("opened:" + level_id) or is_cleared(level_id)
+
+
+## Remembers opening this level, which unlocks its Codex pages.
+func mark_opened(level_id: String) -> void:
+	mark_seen("opened:" + level_id)
+
+
 ## True once this recruit has joined by winning their trial.
 func has_recruited(id: String) -> bool:
 	return _data.recruited.has(id)
