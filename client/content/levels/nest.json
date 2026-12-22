@@ -1,0 +1,26 @@
+{
+  "title": "3-1 Swarm Nest",
+  "briefing": "Goal: beat the swarms. Each swarm's crit (a bonus hit) is the index of its smallest number: its place in the row, counting from 0. Swarms also poison. The cleric's Cleanse removes poison, and poison can kill a unit left without help.\n\nWrite: `minIndex(values)`: return the index of the smallest value. Start your minimum at `values.get(0)`, not at 0, because the numbers can be any size.\nYou get: `values`, the swarm's numbers in order.\nReturn: `.crit(index)` on your attack.\n\nParty: before the fight, `party()` picks who fights. Return the ids you want from `scouting.get(\"roster\")`. A wage is what a recruit costs per job. The budget is the most wages you may spend, here 6, so the total wage of your picks must fit it.",
+  "starter_code": "starters/nest.java",
+  "rng_seed": 103,
+  "max_turns": 50,
+  "pick_party": true,
+  "budget": 6,
+  "shared_moves": ["pass", "block"],
+  "sides": [
+    {
+      "team": "hero",
+      "controller": "student",
+      "units": [{"id": "knight", "unit": "knight"}, {"id": "cleric", "unit": "cleric"}]
+    },
+    {
+      "team": "enemy",
+      "controller": "tactics",
+      "units": [
+        {"id": "e1", "unit": "swarm"},
+        {"id": "e2", "unit": "swarm"},
+        {"id": "e3", "unit": "swarm"}
+      ]
+    }
+  ]
+}

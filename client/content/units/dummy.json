@@ -1,0 +1,5 @@
+{
+  "name": "Dummy",
+  "stats": {"hp": 12, "speed": 0},
+  "moves": ["pass"]
+}

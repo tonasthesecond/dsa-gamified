@@ -2,6 +2,22 @@
 
 [ext_resource type="Script" uid="uid://bqphg6c71slqh" path="res://ui/code_panel.gd" id="1"]
 
+[sub_resource type="StyleBoxFlat" id="bar"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.105, 0.105, 0.135, 1)
+border_color = Color(0.27, 0.27, 0.33, 1)
+border_width_top = 1
+
+[sub_resource type="StyleBoxFlat" id="error"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.3, 0.08, 0.08, 1)
+
 [node name="CodePanel" type="Control" unique_id=1793647429]
 layout_mode = 3
 anchors_preset = 15
@@ -18,78 +34,135 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 0
 
-[node name="Editor" type="TextEdit" parent="VBox" unique_id=330384199]
+[node name="Editor" type="CodeEdit" parent="VBox" unique_id=330384199]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-text = "import dsagame.api.Strategy;
+scroll_past_end_of_file = true
+caret_blink = true
+highlight_current_line = true
+draw_tabs = true
+gutters_draw_line_numbers = true
+indent_use_spaces = true
+indent_automatic = true
+auto_brace_completion_enabled = true
+auto_brace_completion_highlight_matching = true
+text = "import dsagame.api.Command;
+import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Return a command: the move, then who it hits.
- *   \"attack e1\"   \"cleave e1 e2\"   \"heal cleric\"   \"block\"   \"pass\"
+ *   Command.use(\"attack\").at(\"e1\")   Command.use(\"heal\").at(\"cleric\")   Command.use(\"pass\")
  */
 public class Submission implements Strategy {
     @SuppressWarnings(\"unchecked\")
-    public String decide(Map<String, Object> state) {
+    public Map<String, Object> decide(Map<String, Object> state) {
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get(\"enemies\");
-        return \"attack \" + enemies.get(0).get(\"id\");
+        return Command.use(\"attack\").at((String) enemies.get(0).get(\"id\"));
     }
 }
 "
 
-[node name="Bar" type="HBoxContainer" parent="VBox" unique_id=938411720]
-layout_mode = 2
-
-[node name="Submit" type="Button" parent="VBox/Bar" unique_id=773166711]
+[node name="Error" type="Label" parent="VBox" unique_id=57598979]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Submit"
+theme_override_colors/font_color = Color(1, 0.75, 0.72, 1)
+theme_override_styles/normal = SubResource("error")
+autowrap_mode = 3
 
-[node name="Spinner" type="ProgressBar" parent="VBox/Bar" unique_id=1017669930]
+[node name="Bar" type="PanelContainer" parent="VBox" unique_id=938411720]
+layout_mode = 2
+theme_override_styles/panel = SubResource("bar")
+
+[node name="Row" type="HBoxContainer" parent="VBox/Bar" unique_id=938411721]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Submit" type="Button" parent="VBox/Bar/Row" unique_id=773166711]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+tooltip_text = "Compile your code and play the fight (Ctrl+Enter)"
+theme_type_variation = &"AccentButton"
+text = "▶ Submit"
+
+[node name="Spinner" type="ProgressBar" parent="VBox/Bar/Row" unique_id=1017669930]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 6)
 layout_mode = 2
 size_flags_vertical = 4
 show_percentage = false
 indeterminate = true
 editor_preview_indeterminate = false
 
-[node name="Status" type="Label" parent="VBox/Bar" unique_id=1017669931]
+[node name="Status" type="Label" parent="VBox/Bar/Row" unique_id=1017669931]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"MutedLabel"
 text = "Compiling…"
 
-[node name="Replay" type="HBoxContainer" parent="VBox/Bar" unique_id=1054161544]
+[node name="Replay" type="HBoxContainer" parent="VBox/Bar/Row" unique_id=1054161544]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/separation = 6
 
-[node name="Step" type="Button" parent="VBox/Bar/Replay" unique_id=1664100448]
+[node name="Pause" type="Button" parent="VBox/Bar/Row/Replay" unique_id=1664100440]
 unique_name_in_owner = true
 layout_mode = 2
+tooltip_text = "Pause or resume the fight (F6)"
+text = "⏸ Pause"
+
+[node name="Step" type="Button" parent="VBox/Bar/Row/Replay" unique_id=1664100448]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Show the next event, pausing the fight (F7)"
 text = "Step"
 
-[node name="Skip" type="Button" parent="VBox/Bar/Replay" unique_id=1508836031]
+[node name="Speed" type="OptionButton" parent="VBox/Bar/Row/Replay" unique_id=1664100441]
 unique_name_in_owner = true
 layout_mode = 2
+tooltip_text = "How fast the fight plays"
+
+[node name="Skip" type="Button" parent="VBox/Bar/Row/Replay" unique_id=1508836031]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Jump to the result (F8)"
 text = "Skip to end"
 
-[node name="Reset" type="Button" parent="VBox/Bar/Replay" unique_id=1808470799]
+[node name="Reset" type="Button" parent="VBox/Bar/Row/Replay" unique_id=1808470799]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Reset"
+tooltip_text = "Watch the fight again from the start (F4)"
+text = "Replay"
 
-[node name="Leave" type="Button" parent="VBox/Bar" unique_id=1290354871]
+[node name="SaveFile" type="Button" parent="VBox/Bar/Row" unique_id=1290354880]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 10
-text = "Leave"
+tooltip_text = "Save your code as Submission.java: a backup, or to open in your own IDE"
+text = "Save .java"
 
-[node name="Error" type="Label" parent="VBox" unique_id=57598979]
+[node name="OpenFile" type="Button" parent="VBox/Bar/Row" unique_id=1290354881]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(13, 13)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
-autowrap_mode = 3
+tooltip_text = "Load a Submission.java into the editor (it replaces what is there)"
+text = "Open .java"
+
+[node name="ResetCode" type="Button" parent="VBox/Bar/Row" unique_id=1290354882]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Put this level's starter code back (asks first; Ctrl+Z in the editor undoes it)"
+text = "Reset to starter"
+
+[node name="Keys" type="Label" parent="VBox/Bar/Row" unique_id=1290354872]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Ctrl+/: comment or uncomment lines
+Tab / Shift+Tab: indent or unindent the selection
+Ctrl+wheel, Ctrl+= / Ctrl+-: text size (Ctrl+0 resets)"
+mouse_filter = 1
+theme_type_variation = &"MutedLabel"
+text = "Shortcuts (hover)"

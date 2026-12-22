@@ -1,0 +1,8 @@
+{
+  "name": "Swallow",
+  "description": "Hit one enemy for 150% of your strength, and heal yourself by what landed.",
+  "effects": [
+    {"type": "damage", "percent": 150},
+    {"type": "heal", "on_user": true, "from_context": "damage"}
+  ]
+}

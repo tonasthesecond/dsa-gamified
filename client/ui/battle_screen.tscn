@@ -1,0 +1,201 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://wps7wpwkcoro" path="res://ui/battle_screen.gd" id="1"]
+[ext_resource type="Script" uid="uid://daaotw8cp2yuj" path="res://systems/replay_system.gd" id="2"]
+[ext_resource type="Script" path="res://ui/battle_display.gd" id="3"]
+[ext_resource type="PackedScene" uid="uid://tkt2547dbj1f" path="res://ui/code_panel.tscn" id="4"]
+[ext_resource type="Script" path="res://ui/server_button.gd" id="5"]
+[ext_resource type="Script" path="res://ui/spotlight.gd" id="6"]
+[ext_resource type="PackedScene" path="res://ui/dialogue_box.tscn" id="7"]
+[ext_resource type="Script" path="res://ui/codex_button.gd" id="codex_btn"]
+
+[sub_resource type="StyleBoxFlat" id="side"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.105, 0.105, 0.135, 1)
+border_color = Color(0.27, 0.27, 0.33, 1)
+border_width_left = 1
+
+[node name="BattleScreen" type="Control" unique_id=302041875]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1548669719]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.07, 0.07, 0.09, 1)
+
+[node name="ReplaySystem" type="Node" parent="." unique_id=1728871074]
+script = ExtResource("2")
+
+[node name="BattleDisplay" type="Node" parent="." unique_id=1335447693 node_paths=PackedStringArray("stage")]
+script = ExtResource("3")
+stage = NodePath("../Layout/Stage")
+
+[node name="Layout" type="VBoxContainer" parent="." unique_id=420000110]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="Header" type="PanelContainer" parent="Layout" unique_id=420000111]
+layout_mode = 2
+theme_type_variation = &"BarPanel"
+
+[node name="Row" type="HBoxContainer" parent="Layout/Header" unique_id=420000112]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Leave" type="Button" parent="Layout/Header/Row" unique_id=1290354871]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Back to the map (Esc). Your code is kept."
+text = "◂ Map"
+
+[node name="LevelTitle" type="Label" parent="Layout/Header/Row" unique_id=420000113]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeaderLabel"
+vertical_alignment = 1
+
+[node name="Next" type="Button" parent="Layout/Header/Row" unique_id=420000121]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+tooltip_text = "Straight on to the next level. Your code is kept."
+theme_type_variation = &"AccentButton"
+
+[node name="CodexButton" type="Button" parent="Layout/Header/Row" unique_id=420000120]
+layout_mode = 2
+focus_mode = 0
+script = ExtResource("codex_btn")
+
+[node name="ServerButton" type="Button" parent="Layout/Header/Row" unique_id=420000117]
+layout_mode = 2
+script = ExtResource("5")
+
+[node name="TurnLabel" type="Label" parent="Layout/Header/Row" unique_id=420000102]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+
+[node name="Stage" type="Control" parent="Layout" unique_id=583139937]
+custom_minimum_size = Vector2(0, 230)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Columns" type="HBoxContainer" parent="Layout/Stage" unique_id=1014186212]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = 16.0
+offset_right = -32.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HeroColumn" type="VBoxContainer" parent="Layout/Stage/Columns" unique_id=1457177441]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Spacer" type="Control" parent="Layout/Stage/Columns" unique_id=888918755]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="EnemyColumn" type="VBoxContainer" parent="Layout/Stage/Columns" unique_id=1152245441]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Banner" type="Label" parent="Layout/Stage" unique_id=857027923]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 10.0
+offset_bottom = 48.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0.07, 0.07, 0.09, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Layout/Stage" unique_id=420000114]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -24.0
+offset_right = 260.0
+offset_bottom = 24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 15
+text = "Write the code that picks each move, then press Submit (Ctrl+Enter).
+The fight plays out here. F1 explains the moves and monsters."
+horizontal_alignment = 1
+
+[node name="Bottom" type="HSplitContainer" parent="Layout" unique_id=420000115]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.4
+theme_override_constants/separation = 0
+
+[node name="CodePanel" parent="Layout/Bottom" unique_id=716229672 instance=ExtResource("4")]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Side" type="PanelContainer" parent="Layout/Bottom" unique_id=420000116]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("side")
+
+[node name="Briefing" type="RichTextLabel" parent="Layout/Bottom/Side" unique_id=420000101]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 2
+bbcode_enabled = true
+selection_enabled = true
+
+[node name="Spotlight" type="Control" parent="." unique_id=420000118]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("6")
+
+[node name="DialogueBox" parent="." unique_id=420000119 instance=ExtResource("7")]

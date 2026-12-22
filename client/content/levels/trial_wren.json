@@ -1,0 +1,50 @@
+{
+  "title": "Trial: Wren",
+  "briefing": "Goal: beat the four slimes within 5 turns. `volley` fires up to four arrows at the targets you name, in the order you name them. It stops at the first target with less HP than the one before it.\n\nWrite: `byHp(enemies)`: return the enemies sorted by HP, lowest first.\nYou get: `enemies`, every enemy still standing.\nReturn: a volley with the first four ids of that sorted list. The stub does this part once `byHp` is written.",
+  "starter_code": "starters/trial_wren.java",
+  "rng_seed": 214,
+  "max_turns": 5,
+  "recruits": "wren",
+  "shared_moves": [
+    "pass",
+    "block"
+  ],
+  "sides": [
+    {
+      "team": "hero",
+      "controller": "student",
+      "units": [
+        {
+          "id": "wren",
+          "unit": "archer"
+        }
+      ]
+    },
+    {
+      "team": "enemy",
+      "controller": "telegraph",
+      "units": [
+        {
+          "id": "e1",
+          "unit": "slime",
+          "bonus_max_hp": 6
+        },
+        {
+          "id": "e2",
+          "unit": "slime",
+          "bonus_max_hp": 6
+        },
+        {
+          "id": "e3",
+          "unit": "slime",
+          "bonus_max_hp": 6
+        },
+        {
+          "id": "e4",
+          "unit": "slime",
+          "bonus_max_hp": 6
+        }
+      ]
+    }
+  ]
+}

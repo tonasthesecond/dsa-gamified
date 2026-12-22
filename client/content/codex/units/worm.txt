@@ -1,0 +1,9 @@
+## How the book sees it
+
+The replay draws the chain from the head down, but `body` doesn't arrive in that order. `body.get("nodes")` is a Map from each node's id to the node, in no particular order, like a box of rope tipped out. `body.get("head")` is the id of the first node. Each node has a `"value"` and a `"next"` (the next node's id, or null at the tail). The order exists only in the `next` links, so start at `head` and follow them.
+
+## What to work out
+
+The crit (a bonus hit, when your answer is right) is the value in the middle node. You can only reach nodes by following `next` from `head`, so the middle isn't a lookup. There are two ordinary ways to get there: count the nodes first and walk again, or move two pointers at different speeds. Pick one. If the length is even, take the second of the two middle nodes.
+
+Walking a list is shown in the "Simple strategies" page.

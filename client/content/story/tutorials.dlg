@@ -1,0 +1,124 @@
+# Lessons that turn up wherever they first apply: crits, errors, losses, the first heal.
+# Level files sort before this one, so a level's own scene for a moment wins over these.
+
+# --- Crits ---
+
+# Reached through ">>" from the first level with a crit monster (burrow.open, nest.open).
+# The cleric and knight say it, since they are in every fight.
+=== tutorial.crits
+? once
+Cleric: One thing before we start. Everything out here has a weak point. Answer its question right and we hit it harder. The scouts call that a crit.
+Knight: If the answer's right, I hit half again as hard!
+Cleric: You send the answer with the attack, like Command.use("attack").at("e1").crit(4). A wrong answer just means no bonus, so send your best guess every time.
+-> editor
+Cleric: The stub already sends an answer with the attack. What's missing is the function that works it out, and the briefing names it. Writing that is the whole level.
+
+=== tutorial.first_crit
+@ replay answer
+? event question crit
+? event right true
+? once
+-> target
+Knight: That one hit harder than usual!
+Cleric: That's what a right answer buys you.
+
+=== tutorial.first_miss
+@ replay answer
+? event question crit
+? event right false
+? once
+-> target
+Cleric: No crit. The answer was wrong, so it was just a regular hit. We didn't lose anything else.
+Cleric: Hover over it and you can see what we sent and what it wanted. The mistake is in your function, so that's where the fix goes.
+Knight: I swung exactly where I was told.
+Cleric: I know you did. The swing wasn't the wrong part.
+
+=== tutorial.reroll
+@ replay body
+? once
+-> body:target
+Cleric: Its shape changed after that hit. Work the answer out fresh, don't reuse the old one.
+
+# --- Your side ---
+
+=== tutorial.first_heal
+@ replay heal
+? event move heal
+? once
+-> target
+Knight: I feel better already.
+Cleric: That's the idea. A heal stops at full HP, so don't spend one on someone who's nearly full.
+
+=== tutorial.first_guard
+@ replay guard
+? not seen ford.fade
+? once
+-> target
+Knight: So it's a shield that wears off?
+Cleric: A guard soaks up damage before any of it reaches HP, and it's gone at that unit's next turn.
+
+# --- When things go wrong ---
+
+=== tutorial.compile_error
+@ lost *
+? outcome compile_error
+? once
+-> error
+Ada: Nobody even fought. The compiler checks the book before it goes down, and it wouldn't accept this one.
+-> editor
+Ada: The red line is where it got lost. Usually it's a missing semicolon or quote, or a bracket that never got closed, and the real slip is often the line just above.
+
+=== tutorial.runtime_error
+@ lost *
+? outcome error
+? once
+-> error
+Cleric: The orders just stopped partway through the fight.
+Ada: The book threw an exception, and that counts as a loss. The message says what happened and usually where.
+Ada: The usual suspects are a null where you expected a Map, or an index past the end of a list. Add a System.out.println to see what you're holding. It shows up under the editor during the replay.
+
+=== tutorial.out_of_turns
+@ lost *
+? outcome out_of_turns
+? not level trial_mira
+? not level trial_wren
+? not level trial_pip
+? once
+-> turn
+Ada: Out of turns. The orders aren't wrong, they're slow. Reread the briefing for something that makes each hit count for more, like a crit or hitting the weakest target.
+
+=== tutorial.party_down.solo
+@ lost trial_pip
+@ lost trial_wren
+@ lost trial_mira
+? outcome lost
+? once
+Ada: Your recruit went down, and the book did exactly what it said. Watch the replay, use Step to go one action at a time, find the turn where it started going wrong, and read what the book told them to do there.
+
+=== tutorial.party_down
+@ lost *
+? outcome lost
+? not level trial_mira
+? not level trial_wren
+? not level trial_pip
+? once
+Knight: We're down. I can tell you exactly what I did on every turn, if that helps.
+Cleric: It would. That's what the replay is for.
+Ada: Watch it again, and use Step to go one action at a time. Find the turn where it started going wrong, and read what the book told them to do there.
+
+=== tutorial.stuck
+@ lost *
+? losses >= 3
+? once
+Ada: That's {losses} tries. Read the briefing again, slowly. Then walk the first turn by hand on paper, with the replay log open beside you, and write down what the book returns. Check it against what the briefing asks for.
+
+# Chained from each trial's win, once; Ada catches the player up on the road.
+=== tutorial.party
+? once
+Ada catches up with you on the road, the order book open in her hands.
+Ada: Recruits don't tag along on their own. Before the first turn, the game asks party() who's coming.
+Ada: From the burrow on, the starter code has one. It returns null, which means the level's own party.
+Knight: What does it get?
+Ada: scouting, a Map with your roster (who could join), the enemies and the level's rules. Return up to three ids, like List.of("knight", "mira").
+Cleric: And what stops us bringing everyone?
+Ada: Bea. Each person on the roster has a "wage", what they cost per job. The level has a "budget", the most wages you may spend, or null when there's no limit. Keep the total wage at or under it.

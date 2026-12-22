@@ -10,5 +10,22 @@ script = ExtResource("1")
 [node name="ReplaySystem" type="Node" parent="."]
 script = ExtResource("2")
 
-[node name="BattleDisplay" type="Node" parent="."]
+[node name="BattleDisplay" type="Node" parent="." node_paths=PackedStringArray("stage")]
 script = ExtResource("3")
+stage = NodePath("../Stage")
+
+[node name="Stage" type="Control" parent="."]
+offset_right = 1152.0
+offset_bottom = 356.0
+
+[node name="HeroColumn" type="VBoxContainer" parent="Stage"]
+unique_name_in_owner = true
+
+[node name="EnemyColumn" type="VBoxContainer" parent="Stage"]
+unique_name_in_owner = true
+
+[node name="Banner" type="Label" parent="Stage"]
+unique_name_in_owner = true
+
+[node name="TurnLabel" type="Label" parent="Stage"]
+unique_name_in_owner = true

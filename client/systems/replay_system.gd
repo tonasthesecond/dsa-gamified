@@ -15,15 +15,23 @@ signal ended(won: bool, reason: String)
 signal effect_applied(event: Dictionary)
 ## A new event type without `move`; replay carries on.
 signal unknown_event(event: Dictionary)
+## Any event, after the signal for its type.
+signal stepped(event: Dictionary)
+
+## The events that each get a beat of autoplay; the rest (spawns, intents, an action's effects) show at
+## once with the beat before them.
+const BEATS := ["action", "death", "end"]
 
 const _COMPILER_LINE := "Submission\\.java:(\\d+):"
 
 var envelope: Dictionary = {}
 var cursor: int = 0
 var turn: int = 0
+## True while skip_to_end applies events, so views can leave out effects.
+var skipping: bool = false
 
 var _events: Array = []
-var _units: Dictionary = {}  # unit id -> {name, team, hp, max_hp, alive}
+var _units: Dictionary = {}  # unit id -> {name, team, hp, max_hp, alive, body}
 var _unit_order: Array[String] = []
 
 
@@ -57,6 +65,8 @@ func step() -> bool:
 			_units[event.unit] = {
 				"name": event.name, "team": event.team,
 				"hp": event.hp, "max_hp": event.maxHp, "alive": true,
+				"body": event.get("body"),
+				"kit": event.get("kit"),
 			}
 			_unit_order.append(event.unit)
 			spawned.emit(event)
@@ -69,19 +79,35 @@ func step() -> bool:
 			died.emit(event)
 		"end":
 			ended.emit(event.won, event.reason)
+		"deploy":
+			pass  # who fights; the spawns that follow put them on the stage
+		"kit", "fizzle":
+			if event.type == "kit":
+				_units[event.unit].kit = event.kit
+			effect_applied.emit(event)
 		_ when event.has("move"):
 			if event.has("hp"):
 				_units[event.unit].hp = event.hp
+			if event.type == "body":
+				_units[event.unit].body = event.body
 			effect_applied.emit(event)
 		_:
 			unknown_event.emit(event)
+	stepped.emit(event)
 	return true
+
+
+## Returns true when the next event gets a beat of its own (see BEATS), or when there is none.
+func next_is_beat() -> bool:
+	return is_finished() or str(_events[cursor].get("type", "")) in BEATS
 
 
 ## Applies every remaining event.
 func skip_to_end() -> void:
+	skipping = true
 	while step():
 		pass
+	skipping = false
 
 
 ## Goes back to before the first event.
@@ -100,9 +126,23 @@ func unit_ids() -> Array[String]:
 	return _unit_order.duplicate()
 
 
-## Returns {name, team, hp, max_hp, alive} for a unit.
+## Returns {name, team, hp, max_hp, alive, body} for a unit; `body` is null without one.
 func unit_state(id: String) -> Dictionary:
 	return _units.get(id, {}).duplicate()
+
+
+## Returns the decide() call behind `unit`'s action on `at_turn`, {turn, unit, command, console}, or {}.
+func decision(at_turn: int, unit: String) -> Dictionary:
+	for entry: Variant in envelope.get("decisions", []):
+		if entry is Dictionary and int(entry.get("turn", -1)) == at_turn and str(entry.get("unit")) == unit:
+			return entry
+	return {}
+
+
+## Returns the last decide() call, or {}: the one that failed when the code threw or answered badly.
+func last_decision() -> Dictionary:
+	var decisions: Variant = envelope.get("decisions", [])
+	return decisions.back() if decisions is Array and not decisions.is_empty() else {}
 
 
 func _clear_state() -> void:

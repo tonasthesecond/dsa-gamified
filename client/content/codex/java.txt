@@ -1,0 +1,26 @@
+# Java that works
+
+Your code is compiled with javac, and then it's translated into JavaScript (using a tool called TeaVM) so that it can run safely in the game's sandbox. Because of that translation, a few things you might be used to are missing. The good news is that most everyday Java works exactly the way it does on your own computer. Here's what you can count on:
+
+- `java.util` collections: `ArrayList`, `LinkedList`, `HashMap`, `TreeMap`, `HashSet`, `ArrayDeque`, `PriorityQueue`, `Collections`, `Arrays`, `Optional`.
+- Lambdas, `Comparator`, streams (`IntStream`, `Collectors`), records, `var`, switch expressions, text blocks.
+- Your own classes, including generic and nested ones, such as a `Node<T>`.
+- `String` methods, `StringBuilder`, `String.format`, `Math`, `Integer.parseInt`, `Random`.
+- `System.out.println`, shown under the editor during the replay.
+
+## What doesn't
+
+Your code is locked in a sandbox. It can't reach the network, the file system or any other program, so anything that tries to won't work. Here's what you'll run into:
+
+- `java.net` (sockets, URLs) and `ProcessBuilder`: "Class ... was not found".
+- `org.teavm` and anything that would run JavaScript directly.
+
+Writing a file will compile, but it always throws `FileNotFoundException`.
+
+## Limits
+
+- Each `decide()` call has about one second to finish. If you write a loop that never ends, such as walking an Ouroboros's list until `null`, you'll lose the battle with a timeout.
+- Printing is capped at 2,000,000 characters per battle.
+- Your source code can be at most 50,000 bytes.
+
+If something compiles in your own IDE but not here, don't worry. The error message names the class the game is missing, so you'll know what to work around.

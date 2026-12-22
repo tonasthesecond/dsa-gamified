@@ -1,7 +1,10 @@
 # Ideas
 
-Scratch notes, **not to be implemented yet**. Nothing here is decided; pick from
-it when designing monsters and levels.
+Scratch notes for monsters and levels. Rows marked **built** are in the game
+(see `ARCHITECTURE.md` section 6); everything else is undecided, so pick from it
+when designing. Built since these notes and no longer ideas: enemy statuses
+(`poison`, `weaken`, `taunt`, and `cleanse` to take them off) and enemy tactics
+(move rotations, low-hp moves, who to aim at), both in `docs/battle.md` 2.7 and 2.9.
 
 ## Monsters
 
@@ -10,11 +13,11 @@ right answer sent with a move aimed at it is a crit.
 
 | Monster | Body | Crit question | DSA idea |
 |---|---|---|---|
-| Worm | linked list | middle value (cut it in half) | fast/slow pointers |
-| Ouroboros | linked list that may loop | node where the cycle starts, or null | Floyd's cycle detection |
+| Worm (**built**, 2-1) | linked list | middle value (cut it in half) | fast/slow pointers |
+| Ouroboros (**built**, 2-2) | linked list that may loop | node where the cycle starts, or null | Floyd's cycle detection |
 | Centipede | linked list | value k from the tail | two pointers |
-| Swarm | array | index of the smallest value, or the array sorted | linear scan, sorting |
-| Mimic Row | sorted array + target k | index of k | binary search |
+| Swarm (**built**, 3-1: the index) | array | index of the smallest value, or the array sorted | linear scan, sorting |
+| Mimic Row (**built**, 3-4) | sorted array + target k | index of k | binary search |
 | Serpent | rotated sorted array | index where it rotates | binary search |
 | Leech Trail | array of ints | largest subarray sum | Kadane |
 | Twin Imps | array + k | two indices that sum to k | hash map |
@@ -37,8 +40,8 @@ move) or gives a bonus.
 
 | Rule | Needs an answer? | DSA idea |
 |---|---|---|
-| Hit the lowest-hp enemy first | no, judged from the target | min / priority queue |
-| Median of every value in every body | yes | sorting / selection |
+| Hit the lowest-hp enemy first (**built**, 3-2) | no, judged from the target | min / priority queue |
+| Median of every value in every body (**built**, 3-3, a gate) | yes | sorting / selection |
 | Kill enemies in order of some key | no | priority queue |
 | Merge every monster's sorted array | yes | k-way merge |
 | Values every body shares | yes | set intersection |
@@ -50,10 +53,10 @@ structure in fields across turns, not just call `sort`.
 
 ## Open questions
 
-- A first-meeting screen per monster that introduces it; a tip is one part of it.
-  Needs a memory of which monsters the player has met.
+- ~~A first-meeting screen per monster~~: built as the Codex's monster page,
+  opened by a stage's `introduces` (`met:<unit>` flags in the save).
 - Separate crit answers per target for multi-target moves, e.g. `cleave` on two
   Worms (today one `crit` answer is judged against each target).
-- Whether the log should say a crit or a re-roll happened (today a crit is just
-  an extra `damage` event with the same `move`, and a re-roll is silent).
+- ~~Whether the log should say a crit or a re-roll happened~~: built, as the
+  `answer` event and the `body` event (`docs/events.md`).
 - Whether a wrong answer should ever cost something, so wrong and none differ.

@@ -1,0 +1,34 @@
+{
+  "title": "3-3 Gatehouse",
+  "briefing": "Goal: open the gate by paying the toll. Every attack must carry the toll: the median of all the values in all enemy bodies (arrays and linked lists alike). The median is the middle value once they are sorted. With an even count, it is the mean of the middle two.\n\nWrite: `median(all)`: return it. Sort the values and take the middle one, or the mean of the middle two if the count is even.\nYou get: `all`, every value from every enemy body, already collected.\nReturn: `.rule(\"median\", value)` on your attack.",
+  "starter_code": "starters/gatehouse.java",
+  "rng_seed": 105,
+  "max_turns": 50,
+  "pick_party": true,
+  "budget": 6,
+  "shared_moves": ["pass", "block"],
+  "sides": [
+    {
+      "team": "hero",
+      "controller": "student",
+      "units": [{"id": "knight", "unit": "knight"}, {"id": "cleric", "unit": "cleric"}]
+    },
+    {
+      "team": "enemy",
+      "controller": "tactics",
+      "units": [
+        {"id": "e1", "unit": "worm"},
+        {"id": "e2", "unit": "swarm"},
+        {"id": "e3", "unit": "worm"}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "median",
+      "description": "Send the median of every value in every enemy body, or the attack bounces off.",
+      "problem": "median_of_all",
+      "when_wrong": [{"type": "bounce", "why": "The median was wrong, so the attack bounced off. It is the middle value once all values are sorted (the mean of the middle two if the count is even)."}]
+    }
+  ]
+}

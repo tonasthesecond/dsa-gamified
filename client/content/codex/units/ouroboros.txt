@@ -1,0 +1,5 @@
+## What to work out
+
+The tail usually links back to an earlier node, so walking to `null` may never end. The crit is the id of the first node you would reach a second time, or `null` if the list does end.
+
+Two standard ideas: remember which nodes you have visited, or move two pointers at different speeds and see if they meet. Look at "Remembering what you've seen" in the "Simple strategies" page.

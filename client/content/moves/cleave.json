@@ -1,0 +1,6 @@
+{
+  "name": "Cleave",
+  "description": "Hit up to two enemies, each for 70% of your strength.",
+  "max_targets": 2,
+  "effects": [{"type": "damage", "percent": 70}]
+}

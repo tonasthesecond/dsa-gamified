@@ -8,14 +8,26 @@ func _ready() -> void:
 	# Its own save file, so the broken code it submits never becomes the player's draft.
 	DirAccess.remove_absolute(PROGRESS_FILE)
 	Progress.use_file(PROGRESS_FILE)
-	var main: Node = preload("res://main.tscn").instantiate()
-	add_child(main)
-	var battle_screen: BattleScreen = main.get_node("%BattleScreen")
+	var game: Game = preload("res://main.tscn").instantiate()
+	add_child(game)
+	var battle_screen: BattleScreen = game.battle
 	var code_panel := battle_screen.code_panel
 	var submit: Button = code_panel.get_node("%Submit")
 
+	# The title asks /health; this test needs the server, so it must say ready.
+	var server_status: ServerStatus = game.title.get_node("%ServerStatus")
+	var asked_at := Time.get_ticks_msec()
+	while server_status.text.begins_with("Checking") and Time.get_ticks_msec() - asked_at < 6000:
+		await get_tree().process_frame
+	print("title server status: ", server_status.text)
+	if server_status.text != "● The server is ready.":
+		push_error("the title did not see the server as ready")
+		get_tree().quit(1)
+		return
+
 	battle_screen.open("gatehouse")
 	print("briefing:\n", battle_screen.get_node("%Briefing").text)
+
 	battle_screen.open(Config.settings.default_level)
 
 	var turns: Array[int] = []
@@ -27,6 +39,14 @@ func _ready() -> void:
 	print("progress turns seen: ", turns, ", last status: ", status.text)
 	print("code panel state: ", CodePanel.State.keys()[code_panel.state])
 	if code_panel.state == CodePanel.State.REPLAYING:
+		# Stepping to the first student action shows its decide() call under the editor.
+		while not code_panel._console.visible and battle_screen.replay.step():
+			pass
+		print("decision console: ", code_panel._console_title.text if code_panel._console.visible else "<hidden>")
+		if not code_panel._console.visible or not code_panel._console_title.text.begins_with("Turn "):
+			push_error("the decision console did not show a decide() call")
+			get_tree().quit(1)
+			return
 		code_panel.get_node("%Skip").pressed.emit()
 		var editor: TextEdit = code_panel.get_node("%Editor")
 		editor.text = editor.text.replace("return", "return return")

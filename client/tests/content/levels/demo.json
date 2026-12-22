@@ -1,0 +1,20 @@
+{
+  "rng_seed": 20260930,
+  "shared_moves": ["pass", "block"],
+  "sides": [
+    {
+      "team": "hero",
+      "controller": "student",
+      "units": [{"id": "knight", "unit": "knight"}, {"id": "cleric", "unit": "cleric"}]
+    },
+    {
+      "team": "enemy",
+      "controller": "telegraph",
+      "units": [
+        {"id": "e1", "unit": "goblin", "bonus_max_hp": 4},
+        {"id": "e2", "unit": "goblin", "bonus_max_hp": 4},
+        {"id": "e3", "unit": "wraith", "bonus_max_hp": 4}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "rng_seed": 13,
+  "max_turns": 2,
+  "shared_moves": ["pass", "block"],
+  "sides": [
+    {"team": "hero", "controller": "student", "units": [{"id": "hero", "unit": "hero"}]},
+    {
+      "team": "enemy",
+      "controller": "telegraph",
+      "units": [{"id": "e1", "unit": "worm"}, {"id": "e2", "unit": "swarm"}]
+    }
+  ],
+  "rules": [
+    {
+      "id": "median",
+      "description": "Send the median of every value in every enemy body, or the attack bounces off.",
+      "problem": "median_of_all",
+      "when_wrong": [{"type": "bounce", "why": "The median was wrong, so the attack bounced off."}]
+    }
+  ]
+}

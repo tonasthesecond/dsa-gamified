@@ -1,3 +1,4 @@
+import dsagame.api.Command;
 import dsagame.api.Strategy;
 import java.util.List;
 import java.util.Map;
@@ -9,7 +10,7 @@ import java.util.Map;
  */
 public class Submission implements Strategy {
     @SuppressWarnings("unchecked")
-    public String decide(Map<String, Object> state) {
+    public Map<String, Object> decide(Map<String, Object> state) {
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
         Map<String, Object> worm = enemies.get(0);
         Map<String, Object> body = (Map<String, Object>) worm.get("body");
@@ -27,6 +28,6 @@ public class Submission implements Strategy {
             at = ((Map<String, Object>) nodes.get(at)).get("next");
         }
         Object middle = ((Map<String, Object>) nodes.get(at)).get("value");
-        return "attack " + worm.get("id") + " | crit " + middle;
+        return Command.use("attack").at((String) worm.get("id")).crit(middle);
     }
 }

@@ -1,0 +1,17 @@
+{
+  "rng_seed": 15,
+  "max_turns": 6,
+  "shared_moves": ["pass", "block"],
+  "sides": [
+    {
+      "team": "hero",
+      "controller": "student",
+      "units": [{"id": "knight", "unit": "knight"}, {"id": "cleric", "unit": "cleric"}]
+    },
+    {
+      "team": "enemy",
+      "controller": "tactics",
+      "units": [{"id": "e1", "unit": "goblin"}, {"id": "e2", "unit": "slime"}, {"id": "e3", "unit": "swarm"}]
+    }
+  ]
+}

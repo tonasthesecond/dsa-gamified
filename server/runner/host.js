@@ -1,6 +1,7 @@
 // Hosts one compiled submission for one battle: node host.js <classes.js>.
 //
-// Reads one request per line on stdin, "start" or "decide<TAB><state JSON>",
+// Reads one request per line on stdin, "start", "decide<TAB><state JSON>" or
+// "party<TAB><scouting JSON>",
 // calls the TeaVM main once per request, and writes one JSON object per line
 // on stdout: {"console":...} followed by Runner's reply fields, or Runner's
 // {"internal":...} as it is. Everything the student prints is captured here,
@@ -55,10 +56,12 @@ function reply(fields) {
   process.stdout.write(body === '{}' ? head + '}\n' : head + ',' + body.substring(1) + '\n');
 }
 
-/** A decide reply always has "action", a start reply never does, as in Runner. */
+/** A decide reply always has "action", a party reply "party", a start reply neither, as in Runner. */
 function failure(kind, message) {
   const error = { kind, message };
-  return op === 'decide' ? { action: null, error } : { error };
+  if (op === 'decide') return { action: null, error };
+  if (op === 'party') return { party: null, error };
+  return { error };
 }
 
 function crashed(err) {

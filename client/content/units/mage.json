@@ -1,0 +1,21 @@
+{
+  "name": "Mira",
+  "stats": {
+    "hp": 22,
+    "strength": 2,
+    "magic": 7,
+    "speed": 5
+  },
+  "moves": [
+    "attack",
+    "fireball",
+    "meditate",
+    "chill"
+  ],
+  "kit": {
+    "type": "mana",
+    "start": 2,
+    "maximum": 6,
+    "regen": 1
+  }
+}

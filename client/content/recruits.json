@@ -1,0 +1,32 @@
+{
+  "knight": {
+    "unit": "knight",
+    "starts": true,
+    "wage": 2,
+    "skill": ""
+  },
+  "cleric": {
+    "unit": "cleric",
+    "starts": true,
+    "wage": 2,
+    "skill": ""
+  },
+  "mira": {
+    "unit": "mage",
+    "trial": "trial_mira",
+    "wage": 2,
+    "skill": "Mana: Fireball costs 3 of it, Meditate gets 2 back, and 1 comes back every turn."
+  },
+  "pip": {
+    "unit": "pathfinder",
+    "trial": "trial_pip",
+    "wage": 2,
+    "skill": "Rope: a linked list of knots on enemies. Pull k hits whoever is tied to the k-th knot from the head."
+  },
+  "wren": {
+    "unit": "archer",
+    "trial": "trial_wren",
+    "wage": 3,
+    "skill": "Volley: up to 4 arrows, each target with at least the hp of the one before."
+  }
+}

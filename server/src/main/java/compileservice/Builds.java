@@ -22,17 +22,30 @@ final class Builds {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    private final Sandbox sandbox;
+    /** Running node processes allowed at once; /start over it answers busy. */
+    private final int maxInstances;
     private final Map<String, Build> builds = new ConcurrentHashMap<>();
     /** Instance id to the build it belongs to. */
     private final Map<String, Build> byInstance = new ConcurrentHashMap<>();
 
-    Builds() {
+    Builds(Sandbox sandbox, int maxInstances) {
+        this.sandbox = sandbox;
+        this.maxInstances = maxInstances;
         ScheduledExecutorService janitor = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "builds-janitor");
             t.setDaemon(true);
             return t;
         });
         janitor.scheduleAtFixedRate(this::expire, 10, 10, TimeUnit.SECONDS);
+        // A stopped service (systemd restart, Ctrl+C) leaves no build dirs or battles behind.
+        Runtime.getRuntime().addShutdownHook(new Thread(this::closeAll, "builds-shutdown"));
+    }
+
+    private void closeAll() {
+        for (String id : new ArrayList<>(builds.keySet())) {
+            close(id);
+        }
     }
 
     /** Takes ownership of workDir, which holds out/classes.js. */
@@ -60,16 +73,49 @@ final class Builds {
         return build;
     }
 
-    /** Stops the build's instance, if any, and starts a fresh one in its place. */
+    /**
+     * Stops the build's instance, if any, and starts a fresh one in its place;
+     * null when {@link #maxInstances} others are already running.
+     */
     Instance start(Build build, Path hostJs, long timeoutMillis) throws IOException {
-        synchronized (build) {
-            stopInstance(build);
-            Instance instance = Instance.start("i" + randomHex(),
-                    build.workDir.resolve("out").resolve("classes.js"), hostJs, timeoutMillis);
-            build.instance = instance;
-            byInstance.put(instance.id, build);
-            return instance;
+        synchronized (this) {
+            synchronized (build) {
+                stopInstance(build);
+                if (running() >= maxInstances) {
+                    return null;
+                }
+                return startInstance(build, hostJs, timeoutMillis);
+            }
         }
+    }
+
+    /** Builds kept now. */
+    int size() {
+        return builds.size();
+    }
+
+    int maxInstances() {
+        return maxInstances;
+    }
+
+    /** Node processes alive now. */
+    int running() {
+        int alive = 0;
+        for (Build build : builds.values()) {
+            Instance instance = build.instance;
+            if (instance != null && !instance.isDead()) {
+                alive++;
+            }
+        }
+        return alive;
+    }
+
+    private Instance startInstance(Build build, Path hostJs, long timeoutMillis) throws IOException {
+        Instance instance = Instance.start("i" + randomHex(), sandbox,
+                build.workDir.resolve("out").resolve("classes.js"), hostJs, timeoutMillis);
+        build.instance = instance;
+        byInstance.put(instance.id, build);
+        return instance;
     }
 
     /** False if there was no such build. */
@@ -104,6 +150,7 @@ final class Builds {
         for (String id : idle) {
             close(id);
         }
+        sandbox.sweep();
     }
 
     private static String randomHex() {
@@ -119,8 +166,8 @@ final class Builds {
     static final class Build {
         final String id;
         final Path workDir;
-        /** The running battle, or null. Guarded by this. */
-        Instance instance;
+        /** The running battle, or null. Written under this; volatile so running() can count it. */
+        volatile Instance instance;
         private volatile long lastUsed = System.currentTimeMillis();
 
         Build(String id, Path workDir) {

@@ -1,0 +1,25 @@
+{
+  "title": "1-2 Goblin Camp",
+  "briefing": "Goal: defeat the two goblins and the slime. You have two fighters. They share one `decide()`, which runs once for each of them, on their own turn.\n\nWrite: `decide()`: return a command for whichever fighter is acting.\nYou get: `state`, the battle as it stands (see \"The state\" in the Codex). `state.get(\"self\")` is the fighter whose turn it is.\nReturn: a command for that fighter. The Knight and the Cleric have different moves, so check the Codex for what each can do.",
+  "starter_code": "starters/camp.java",
+  "rng_seed": 101,
+  "max_turns": 50,
+  "pick_party": true,
+  "shared_moves": ["pass", "block"],
+  "sides": [
+    {
+      "team": "hero",
+      "controller": "student",
+      "units": [{"id": "knight", "unit": "knight"}, {"id": "cleric", "unit": "cleric"}]
+    },
+    {
+      "team": "enemy",
+      "controller": "tactics",
+      "units": [
+        {"id": "e1", "unit": "goblin", "bonus_max_hp": 4},
+        {"id": "e2", "unit": "goblin", "bonus_max_hp": 4},
+        {"id": "e3", "unit": "slime"}
+      ]
+    }
+  ]
+}

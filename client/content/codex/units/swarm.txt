@@ -1,0 +1,3 @@
+## What to work out
+
+The crit is the index of the smallest value, not the value. Indexes count from 0. "Keeping the best so far" in the "Simple strategies" page is the pattern.

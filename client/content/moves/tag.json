@@ -1,0 +1,11 @@
+{
+  "name": "Tag",
+  "description": "Hit one enemy for 40% of your strength and tie a knot to it at the tail of your rope. Someone already on the rope: it fizzles.",
+  "skill": "tag",
+  "effects": [
+    {
+      "type": "damage",
+      "percent": 40
+    }
+  ]
+}

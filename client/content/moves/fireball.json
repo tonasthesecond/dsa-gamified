@@ -1,0 +1,21 @@
+{
+  "name": "Fireball",
+  "description": "Hit one enemy for 220% of your magic. Costs 3 mana; with less, it fizzles. A crit adds 50%.",
+  "cost": {
+    "mana": 3
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "magic",
+      "percent": 220
+    }
+  ],
+  "crit_effects": [
+    {
+      "type": "damage",
+      "stat": "magic",
+      "percent": 50
+    }
+  ]
+}

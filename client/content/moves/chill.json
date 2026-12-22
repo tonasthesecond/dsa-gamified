@@ -1,0 +1,7 @@
+{
+  "name": "Chill",
+  "description": "Hit one enemy for 100% of your magic and weaken it: its hits do 40% less for 2 turns (this one and the next). Costs 2 mana; with less, it fizzles. A crit adds 50%.",
+  "cost": {"mana": 2},
+  "effects": [{"type": "damage", "stat": "magic"}, {"type": "weaken", "percent": 40, "turns": 2}],
+  "crit_effects": [{"type": "damage", "stat": "magic", "percent": 50}]
+}

@@ -18,22 +18,34 @@ func _init(connection: ServerConnection, build: String, timeout_ms: int) -> void
 
 
 func start() -> Dictionary:
-	var reply := _call("/start?build=%s&timeout_ms=%d" % [_build.uri_encode(), _timeout_ms], "")
+	var path := "/start?build=%s&timeout_ms=%d" % [_build.uri_encode(), _timeout_ms]
+	var reply := _checked(_connection.post_when_free(path, "", _timeout_ms + SLACK_MS))
 	if reply.has("abort"):
 		return reply
 	_instance = reply.instance
 	return {"error": reply.error}
 
 
+func party(scouting: Dictionary) -> Dictionary:
+	var reply := _call("/party?instance=%s" % _instance.uri_encode(), JSON.stringify(scouting, "", false))
+	if reply.has("abort"):
+		return reply
+	return {"party": reply.get("party"), "error": reply.error}
+
+
 func decide(state: Dictionary) -> Dictionary:
 	var reply := _call("/decide?instance=%s" % _instance.uri_encode(), JSON.stringify(state, "", false))
 	if reply.has("abort"):
 		return reply
-	return {"action": reply.action, "error": reply.error}
+	return {"action": reply.action, "error": reply.error, "console": str(reply.get("console", ""))}
 
 
 func _call(path: String, body: String) -> Dictionary:
-	var reply := _connection.post(path, body, _timeout_ms + SLACK_MS)
+	return _checked(_connection.post(path, body, _timeout_ms + SLACK_MS))
+
+
+## Turns a reply that is not "ok" into {"abort": ...}, and keeps what the code printed.
+func _checked(reply: Dictionary) -> Dictionary:
 	if reply.has("transport"):
 		return {"abort": reply.transport, "transport": true}
 	if reply.get("status") != "ok":

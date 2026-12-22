@@ -1,0 +1,175 @@
+# Functions
+
+Snippets to copy. Each one names the page with the details.
+
+## Imports
+
+```
+import dsagame.api.Command;
+import dsagame.api.Strategy;
+import java.util.*;
+```
+
+## decide(state)
+
+Called once per unit, on its turn. See {{strategy|Your code}}.
+
+```
+@SuppressWarnings("unchecked")
+public Map<String, Object> decide(Map<String, Object> state) {
+    return Command.use("pass");
+}
+```
+
+## party(scouting)
+
+Called once before the fight, on levels where you pick who fights. `null` keeps the level's own team.
+
+```
+public List<String> party(Map<String, Object> scouting) {
+    return null;
+}
+```
+
+```
+List<Map<String, Object>> roster = (List<Map<String, Object>>) scouting.get("roster");
+int slots = ((Number) scouting.get("slots")).intValue();
+Object budget = scouting.get("budget");
+int wage = ((Number) roster.get(0).get("wage")).intValue();
+```
+
+## Command
+
+A move by its id, then its targets and answers. See {{moves|Moves}}.
+
+```
+return Command.use("attack").at("e1");
+```
+
+```
+return Command.use("block");
+```
+
+```
+return Command.use("cleave").at("e1", "e2");
+```
+
+```
+List<String> ids = new ArrayList<>();
+ids.add("e1");
+return Command.use("volley").at(ids);
+```
+
+```
+return Command.use("attack").at("e1").crit(4);
+```
+
+```
+return Command.use("attack").at("e1").rule("median", 5.5);
+```
+
+```
+return Command.use("pull").args(2);
+```
+
+## The state
+
+See {{state|The state}}.
+
+```
+Map<String, Object> self = (Map<String, Object>) state.get("self");
+List<Map<String, Object>> allies = (List<Map<String, Object>>) state.get("allies");
+List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
+List<Map<String, Object>> rules = (List<Map<String, Object>>) state.get("rules");
+int turn = ((Number) state.get("turn")).intValue();
+```
+
+## A unit
+
+```
+String id = (String) unit.get("id");
+int hp = ((Number) unit.get("hp")).intValue();
+int maxHp = ((Number) unit.get("maxHp")).intValue();
+int strength = ((Number) unit.get("strength")).intValue();
+String intent = (String) unit.get("intent");
+```
+
+```
+Map<String, Object> statuses = (Map<String, Object>) unit.get("statuses");
+boolean poisoned = statuses.containsKey("poison");
+```
+
+```
+if (self.get("id").equals("cleric")) {
+    return Command.use("heal").at("knight");
+}
+```
+
+## A kit
+
+```
+Map<String, Object> kit = (Map<String, Object>) self.get("kit");
+int mana = ((Number) kit.get("mana")).intValue();
+```
+
+```
+Map<String, Object> rope = (Map<String, Object>) kit.get("rope");
+```
+
+## A body
+
+```
+Map<String, Object> body = (Map<String, Object>) enemy.get("body");
+String kind = (String) body.get("kind");
+```
+
+An array, or a sorted array with its `target`:
+
+```
+List<Object> values = (List<Object>) body.get("values");
+int first = ((Number) values.get(0)).intValue();
+int target = ((Number) body.get("target")).intValue();
+```
+
+A linked list. On a list that loops, this walk never ends.
+
+```
+Map<String, Object> nodes = (Map<String, Object>) body.get("nodes");
+Object id = body.get("head");
+while (id != null) {
+    Map<String, Object> node = (Map<String, Object>) nodes.get(id);
+    int value = ((Number) node.get("value")).intValue();
+    id = node.get("next");
+}
+```
+
+## Collections
+
+```
+Set<Object> seen = new HashSet<>();
+boolean isNew = seen.add(id);
+```
+
+```
+List<Integer> sorted = new ArrayList<>(numbers);
+Collections.sort(sorted);
+```
+
+```
+List<Map<String, Object>> copy = new ArrayList<>(enemies);
+copy.sort((a, b) -> Integer.compare(((Number) a.get("hp")).intValue(), ((Number) b.get("hp")).intValue()));
+```
+
+## Helpers
+
+A shorter way to read numbers: `num(unit.get("hp"))`.
+
+```
+static int num(Object value) {
+    return ((Number) value).intValue();
+}
+```
+
+```
+System.out.println(state.get("enemies"));
+```

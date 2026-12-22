@@ -1,8 +1,9 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
- * JSON to Map/List, and String quoting, by hand, because this runs under TeaVM,
+ * JSON to Map/List, Map/List back to JSON, and String quoting, by hand, because this runs under TeaVM,
  * which has no JSON library and no reflection to build one on.
  *
  * <p>Objects parse to {@link StrictMap}, arrays to ArrayList. A number with no
@@ -29,6 +30,21 @@ final class Json {
             throw parser.error("unexpected text after the value");
         }
         return value;
+    }
+
+    /** How long a written value may get, so a runaway command can't flood the reply. */
+    private static final int MAX_WRITTEN_CHARS = 100000;
+
+    /**
+     * Writes what the student returned: Maps, Lists (and arrays), Strings,
+     * numbers, Booleans, Characters and null.
+     *
+     * @throws IllegalArgumentException naming the first thing that is none of those
+     */
+    static String write(Object value) {
+        StringBuilder sb = new StringBuilder();
+        write(value, sb, 0);
+        return sb.toString();
     }
 
     /** Null becomes an empty string: under TeaVM even Class.getName can be null. */
@@ -220,6 +236,68 @@ final class Json {
 
     private IllegalArgumentException error(String what) {
         return new IllegalArgumentException("bad JSON at character " + pos + ": " + what);
+    }
+
+    private static void write(Object value, StringBuilder sb, int depth) {
+        if (depth > MAX_DEPTH) {
+            throw new IllegalArgumentException("is nested more than " + MAX_DEPTH + " levels deep (does it contain itself?)");
+        }
+        if (sb.length() > MAX_WRITTEN_CHARS) {
+            throw new IllegalArgumentException("is longer than " + MAX_WRITTEN_CHARS + " characters");
+        }
+        if (value == null) {
+            sb.append("null");
+        } else if (value instanceof String) {
+            quote((String) value, sb);
+        } else if (value instanceof Character) {
+            quote(String.valueOf(value), sb);
+        } else if (value instanceof Boolean) {
+            sb.append(((Boolean) value).booleanValue() ? "true" : "false");
+        } else if (value instanceof Double || value instanceof Float) {
+            double d = ((Number) value).doubleValue();
+            if (Double.isNaN(d) || Double.isInfinite(d)) {
+                throw new IllegalArgumentException("contains " + d + ", which is not a number JSON can carry");
+            }
+            sb.append(d == Math.floor(d) && Math.abs(d) < 1e15 ? Long.toString((long) d) + ".0" : Double.toString(d));
+        } else if (value instanceof Number) {
+            sb.append(((Number) value).longValue());
+        } else if (value instanceof Map) {
+            sb.append('{');
+            boolean first = true;
+            for (Object entry : ((Map<?, ?>) value).entrySet()) {
+                Map.Entry<?, ?> e = (Map.Entry<?, ?>) entry;
+                if (!first) {
+                    sb.append(',');
+                }
+                first = false;
+                quote(String.valueOf(e.getKey()), sb);
+                sb.append(':');
+                write(e.getValue(), sb, depth + 1);
+            }
+            sb.append('}');
+        } else if (value instanceof Iterable) {
+            sb.append('[');
+            boolean first = true;
+            for (Object item : (Iterable<?>) value) {
+                if (!first) {
+                    sb.append(',');
+                }
+                first = false;
+                write(item, sb, depth + 1);
+            }
+            sb.append(']');
+        } else if (value instanceof Object[]) {
+            write(java.util.Arrays.asList((Object[]) value), sb, depth);
+        } else if (value instanceof int[]) {
+            List<Object> items = new ArrayList<Object>();
+            for (int item : (int[]) value) {
+                items.add(Integer.valueOf(item));
+            }
+            write(items, sb, depth);
+        } else {
+            throw new IllegalArgumentException("contains a " + value.getClass().getName()
+                    + ", which is not a Map, List, String, number, Boolean or null");
+        }
     }
 
     private static void quote(String s, StringBuilder sb) {
