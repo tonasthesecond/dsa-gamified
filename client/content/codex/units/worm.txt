@@ -1,5 +1,5 @@
 ## Working it out
 
-"Middle" means the middle link when you walk the chain from `head`. If there are two in the middle, take the second one.
+"Middle" means the middle node when you walk the chain from `head`. If there are two in the middle, take the second one.
 
 See {{walk|Follow a chain}}.

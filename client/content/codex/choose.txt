@@ -1,22 +1,16 @@
 # Choose between two moves
 
-Use `if` to pick an order. Here every fighter blocks on turn 1 and attacks after that.
+Every fighter blocks on turn 1 and attacks after that.
 
 ```
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.*;
+import dsagame.api.*;
 
-public class Submission implements Strategy {
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        int turn = ((Number) state.get("turn")).intValue();
-
+public class Submission extends Player {
+    public Command decide() {
         if (turn == 1) {
-            return Command.use("block");
+            return block();
         }
-        return Command.use("attack").at((String) enemies.get(0).get("id"));
+        return attack(enemies[0]);
     }
 }
 ```

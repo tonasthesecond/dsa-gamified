@@ -1,6 +1,6 @@
 # Demo script (about 5 minutes)
 
-Solutions are in this folder: `yard.java`, `camp.java`, `ouroboros.java`, `mimic_row.java`.
+Solutions are in this folder, one per level: `<level>.java`.
 `demo.sh` preloads them; **Open .java** in the code panel loads one again.
 
 ## Before you go on
@@ -14,13 +14,13 @@ Solutions are in this folder: `yard.java`, `camp.java`, `ouroboros.java`, `mimic
 
 ## 1. Training Yard (1 min): the loop
 1. The editor holds the starter. Submit it as is. It passes every turn, so you lose: "out of turns".
-2. Change one line: `return Command.use("attack").at("e1");`
+2. Change one line: `return attack("e1");`
 3. Submit and watch the replay win.
 Say: "Edit, submit, watch. That's the whole loop."
 
 ## 2. Goblin Camp (1 min): one `decide()`, many units
 1. The code is already loaded.
-2. Point out `state.get("self")` and `enemies`: "`decide()` runs once per unit, on its turn."
+2. Point out `enemies[0]`, and that `me` is the unit acting: "`decide()` runs once per unit, on its turn."
 3. Show the replay speed control.
 
 ## 3. Ouroboros Pit (2 min): the wow

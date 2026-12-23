@@ -3,33 +3,31 @@
 `hasTwins` is true when two enemies have the same `hp`.
 
 ```
-import dsagame.api.Command;
-import dsagame.api.Strategy;
+import dsagame.api.*;
 import java.util.*;
 
-public class Submission implements Strategy {
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        System.out.println("twins: " + hasTwins(enemies));
-        return Command.use("attack").at((String) enemies.get(0).get("id"));
+public class Submission extends Player {
+    public Command decide() {
+        System.out.println(hasTwins());
+
+        return attack(enemies[0]);
     }
 
-    static boolean hasTwins(List<Map<String, Object>> enemies) {
-        Set<Integer> seen = new HashSet<>();              // the numbers so far
-        for (Map<String, Object> enemy : enemies) {
-            int hp = ((Number) enemy.get("hp")).intValue();
-            if (seen.contains(hp)) {                      // we had this one before
+    boolean hasTwins() {
+        HashSet<Integer> seen = new HashSet<>();
+
+        for (Unit enemy : enemies) {
+            if (seen.contains(enemy.hp)) {
                 return true;
             }
-            seen.add(hp);
+            seen.add(enemy.hp);
         }
-        return false;                                     // no repeats
+        return false;
     }
 }
 ```
 
 ## How it works
 
-- A `Set` is a collection that never holds the same thing twice. `contains` tells you if something is already in it.
-- Check before you `add`.
+- A `HashSet` never holds the same thing twice. `contains` tells you if something is already in it.
+- The type of thing it holds goes between `<` and `>`: `Integer` for whole numbers, `Unit` for fighters, `Node` for nodes.

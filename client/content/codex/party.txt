@@ -1,32 +1,27 @@
 # Choose your team
 
-Before the fight, the game runs `party()` once and asks who is coming.
-
-- `return null;` brings the Knight and the Cleric.
-- To choose, return a list of up to three ids.
+Before the fight, the game runs `party()` once and asks who is coming. Without a `party()`, it is the Knight and the Cleric.
 
 ## Example
 
 ```
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.*;
+import dsagame.api.*;
 
-public class Submission implements Strategy {
-    public List<String> party(Map<String, Object> scouting) {
-        return List.of("knight", "cleric");
+public class Submission extends Player {
+    public String[] party() {
+        return team("knight", "cleric");
     }
 
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        return Command.use("attack").at((String) enemies.get(0).get("id"));
+    public Command decide() {
+        return attack(enemies[0]);
     }
 }
 ```
 
+`team(...)` takes up to three ids.
+
 ## Wages
 
-Everyone costs a **wage**, and some levels have a **budget**. The briefing lists both. Add up the wages of the people you pick. The total must not be more than the budget.
+Everyone costs a **wage**, and some levels have a **budget**. The briefing lists both. The wages of your team must not add up to more than the budget.
 
 You can only pick people who have joined you. Mira, Pip and Wren join after you win their trials.

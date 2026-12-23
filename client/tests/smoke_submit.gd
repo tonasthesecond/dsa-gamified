@@ -1,5 +1,5 @@
 extends Node
-## Plays the fixture submissions, every level's starter code and the Codex's example programs through the server; `-- --record` rewrites the fixtures. Exits 1 if a starter or an example does not build and play.
+## Plays the fixture submissions, every level's starter code, demo/'s solutions and the Codex's example programs through the server; `-- --record` rewrites the fixtures. Exits 1 if a starter or an example does not build and play, or a solution does not win.
 
 const CASES := [
 	["smoke", "res://tests/fixtures/Submission.java", "res://tests/fixtures/smoke.json"],
@@ -45,7 +45,7 @@ func _ready() -> void:
 			var file := FileAccess.open(case[2], FileAccess.WRITE)
 			file.store_string(JSON.stringify(envelope, "", false) + "\n")
 			print("  recorded ", case[2])
-	var failures := await _starters() + await _codex_programs()
+	var failures := await _starters() + await _demo_solutions() + await _codex_programs()
 	DirAccess.remove_absolute(PROGRESS_FILE)
 	Progress.use_file(Progress.DEFAULT_PATH)
 	get_tree().quit(1 if failures > 0 else 0)
@@ -55,10 +55,7 @@ func _ready() -> void:
 ## and the Training Yard's ("pass") and every trial's lose until their TODO is written.
 func _starters() -> int:
 	var failures := 0
-	var levels: Array = Content.campaign.stages.map(func(s: CampaignStage) -> String: return s.level)
-	levels.append_array(Content.recruits().filter(func(r: Recruit) -> bool: return not r.starts).map(
-		func(r: Recruit) -> String: return r.trial))
-	for level_id: String in levels:
+	for level_id: String in _level_ids():
 		var stage := {"level": level_id}
 		var spec: Level = Content.level(stage.level)
 		BattleRunner.submit(FileAccess.get_file_as_string(spec.starter_code), stage.level)
@@ -73,6 +70,30 @@ func _starters() -> int:
 		if not fine:
 			failures += 1
 	return failures
+
+
+## demo/ has a solution for every campaign level and trial, and each wins its own.
+func _demo_solutions() -> int:
+	var failures := 0
+	var folder := ProjectSettings.globalize_path("res://").path_join("../demo").simplify_path()
+	for level_id: String in _level_ids():
+		BattleRunner.submit(FileAccess.get_file_as_string(folder.path_join(level_id + ".java")), level_id)
+		var outcome: Array = await _next_outcome()
+		var envelope: Dictionary = outcome[1] if outcome[0] == "ok" else {}
+		var result: Variant = envelope.get("result")
+		var fine: bool = result != null and result.won
+		print("%s solution: %s" % [level_id, "ok, won" if fine else "FAIL: %s" % [outcome]])
+		if not fine:
+			failures += 1
+	return failures
+
+
+## Every campaign level and every trial.
+func _level_ids() -> Array:
+	var levels: Array = Content.campaign.stages.map(func(s: CampaignStage) -> String: return s.level)
+	levels.append_array(Content.recruits().filter(func(r: Recruit) -> bool: return not r.starts).map(
+		func(r: Recruit) -> String: return r.trial))
+	return levels
 
 
 ## Every whole program in the Codex compiles, and plays the levels that unlock its page with no error.

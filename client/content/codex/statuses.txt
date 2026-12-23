@@ -11,8 +11,7 @@ The Cleric's {{move:cleanse|Cleanse}} removes poison and weaken from one fighter
 ## Check for one in code
 
 ```
-Map<String, Object> statuses = (Map<String, Object>) unit.get("statuses");
-if (statuses.containsKey("poison")) {
-    // this fighter is poisoned
+if (ally.has("poison")) {
+    return use("cleanse", ally);
 }
 ```

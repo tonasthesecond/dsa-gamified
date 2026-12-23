@@ -25,16 +25,20 @@ scripts/build-api-jar.sh   # dsagame-api.jar, what students compile against
 | **Builds** | `Builds.java` | Compiled submissions by id, each with at most one running battle. Closes builds idle for 60 s; caps running instances (`DSA_MAX_INSTANCES`). |
 | **Instance** | `Instance.java` | One node process for one battle. Sends a request, waits for the reply with the per-call timeout, kills the process on a timeout. |
 | **Sandbox** | `Sandbox.java` | Starts node under bwrap (and its own cgroup with `DSA_CGROUP=delegate`). |
-| **Strategy**, **Command** | `api/dsagame/api/Strategy.java`, `Command.java` | What students implement: `Map<String, Object> decide(Map<String, Object> state)`, returning a command built with `Command` (same package), and `party(scouting)`, which defaults to null. The only named package. |
+| **Player**, **Unit**, **Node**, **Knot**, **Command** | `api/dsagame/api/` | What students use: `extends Player`, plain public fields, `attack(enemies[0])`. `Player` turns the state Map into those objects (`Read` does the casts) and is tolerant of missing keys. The surface is listed in [runner.md](runner.md). The only named package. |
+| **Strategy** | `api/dsagame/api/Strategy.java` | The interface the runner calls: `Map<String, Object> decide(Map<String, Object> state)` and `party(scouting)`, which defaults to null. `Player` implements it; older drafts implement it directly. |
 | **Runner** | `runner/Runner.java` | The TeaVM main class. Makes the `Submission`, turns the state JSON into Maps, calls `decide`, turns the answer back into JSON, and reports anything that went wrong as an error `kind`. |
 | **Json, StrictMap** | `runner/Json.java`, `runner/StrictMap.java` | Hand-rolled JSON to Map/List and back. Every JSON object becomes a StrictMap, whose `get` throws, naming the key, for a key that isn't there. |
 | **host.js** | `runner/host.js` | The node side: loads the compiled program once, calls `main` once per request, captures everything the student prints. |
 
 ## 4.2 Rules you must not break
 
-- **Java knows nothing about the game.** No unit, move, hp, status or side
-  anywhere in `server/`. A key the client adds to the state needs no Java
-  change.
+- **The service and `runner/` know nothing about the game.** No unit, move, hp,
+  status or side there. Only `api/` names the state's keys: a key the client
+  adds reaches `Strategy` as it is, and students of `Player` once `Unit` (or
+  `Player`) has a field for it.
+- **`Player` stays small.** Plain fields and arrays; no casts, generics or Maps
+  in anything a student calls. Never add a helper that does a level's exercise.
 - **`runner/` stays flat, in the default package.** Java can't reference the
   default package from a named one, so a packaged runner could not create
   `Submission`; and `copySources` keeps directories, so a subfolder would
@@ -58,7 +62,8 @@ scripts/build-api-jar.sh   # dsagame-api.jar, what students compile against
 Each `examples/<case>/Submission.java` is one case, driven through
 `/build`, `/start` and `/decide` with `tests/state.json` and asserted in
 `tests/e2e.sh`. They cover compile errors, the package line, fields lasting a
-battle, every error kind, and the sandbox.
+battle, every error kind, and the sandbox. `player` reads every field of the
+`Player` API from `tests/player_state.json`; most others use `Strategy`.
 
 By hand, against a running server:
 

@@ -31,11 +31,11 @@ Ada: That's a straw dummy. It doesn't hit back. Your job is to knock it down.
 Knight: And I'm over here! I'm ready.
 -> editor
 Ada: This is your code. When it's the Knight's turn, the game runs decide() and he does whatever it returns.
-Ada: Right now it returns "pass", which means do nothing.
+Ada: Right now it returns pass(), which means do nothing.
 Knight: I'm very good at that one.
-Ada: Change that line to: return Command.use("attack").at("e1");
+Ada: Change that line to: return attack("e1");
 -> e1
-Ada: "attack" is the move. "e1" is who to hit. See the e1 next to the dummy? That's its id.
+Ada: attack is the move. "e1" is who to hit. See the e1 next to the dummy? That's its id.
 -> briefing
 Ada: If you forget, the steps are written here.
 -> submit
@@ -54,7 +54,7 @@ Ada: This counts the turns. You have five to knock the dummy down.
 ? once
 Knight: I passed five times. Was that right?
 -> editor
-Ada: Not quite. The code still says "pass", so that's what he did. Change that line and run it again.
+Ada: Not quite. The code still says pass(), so that's what he did. Change that line and run it again.
 
 === yard.lost.third
 @ lost yard
@@ -63,7 +63,7 @@ Ada: Not quite. The code still says "pass", so that's what he did. Change that l
 ? once
 -> editor
 Ada: Let's do it together. Delete the whole line that starts with return.
-Ada: In its place, type: return Command.use("attack").at("e1");
+Ada: In its place, type: return attack("e1");
 Ada: Check the quotes, the brackets, and the semicolon at the end. Then run it again.
 
 === yard.lost.again
@@ -72,7 +72,7 @@ Ada: Check the quotes, the brackets, and the semicolon at the end. Then run it a
 ? once
 Knight: I passed again, commander. That's {losses} fights without a swing.
 -> editor
-Ada: Look for the word "pass" in the code. It needs to be "attack", with .at("e1") after it.
+Ada: Look for pass() in the code. It needs to be attack("e1").
 
 === yard.won.first
 @ won yard
@@ -93,7 +93,7 @@ Ada: Two goblins and a slime. They have eleven sacks of our oats.
 Cleric: I'm fighting this time too. So your code runs twice every turn, once for each of us.
 Knight: How does it know which one of us is asking?
 -> editor
-Ada: From state.get("self"). That's whoever's turn it is.
+Ada: From the word me. That's whoever's turn it is.
 -> briefing
 Ada: Try giving them different orders. The links here open short pages in the Codex, with full examples.
 
@@ -127,7 +127,7 @@ Cleric: Goo makes one of us hit 30% weaker for two turns. My Cleanse takes it of
 Knight: We won!
 Ada: In {turns} turns, and we got all the oats back.
 Cleric: I spent the whole fight hitting things with a mace. I can heal, you know.
-Ada: Then the commander can write that. It's Command.use("heal").at("knight").
+Ada: Then the commander can write that. It's heal("knight").
 Cleric: You'll need it at the next one. The Wraith Ford is rough.
 
 === camp.lost

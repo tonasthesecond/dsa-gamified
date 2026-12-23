@@ -27,7 +27,8 @@ If you can't state both, the level doesn't teach anything yet.
 - Body: `client/resources/bodies/<kind>_body.gd`, `class_name <Kind>Body`,
   extends `Body`; `generate(rng)` returns JSON-like data and draws **only**
   from the `rng` given; `values(body)` lists what it holds. Add a row to the
-  `kind` table in `docs/runner.md`.
+  `kind` table in `docs/runner.md`. A new shape also needs a field on `Unit`
+  (`server/api/`), the one case where a level touches `server/`.
 - Question: `client/resources/problems/<id>_problem.gd`, extends `Problem`;
   implement `expected(battle, user, target)` (or `is_correct` with
   `takes_answer() == false` when judged from the move alone). Register it in
@@ -54,9 +55,9 @@ briefing marks it NEW with a link to its page the first time that level opens. A
 
 `client/content/levels/<id>.json` (keys are the `Level` properties; see docs/content.md and docs/content-guide.md):
 - `title` "N. Name" and a `briefing`: the goal, what is new, an example
-  command with its answer (`` `Command.use("attack").at("e1").crit(4)` ``, in backticks so the briefing shows it as code).
+  command with its answer (`` `attack(enemies[0]).crit(4)` ``, in backticks so the briefing shows it as code).
 - `starter_code` = `starters/<id>.java` (in `client/content/starters/`): the Goblin Camp code plus
-  this level's wiring, with the idea left as **one TODO function** whose
+  this level's wiring, with the idea left as **one `EDIT HERE` method** whose
   placeholder returns a wrong-but-legal answer. It must compile and play as
   given (`smoke_submit` checks), and filling only the TODO must win, or win
   faster.
@@ -97,6 +98,7 @@ $G --headless --path client res://tests/smoke_progress.tscn
 $G --headless --path client res://tests/smoke_world.tscn
 ```
 
+Add a short solution as `demo/<id>.java` (`smoke_submit` checks that it wins).
 If the level should play through the real pipeline, add its winning Java to
 `client/tests/fixtures/campaign.java`, start the server and re-record:
 

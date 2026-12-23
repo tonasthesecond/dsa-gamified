@@ -6,16 +6,60 @@ student's code sees. The service knows nothing about the game.
 ## Student code
 
 ```java
+import dsagame.api.*;
+
+public class Submission extends Player {
+    public Command decide() {
+        return attack(enemies[0]);
+    }
+}
+```
+
+`Submission` is public, in the default package, with a no-arg constructor. One
+is made per battle, so fields last for that battle only. `Player` fills its
+fields before every call:
+
+| `Player` | |
+|---|---|
+| `me` | the `Unit` whose turn it is, the same object as in `allies` |
+| `allies`, `enemies` | `Unit[]`, the living, fastest first |
+| `turn` | from 1 |
+| `attack(unit)`, `heal(unit)`, `block()`, `pass()` | the common orders; a unit or its id |
+| `use("cleave", a, b)`, `use("volley", units)`, `use("meditate")` | any move, on units or ids, or on nobody |
+| `.crit(4)`, `.rule("median", 5.5)`, `.args(2)` | answers, on the end of an order; a `Node` or a `Unit` is sent as its id |
+| `allNumbers()` | `int[]`, every number of every enemy, unsorted |
+| `hasRule("median")` | whether the level has that rule |
+| `String[] party()` | optional: `return team("knight", "mira");`. `enemies` is filled in, `me` is null |
+
+| `Unit` | |
+|---|---|
+| `id`, `kind`, `name` | `"e1"`, `"goblin"`, `"Goblin"` |
+| `hp`, `maxHp`, `strength`, `magic`, `speed`, `guard` | `int` |
+| `is("cleric")` | true for its id or its kind |
+| `has("poison")` | true while it has that status |
+| `intent` | `"attack knight"`; `""` on your own side |
+| `values`, `target` | an array monster's `int[]`, and the number to find in a sorted one |
+| `head` | a list monster's first `Node`: `value`, `next`, `id`. A cycle is a real cycle, so `==` and a `HashSet` work |
+| `mana`, `maxMana` | Mira's |
+| `rope` | Pip's first `Knot`: `target` (an enemy's id), `next`, `id` |
+
+Without that kind of body or kit, `values` is empty, numbers are 0, and `head`
+and `rope` are null.
+
+### The Map interface underneath
+
+`Player` implements `Strategy`, which is all the runner calls. A `Submission`
+may implement it directly, as saves from before `Player` do:
+
+```java
 public interface Strategy {
     Map<String, Object> decide(Map<String, Object> state);
     default List<String> party(Map<String, Object> scouting) { return null; }
 }
 ```
 
-- `Submission` is public, in the default package, with a no-arg constructor.
-  One is made per battle, so fields last for that battle only.
-- `decide` returns a **command**, a Map, most easily built with
-  `dsagame.api.Command` (which is a `LinkedHashMap`):
+- `decide` returns a **command**, a Map, which is what `Player`'s orders are
+  too (`Command` is a `LinkedHashMap`):
 
   | key | value | builder |
   |---|---|---|
@@ -35,6 +79,8 @@ public interface Strategy {
 - The state is Maps, Lists, Strings, Numbers (whole → `Integer`/`Long`,
   else `Double`), Booleans and null, keys in the order sent. Reading a missing
   key throws, naming it; use `containsKey` for optional keys.
+- Only here, not on `Player`: a status's `turns` and `amount`, a unit's
+  `moves`, a crit's and rule's text, and party()'s `roster` and `budget`.
 
 State sample (`server/tests/state.json` is a full one):
 
@@ -85,7 +131,7 @@ without one have `"body": null, "crit": null`.
 | `middle` | the middle node's value; with an even length, the second of the two middles |
 | `min_index` | the index of the smallest value, from 0 |
 | `target_index` | the index of `target` in the sorted `values`, from 0 |
-| `cycle_start` | the id of the node the list loops back to (the first reached twice from `head`), or `null` when it ends: `crit n4`, `crit null` |
+| `cycle_start` | the id of the node the list loops back to (the first reached twice from `head`), or `null` when it ends: `.crit(node)`, `.crit(null)` |
 
 `rules` lists the level's own questions: `{"id", "description", "answer"}`,
 where `answer` is false for a rule judged from the move alone (such as "hit the
@@ -95,9 +141,9 @@ enemy with the least hp").
 in `rules`. They are JSON values, judged as sent (2 and 2.0 are the same):
 
 ```java
-Command.use("attack").at("e1").crit(4)
-Command.use("attack").at("e1").crit(4).rule("median", 5.5)
-Command.use("attack").at("e1").crit(List.of(1, 3, 4))
+attack(enemy).crit(4)
+attack(enemy).crit(4).rule("median", 5.5)
+attack(enemy).crit(node)
 ```
 
 A right crit answer on a move aimed at an enemy runs the move's crit (for

@@ -60,7 +60,8 @@ current state to Java, Java runs the student's `decide`, and the action comes
 back. Nothing is shown until the battle is over; then the finished log goes to
 ReplaySystem and BattleDisplay, which replay it one event at a time.
 
-Java knows nothing about the game. It compiles `Submission.java`, and then
+The Java service knows nothing about the game (only `api/`, what students
+extend, names the state's fields). It compiles `Submission.java`, and then
 passes a Map in and a Map out. The test for that: Java could host a completely
 different game without a code change.
 
@@ -124,7 +125,7 @@ client/
 server/
   src/main/java/compileservice/   the HTTP service
   runner/            what runs inside TeaVM next to the student's code
-  api/               the Strategy interface and Command builder students use
+  api/               Player, Unit, Node, Knot, Command: what students use, over the Strategy interface
   examples/          one Submission.java per test case
   tests/             e2e.sh, the Java suite, and the state.json it sends
 docs/                the topic guides (table above), runner.md, events.md, recruits.md, uml/, archive/

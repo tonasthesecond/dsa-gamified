@@ -1,28 +1,15 @@
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.List;
-import java.util.Map;
+import dsagame.api.*;
 
-public class Submission implements Strategy {
-    // Optional: ids from scouting.get("roster") of who fights.
-    public List<String> party(Map<String, Object> scouting) {
-        return null;
+public class Submission extends Player {
+    public Command decide() {
+        Unit enemy = enemies[0];
+        int answer = indexOf(enemy.values, enemy.target);
+
+        return attack(enemy).crit(answer);
     }
 
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        Map<String, Object> enemy = enemies.get(0);
-        Map<String, Object> body = (Map<String, Object>) enemy.get("body");
-        List<Object> values = (List<Object>) body.get("values");
-        int target = ((Number) body.get("target")).intValue();
-        return Command.use("attack").at((String) enemy.get("id")).crit(indexOf(values, target));
-    }
-
-    // EDIT HERE: write this method. Return the index of target in the sorted values (counting from 0). It is always there.
-    static int indexOf(List<Object> values, int target) {
-        // int v = ((Number) values.get(i)).intValue();
-        // EDIT HERE: replace this return with the index you found.
+    // EDIT HERE: return the index of target.
+    int indexOf(int[] values, int target) {
         return 0;
     }
 }

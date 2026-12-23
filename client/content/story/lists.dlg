@@ -77,7 +77,7 @@ Pip: I did, didn't I? I'll still wait up here.
 -> body:e1
 Pip: It's a chain, like the worms. But the last link points back into the chain. So if you keep following it, you go round forever.
 Cleric: So what do we look for?
-Pip: The place where the loop starts. It's the first link you'd reach a second time. Send its id. If there's no loop, send null.
+Pip: The place where the loop starts. It's the first link you'd reach a second time. Send that link. If there's no loop, send null.
 -> briefing
 Pip: The Codex page "Spot a repeat" isn't about chains, but have a look at it anyway.
 === ouroboros.first_look
@@ -100,7 +100,7 @@ Pip: That's about how my first try went. Put the mouse over it to see what we se
 ? losses >= 3
 ? once
 -> editor
-Pip: Print the id of every link you visit. Then look at the drawing and follow along with your finger.
+Pip: Print every link you visit. Then look at the drawing and follow along with your finger.
 Pip: Find the spot in that list where you'd say "stop, that's it!" How did you know? Your code needs to know the same thing.
 === ouroboros.lost
 @ lost ouroboros

@@ -1,6 +1,6 @@
 {
   "title": "3-3 Gatehouse",
-  "briefing": "GOAL\nGet through the gate.\n\nYOUR JOB\nWrite `median(all)`.\n\nEXAMPLES\n9, 1, 4 gives 4.\n9, 1, 6, 4 gives 5.0.",
+  "briefing": "GOAL\nGet through the gate.\n\nYOUR JOB\nWrite `median(numbers)`.\n\nEXAMPLES\n9, 1, 4 gives 4.\n9, 1, 6, 4 gives 5.0.",
   "starter_code": "starters/gatehouse.java",
   "rng_seed": 105,
   "max_turns": 50,

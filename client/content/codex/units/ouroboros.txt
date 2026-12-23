@@ -1,5 +1,5 @@
 ## Working it out
 
-Follow the chain from `head`. The first link you reach a **second** time is where the loop starts. Send that link's id. If you reach `null` first, there is no loop, so send `null`.
+Follow the chain from `head`. The first node you reach a **second** time is where the loop starts. If you reach `null` first, there is no loop, so send `null`.
 
 See {{walk|Follow a chain}} and {{seen|Spot a repeat}}.

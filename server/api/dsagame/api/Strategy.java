@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The one interface every submission implements.
+ * The interface the game calls. Students extend {@link Player}, which
+ * implements it with ready-made fields; a submission may also implement it
+ * directly and read the state Map itself.
  *
  * <p>Your class must be called {@code Submission}, must be public, must live in
  * the default package (no {@code package} line), and must have a public no-arg

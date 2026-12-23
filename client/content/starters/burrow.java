@@ -1,29 +1,16 @@
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.List;
-import java.util.Map;
+import dsagame.api.*;
 
-public class Submission implements Strategy {
-    // Optional: ids from scouting.get("roster") of who fights.
-    public List<String> party(Map<String, Object> scouting) {
-        return null;
+public class Submission extends Player {
+    public Command decide() {
+        Unit enemy = enemies[0];
+        int answer = middle(enemy.head);
+
+        return attack(enemy).crit(answer);
     }
 
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        Map<String, Object> target = enemies.get(0);
-        Map<String, Object> body = (Map<String, Object>) target.get("body");
-        return Command.use("attack").at((String) target.get("id")).crit(middle(body));
-    }
-
-    // EDIT HERE: write this method. Return the value of the middle link (the second of the two middle ones if the count is even).
-    @SuppressWarnings("unchecked")
-    static int middle(Map<String, Object> body) {
-        Map<String, Object> nodes = (Map<String, Object>) body.get("nodes");
-        String head = (String) body.get("head");
-        // Map<String, Object> node = (Map<String, Object>) nodes.get(head); node.get("value"), node.get("next")
-        // EDIT HERE: replace this return with the middle value.
+    // EDIT HERE: return the value of the middle node.
+    // A node has .value and .next
+    int middle(Node head) {
         return 0;
     }
 }

@@ -154,6 +154,42 @@ curl -s --data-binary 'not json' "$ROOT/party?instance=$i" -o "$TMP/command.bad_
 expect "party with bad scouting: status" "$(get "$TMP/command.bad_party.json" status)" "bad_request"
 close_build "$b" command.close.json
 
+b=$(build player)
+expect "Player: build status" "$(get "$TMP/player.build.json" status)" "ok"
+i=$(start "$b" player.start.json)
+party "$i" player.party.json
+expect "Player: party() with team()" "$(get "$TMP/player.party.json" party)" '["cleric","knight"]'
+expect "Player: party() sees the enemies" "$(get "$TMP/player.party.json" console)" "party: 1 e1 Goblin 0/0 hp me=null"
+decide "$i" player.1.json tests/player_state.json
+expect "Player: an order with every answer, a Node and a Unit sent as ids" "$(get "$TMP/player.1.json" action)" \
+    '{"move":"attack","targets":["e1"],"crit":"n3","rules":{"median":5.5},"args":[1,"e1"]}'
+expect "Player: every field" "$(get "$TMP/player.1.json" console)" "calls 1 turn 1
+me pip Pip 20/24 hp truetruefalsetrue
+stats 4 1 6 2
+statuses truefalsefalse
+mana 2/6 and 0
+rope r2 (e1) -> r1 (e4) -> null
+intents [cheap_shot pip] []
+row [2, 5, 8] target 5 head null
+list n2 (8) -> n1 (1) -> null
+plain null0null
+all [7, 4, 9, 1, 8, 2, 5, 8]
+rules truefalse"
+on_turn() { sed "s/^{\"turn\":1/{\"turn\":$1/" tests/player_state.json; }
+decide "$i" player.2.json <(on_turn 2)
+expect "Player: an order by id" "$(get "$TMP/player.2.json" action)" '{"move":"heal","targets":["knight"]}'
+decide "$i" player.3.json <(on_turn 3)
+expect "Player: an array of targets, and a null crit" "$(get "$TMP/player.3.json" action)" \
+    '{"move":"volley","targets":["e1","e2","e3","e4"],"crit":null}'
+decide "$i" player.4.json <(on_turn 4)
+expect "Player: a null target says so" "$(get "$TMP/player.4.json" error.message)" 'the target of "attack" is null'
+close_build "$b" player.close.json
+
+build player_typo > /dev/null
+expect "Player: a misspelt field: status" "$(get "$TMP/player_typo.build.json" status)" "compile_error"
+expect_contains "Player: a misspelt field: its line in the student's file" \
+    "$(get "$TMP/player_typo.build.json" message)" "Submission.java:6: error: cannot find symbol"
+
 b=$(build bad_return)
 i=$(start "$b" bad_return.start.json)
 decide "$i" bad_return.decide.json
@@ -281,7 +317,7 @@ expect "health: counts the running battle" "$(get "$TMP/health.json" instances)"
 expect "health: nothing compiling" "$(get "$TMP/health.json" compiling)" "0"
 close_build "$b" cached.close.json
 expect_contains "the log has one line per request" "$(cat "$TMP/server.log")" '{"endpoint":"/health","status":"ok"'
-expect "the log never holds source" "$(grep -c 'implements Strategy' "$TMP/server.log")" "0"
+expect "the log never holds source" "$(grep -cE 'implements Strategy|extends Player' "$TMP/server.log")" "0"
 
 echo "== sandbox and busy"
 b=$(build first_enemy)

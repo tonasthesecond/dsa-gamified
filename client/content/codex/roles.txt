@@ -1,27 +1,20 @@
 # A job for each fighter
 
-Here the Cleric blocks every turn and everyone else attacks.
+The Cleric blocks every turn and everyone else attacks.
 
 ```
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.*;
+import dsagame.api.*;
 
-public class Submission implements Strategy {
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        Map<String, Object> self = (Map<String, Object>) state.get("self");
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        String target = (String) enemies.get(0).get("id");
-
-        if (self.get("id").equals("cleric")) {
-            return Command.use("block");
+public class Submission extends Player {
+    public Command decide() {
+        if (me.is("cleric")) {
+            return block();
         }
-        return Command.use("attack").at(target);
+        return attack(enemies[0]);
     }
 }
 ```
 
 ## How it works
 
-- `enemies.get(0)` is the first enemy still standing.
+- `enemies[0]` is the first enemy still standing.

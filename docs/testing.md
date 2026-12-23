@@ -52,7 +52,8 @@ doesn't, as `_demo_win` and `_demo_lose` do, or a case in `_campaign` (whose
 `demo_win.java` → `demo.json`, `worm_crit.java` → `worm_test.json`,
 `campaign.java` → each campaign level's `<level>.json`, `recruits.java` → the
 trials and `party_test.json` (the list is `CASES` at the top of
-`tests/smoke_submit.gd`). Re-record them with:
+`tests/smoke_submit.gd`). It also plays every starter, every solution in
+`demo/` (each must win its level) and the Codex's programs. Re-record them with:
 
 ```bash
 godot --headless --path client res://tests/smoke_submit.tscn -- --record

@@ -110,7 +110,7 @@ A move is a JSON file in `client/content/moves/`, named by its id
 
 (The shipped `fireball` also has a mana `cost`; 2.12.)
 
-The `id` (the file name) is the student's `Command.use("fireball")`, and the
+The `id` (the file name) is the student's `use("fireball", enemy)`, and the
 `move` field on every event the move causes, which BattleDisplay keys off.
 Pick it once and don't rename it.
 
@@ -352,15 +352,15 @@ BattleDisplay / UnitCard what it looks like.
  "rules":   [ ...the level's questions... ]}
 ```
 
-The student answers with a **command**, a Map built with `Command`:
-`Command.use("smite").at("e1")`, `.at("e1", "e2")`, `Command.use("block")`
+The student answers with a **command**, a Map underneath:
+`use("smite", enemy)`, `use("cleave", a, b)`, `block()`
 (`docs/runner.md` has every key). An intent in the state is still text, the
 command written out: `"attack knight"`. `StudentController.parse` reads the Map
 (an unknown key is an error); `Battle.use_error` checks it. Tests may write
 commands as text: `ScriptedStudentCode` turns `"attack e1 | crit 4 | median 5.5"`
 into the Map. A new field is one more key in `_view` or `state_for` plus a line
-in `docs/runner.md` (and `content/codex/state.txt`); students read it with
-`get`. Removing or renaming one breaks every submission that reads it.
+in `docs/runner.md` (and `content/codex/state.txt`); students see it once
+`Unit` or `Player` in `server/api/` has a field for it. Removing or renaming one breaks every submission that reads it.
 
 ## 2.11 Bodies, crits and level rules
 
@@ -368,7 +368,7 @@ A kind of unit can carry a data structure (its **body**) and a question about
 it (its **crit**), set on the UnitDef. Every unit of that kind asks the same
 question; only the generated data differs. A level can add its own **rules**
 on top. The student answers in the same command:
-`Command.use("attack").at("e1").crit(4).rule("median", 5.5)` (`docs/runner.md`).
+`attack(enemy).crit(4).rule("median", 5.5)` (`docs/runner.md`).
 Java passes the Map through as JSON and never knows a question exists.
 
 - `Level.create_battle` rolls each body from the level's rng, only for units

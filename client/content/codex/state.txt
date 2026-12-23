@@ -1,51 +1,37 @@
 # What your code can see
 
-`state` holds the whole fight. You take things out of it by name, with `.get("name")`.
+- `me`: the fighter whose turn it is.
+- `allies`: your team, `me` included.
+- `enemies`: the enemies still standing, fastest first.
+- `turn`: the turn number.
 
-- `state.get("self")`: the fighter whose turn it is.
-- `state.get("allies")`: a list of your team, `self` included.
-- `state.get("enemies")`: a list of the enemies still standing, fastest first.
-- `state.get("turn")`: the turn number.
+`enemies[0]` is the first enemy. `enemies.length` is how many there are.
 
 ## One fighter
 
 Each fighter, friend or enemy, has these:
 
-- `"id"`: its short name, such as `"e1"`.
-- `"hp"` and `"maxHp"`: health now, and full health.
-- `"strength"`, `"magic"`, `"speed"`.
-- `"guard"`: see {{guard|Guard}}.
-- `"statuses"`: see {{statuses|Poison, weaken, taunt}}.
-- `"intent"`: see {{intents|What enemies plan}}.
-- `"body"`: only on some monsters. See {{crits|Crits}}.
+- `me.id`: its short name, such as `"e1"`.
+- `me.kind`: what it is, such as `"goblin"`.
+- `me.hp` and `me.maxHp`: health now, and full health.
+- `me.strength`, `me.magic`, `me.speed`.
+- `me.guard`: see {{guard|Guard}}.
+- `me.is("knight")`: true if that is its id or its kind.
+- `me.has("poison")`: see {{statuses|Poison, weaken, taunt}}.
 
-## Lines to copy
+Enemies also have `intent`: see {{intents|What enemies plan}}.
 
-Java needs to be told what kind of thing comes out. That is the part in brackets. Copy the line and change the name in quotes.
+## Monsters with numbers
 
-The list of enemies:
+- `enemy.values`: a row of numbers.
+- `enemy.target`: the number to find in a sorted row.
+- `enemy.head`: the first node of a chain. A node has `value` and `next`.
+- `allNumbers()`: every number of every enemy.
 
-```
-List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-```
-
-The first enemy, and its id:
-
-```
-Map<String, Object> first = enemies.get(0);
-String id = (String) first.get("id");
-```
-
-A number, such as HP:
+## Look at everyone
 
 ```
-int hp = ((Number) first.get("hp")).intValue();
-```
-
-Look at everyone in a list, one by one:
-
-```
-for (Map<String, Object> enemy : enemies) {
-	System.out.println(enemy.get("id"));
+for (Unit enemy : enemies) {
+    System.out.println(enemy);
 }
 ```

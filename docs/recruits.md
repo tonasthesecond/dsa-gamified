@@ -58,7 +58,9 @@ return Command.use("brew").args(0, 3);
 return Command.use("pass");
 ```
 
-The interface:
+Students now write `attack(enemies[0])` and `use("pull").args(2)` on `Player`
+([runner.md](runner.md)); the Map and `Command` are what those build. The
+interface underneath:
 
 ```java
 public interface Strategy {
@@ -99,7 +101,7 @@ one in `recruits.json`:
 - **Guides who join:** Pip (chapter 2) and Bea (chapter 3) join as recruits
   after their trials and stay guides on the map too. Ada stays a guide only:
   she teaches the basics and `party()`.
-- **Battle ids** are character ids (`mira`, `pip`), so `Command.use("heal").at("mira")`
+- **Battle ids** are character ids (`mira`, `pip`), so `heal("mira")`
   means the same thing in every level.
 
 ## 4. Choosing the party in code
@@ -193,7 +195,7 @@ programming, so recruits arrive before any data structure does.
 
 ### 5.3 How they combine
 
-- **In one command:** `Command.use("volley").at("e3", "e1", "e2").crit(4).rule("median", 21.5)`.
+- **In one command:** `use("volley", "e3", "e1", "e2").crit(4).rule("median", 21.5)`.
   The skill is the move; the crit is judged on each target the volley
   reaches, and the rule on each, as now.
 - **Levels can point the layers at each other.** Pecking Order's rule rewards
@@ -205,7 +207,7 @@ programming, so recruits arrive before any data structure does.
 
 ## 6. Teaching it
 
-- **Ada's first lesson** (Training Yard) teaches `Command.use("attack").at("e1")`.
+- **Ada's first lesson** (Training Yard) teaches `attack("e1")`.
   `.crit` comes with the first crit monster, `.rule` with Pecking Order.
 - **Trials** teach each skill: a scene for the first right and the first wrong
   use (`@ replay skill`, `? event right false`, as for crits now).

@@ -1,7 +1,7 @@
 {
   "cycle_start": {
     "type": "cycle_start",
-    "description": "The id of the node where the loop starts (the first node you reach twice). Send null if there is no loop."
+    "description": "The node where the loop starts (the first node you reach twice). Send null if there is no loop."
   },
   "lowest_hp_target": {"type": "lowest_hp_target", "description": "Attack the enemy with the least health."},
   "median_of_all": {

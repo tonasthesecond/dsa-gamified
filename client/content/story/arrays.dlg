@@ -48,7 +48,7 @@ Bea: That wasn't the place of the smallest one. Did you send the number itself? 
 ? once
 -> target
 Bea: They poison you. It takes some health at the start of every turn, for three turns.
-Cleric: I can remove it. Command.use("cleanse").at("knight"), or whoever got stung.
+Cleric: I can remove it. use("cleanse", "knight"), or whoever got stung.
 === nest.lost.first
 @ lost nest
 ? not outcome error

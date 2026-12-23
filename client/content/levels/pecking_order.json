@@ -1,6 +1,6 @@
 {
   "title": "3-2 Pecking Order",
-  "briefing": "GOAL\nBeat all the enemies.\n\nYOUR JOB\nWrite `weakest(enemies)`.",
+  "briefing": "GOAL\nBeat all the enemies.\n\nYOUR JOB\nWrite `weakest()`.",
   "starter_code": "starters/pecking_order.java",
   "rng_seed": 104,
   "max_turns": 50,

@@ -19,7 +19,7 @@ by file.
 ## A move
 
 `content/moves/<id>.json`. The file name is the id students type
-(`Command.use("sting")`) and the `move` on every event; never rename it.
+(`use("sting", enemies[0])`) and the `move` on every event; never rename it.
 
 ```json
 {
@@ -75,8 +75,8 @@ the description: "for 2 turns (this one and the next)".
 ```
 
 A taunt goes on the user with a `self` move (`taunt`: `{"type": "taunt",
-"turns": 3}` then a `guard`). Students see statuses in the state as
-`"statuses": {"poison": {"turns": 2, "amount": 3}}` and in the replay as icons
+"turns": 3}` then a `guard`). Students check one with
+`unit.has("poison")` and see it in the replay as icons
 on the unit's card. A brand-new *kind* of status is code ([checklists.md](checklists.md)).
 
 ## An enemy with tactics
@@ -147,7 +147,7 @@ stage in `content/campaign.json`.
 ```json
 {
   "title": "1-3 Wraith Ford",
-  "briefing": "Three wraiths guard the ford... `Command.use(\"heal\").at(\"knight\")`...",
+  "briefing": "Three wraiths guard the ford... `heal(\"knight\")`...",
   "starter_code": "starters/ford.java",
   "rng_seed": 107,
   "max_turns": 20,
@@ -169,7 +169,8 @@ stage in `content/campaign.json`.
 - Optional: `rules` (level questions), `pick_party` / `budget` (the student
   picks the party), `recruits` (a trial).
 - The starter compiles and plays as given, with the level's idea left as one
-  TODO function.
+  `EDIT HERE` method. Keep it flat and short: `decide()` first, a blank line
+  between steps, one-line comments.
 - The stage: `{"level": "ford", "chapter": "basics", "position": [0, 0],
   "requires": ["camp"], "introduces": []}`; each `requires` is also a path on
   the map, and `introduces` opens a new monster's Codex page.
@@ -221,7 +222,9 @@ from the JSON; don't write them.
 - **Cleanse** it with {{move:cleanse|Cleanse}}.
 
 ```
-Map<String, Object> self = (Map<String, Object>) state.get("self");
+if (ally.has("poison")) {
+    return use("cleanse", ally);
+}
 ```
 ~~~
 

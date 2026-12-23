@@ -1,39 +1,32 @@
 # Follow a chain
 
-`lastValue` follows the chain from `head` and returns the number in the last link.
+`lastValue` follows the chain from `head` and returns the number in the last node.
 
 ```
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.*;
+import dsagame.api.*;
 
-public class Submission implements Strategy {
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        Map<String, Object> target = enemies.get(0);
-        Map<String, Object> body = (Map<String, Object>) target.get("body");
-        return Command.use("attack").at((String) target.get("id")).crit(lastValue(body));
+public class Submission extends Player {
+    public Command decide() {
+        Unit enemy = enemies[0];
+        int answer = lastValue(enemy.head);
+
+        return attack(enemy).crit(answer);
     }
 
-    @SuppressWarnings("unchecked")
-    static int lastValue(Map<String, Object> body) {
-        Map<String, Object> nodes = (Map<String, Object>) body.get("nodes");
-        String here = (String) body.get("head");          // start at the first link
-        int value = 0;
-        while (here != null) {                            // null means the chain ended
-            Map<String, Object> link = (Map<String, Object>) nodes.get(here);
-            value = ((Number) link.get("value")).intValue();
-            here = (String) link.get("next");             // step to the next link
+    int lastValue(Node head) {
+        Node node = head;
+
+        while (node.next != null) {
+            node = node.next;
         }
-        return value;
+        return node.value;
     }
 }
 ```
 
 ## How it works
 
-- `nodes` holds every link by its id, in no useful order. Only `next` tells you which comes after which.
-- `here` is the id of the current link.
+- `node.value` is the number in the node.
+- `node.next` is the node after it. It is `null` at the end of the chain.
 
 If the chain loops, this never ends. See {{seen|Spot a repeat}}.

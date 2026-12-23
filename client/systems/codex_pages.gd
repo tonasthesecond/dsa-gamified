@@ -13,6 +13,8 @@ const SHARED_MOVES := "Moves everyone has"
 ## Example ids for a move's example call, enemies and allies.
 const EXAMPLE_ENEMIES: Array[String] = ["e1", "e2", "e3", "e4"]
 const EXAMPLE_ALLIES: Array[String] = ["knight", "cleric", "mira"]
+## Moves with a method of their own in the student API's Player; the rest go through use("<id>", ...).
+const SHORT_ORDERS: Array[String] = ["attack", "heal", "block", "pass"]
 const CODE_COLOR := "#bfe0ff"
 const HEADING_COLOR := "#ffd94d"
 ## A // comment inside a code block.
@@ -21,10 +23,10 @@ const COMMENT_COLOR := "#8fce8f"
 const COPY_COLOR := "#9a9aa8"
 ## What each kind of body is, by the Body script's class name.
 const BODY_KINDS := {
-	"ArrayBody": "a row of numbers (an array). `values` is the list, and no number appears twice.",
-	"SortedArrayBody": "a row of numbers sorted from smallest to largest. `values` is the list, and `target` is one of the numbers in it.",
-	"LinkedListBody": "a chain (a singly linked list). `head` is the id of the first link. `nodes` holds every link by its id, in no useful order. Each link has a `value` and a `next`, the id of the link after it. The last link's `next` is `null`.",
-	"CyclicListBody": "a chain (a linked list) whose last link may point back to an earlier one. If it does, following `next` goes round forever and never reaches `null`.",
+	"ArrayBody": "a row of numbers (an array). `enemy.values` holds them, and no number appears twice.",
+	"SortedArrayBody": "a row of numbers sorted from smallest to largest. `enemy.values` holds them, and `enemy.target` is one of them.",
+	"LinkedListBody": "a chain (a singly linked list). `enemy.head` is the first node. Each node has a `value` and a `next`, the node after it. The last node's `next` is `null`.",
+	"CyclicListBody": "a chain (a linked list) whose last node may point back to an earlier one. If it does, following `next` goes round forever and never reaches `null`. `enemy.head` is the first node. Each node has a `value` and a `next`, the node after it.",
 }
 ## The seed the example bodies are drawn with, so a page reads the same every time.
 const EXAMPLE_SEED := 7
@@ -177,7 +179,7 @@ static func player_moves() -> Array[Move]:
 	return found
 
 
-## One move's page: what it does, the Command that uses it, who it hits and what it costs.
+## One move's page: what it does, the order that uses it, who it hits and what it costs.
 static func move_page(move: Move, group: String) -> Dictionary:
 	var text := "%s\n\n## Use it like this\n```\nreturn %s;\n```\n\n## Good to know\n- Who it can target: %s.\n" % [
 		move.description, example_call(move), _targets_text(move)]
@@ -192,13 +194,17 @@ static func move_page(move: Move, group: String) -> Dictionary:
 	return page(move_page_id(move.id), group, move.name, text)
 
 
-## The Command that uses a move on example ids, with example args.
+## The order that uses a move on example ids, with example args.
 static func example_call(move: Move) -> String:
-	var call := "Command.use(\"%s\")" % move.id
 	var ids: Array[String] = EXAMPLE_ENEMIES if move.target == Move.Target.ENEMY else EXAMPLE_ALLIES
-	if move.target_count() > 0:
-		var named := ids.slice(0, mini(move.target_count(), ids.size()))
-		call += ".at(%s)" % ", ".join(named.map(func(id: String) -> String: return "\"%s\"" % id))
+	var inside: Array = ids.slice(0, mini(move.target_count(), ids.size())).map(
+		func(id: String) -> String: return "\"%s\"" % id)
+	var call: String
+	if move.id in SHORT_ORDERS:
+		call = "%s(%s)" % [move.id, ", ".join(inside)]
+	else:
+		inside.push_front("\"%s\"" % move.id)
+		call = "use(%s)" % ", ".join(inside)
 	if not move.args.is_empty():
 		call += ".args(%s)" % ", ".join(move.args.map(func(kind: String) -> String: return "\"e1\"" if kind == "id" else "0"))
 	return call
@@ -221,13 +227,18 @@ static func unit_page(def: UnitDef) -> Dictionary:
 			text += "- %s\n" % _tactic_text(tactic)
 	if def.body != null:
 		var kind: String = def.body.get_script().get_global_name()
-		text += "\n## Its body\nIts `body` is %s\n" % BODY_KINDS.get(kind, "a data structure.")
+		text += "\n## Its body\nIt is %s\n" % BODY_KINDS.get(kind, "a data structure.")
 		var example := _example(def)
 		text += "\nHere is one:\n```\n%s\n```\n" % _format_body(example.body_value)
 		if def.crit != null:
 			var answer: Variant = def.crit.expected(null, null, example)
-			text += "\n## Its question (for a {{crits|crit}})\n%s\n\nFor the body above, the answer is `%s`. You would send it like this:\n```\nreturn Command.use(\"attack\").at(\"e1\").crit(%s);\n```\nAfter a right answer the body changes, so work it out again every time.\n" % [
-				def.crit.description, JSON.stringify(answer), _java_literal(answer)]
+			text += "\n## Its question (for a {{crits|crit}})\n%s\n\n" % def.crit.description
+			if answer is String:  # a node's id; students send the Node itself
+				text += "For the one above, the answer is the node `%s`.\n" % answer
+			else:
+				text += "For the one above, the answer is `%s`:\n```\nreturn attack(enemies[0]).crit(%s);\n```\n" % [
+					JSON.stringify(answer), _java_literal(answer)]
+			text += "After a right answer its numbers change.\n"
 	var extra := Content.read_text("codex/units/%s.txt" % def.id)
 	if not extra.is_empty():
 		text += "\n" + extra.strip_edges() + "\n"
@@ -328,11 +339,11 @@ static func to_bbcode(markup: String) -> String:
 static func _targets_text(move: Move) -> String:
 	match move.target:
 		Move.Target.SELF:
-			return "only the fighter using it, so leave out `.at(...)`"
+			return "only the fighter using it, so it names nobody"
 		Move.Target.ALLY:
 			return "one fighter on your side, the one using it included" if move.max_targets == 1 else "up to %d fighters on your side" % move.max_targets
 	if move.max_targets == 0:
-		return "nobody by name, so leave out `.at(...)`; the number in `.args(...)` decides who is hit"
+		return "nobody by name; the number in `.args(...)` decides who is hit"
 	return "one enemy, by its id" if move.max_targets == 1 else "up to %d enemies, in the order named" % move.max_targets
 
 
@@ -366,19 +377,23 @@ static func _example(def: UnitDef) -> Combatant:
 	return unit
 
 
-## A body as JSON, one top-level key a line and one entry a line inside a table such as `nodes`.
+## A body as the student's fields hold it: `enemy.values` and `enemy.target`, or a chain from `enemy.head`,
+## a node a line.
 static func _format_body(body: Dictionary) -> String:
 	var lines: PackedStringArray = []
-	for key: String in body:
-		var value: Variant = body[key]
-		if value is Dictionary and not value.is_empty() and value.values()[0] is Dictionary:
-			var rows: PackedStringArray = []
-			for entry: String in value:
-				rows.append("    %s: %s" % [JSON.stringify(entry), JSON.stringify(Problem.normalized(value[entry]), "", false)])
-			lines.append("  %s: {\n%s\n  }" % [JSON.stringify(key), ",\n".join(rows)])
-		else:
-			lines.append("  %s: %s" % [JSON.stringify(key), JSON.stringify(Problem.normalized(value), "", false)])
-	return "{\n%s\n}" % ",\n".join(lines)
+	if not body.has("nodes"):
+		lines.append("enemy.values: %s" % ", ".join(body.values.map(func(v: Variant) -> String: return str(int(v)))))
+		if body.has("target"):
+			lines.append("enemy.target: %d" % int(body.target))
+		return "\n".join(lines)
+	var seen := {}
+	var at: Variant = body.head
+	while at != null and not seen.has(at):
+		seen[at] = true
+		var node: Dictionary = body.nodes[at]
+		lines.append("%s: value %d, next %s" % [at, int(node.value), "null" if node.next == null else node.next])
+		at = node.next
+	return "\n".join(lines)
 
 
 static func _java_literal(value: Variant) -> String:

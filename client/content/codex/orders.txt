@@ -1,30 +1,27 @@
 # Give an order
 
-Your code decides what your fighters do. When it is a fighter's turn, the game runs your method `decide()`. Whatever you **return** is that fighter's order.
+When it is a fighter's turn, the game runs your method `decide()`. Whatever you **return** is that fighter's order.
 
 ## The whole program
 
 ```
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.*;
+import dsagame.api.*;
 
-public class Submission implements Strategy {
-    public Map<String, Object> decide(Map<String, Object> state) {
-        return Command.use("attack").at("e1");
+public class Submission extends Player {
+    public Command decide() {
+        return attack("e1");
     }
 }
 ```
 
-## Reading that one line
+`e1` is the enemy's id, its short name. You can see it next to the enemy on the battlefield.
 
-- `Command.use("attack")` picks the move.
-- `.at("e1")` picks the target. `e1` is the enemy's id, its short name. You can see it next to the enemy on the battlefield.
-- `return` hands the order to the game. The line ends with `;`.
+## Other orders
 
-## Change one thing at a time
+- `attack("e2")`: attack another enemy.
+- `heal("knight")`: only the Cleric can heal.
+- `block()`: guard yourself.
+- `pass()`: do nothing.
+- `use("cleave", "e1", "e2")`: any other move, by its name.
 
-- Another enemy: `.at("e2")`
-- Another move: `Command.use("block")`. This one only affects the fighter using it, so it has no `.at(...)`.
-
-The names in quotes must match exactly. `"Attack"` with a capital A does not work.
+The names in quotes must match exactly. `"E1"` with a capital E does not work.

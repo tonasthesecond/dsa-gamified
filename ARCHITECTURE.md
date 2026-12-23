@@ -73,7 +73,7 @@ different game without changing.
    thread.
 3. `Battle.run()` calls `/start` once (a fresh `Submission`), then `/decide`
    once per student unit per turn. Enemies follow their `Controller`.
-4. Each command (a Map: `Command.use("attack").at("e1").crit(4)`) is read by `StudentController`,
+4. Each command (a Map: `attack(enemies[0]).crit(4)`) is read by `StudentController`,
    checked by `Battle.use_error`, and run by `Battle.use`. Effects change the
    battle only through `Battle`'s primitives, and the primitives write the log.
 5. The battle ends with a win, a loss, the turn limit, or a student error.
@@ -242,7 +242,7 @@ Knows nothing about the game. It compiles one Java file and runs `decide`.
 | `Instance` | built | One node process per battle, with a per-call timeout and an output cap, started through `Sandbox`. |
 | `Sandbox` | built | Starts node with `bwrap --unshare-all --die-with-parent --new-session --clearenv`: no network, a read-only root holding `/usr`, `host.js` and the build's `classes.js` only, a fresh `tmpfs` `/tmp`. `DSA_SANDBOX=off` runs node bare, for a machine without bwrap; the service refuses to start if bwrap was asked for and does not work. With `DSA_CGROUP=delegate` (the systemd unit sets it with `Delegate=yes`) each instance gets its own cgroup (`memory.max` 320 MB, no swap, `pids.max` 16), joined before node starts and killed with `cgroup.kill`; the service first moves itself into a `service` child, since cgroup v2 only hands controllers to children of a cgroup with no processes. `e2e.sh` runs it under a user systemd unit with `Delegate=yes` (`systemd-run --user`) and checks the limits, that node is inside, and that the cgroup goes when the battle closes. No `RLIMIT_AS`: V8 reserves far more address space than it uses, so an address-space limit breaks node. |
 | `runner/` (`Runner`, `Json`, `StrictMap`, `host.js`) | built | Inside TeaVM, next to the student's code. Flat, default package, TeaVM subset only. |
-| `api/` (`Strategy`) | built | What students implement. `dsagame-api.jar` is for students who want to code in their own IDE. |
+| `api/` (`Player`, `Unit`, `Node`, `Knot`, `Command`; `Strategy`) | built | What students extend: ready-made fields and orders over the `Strategy` interface the runner calls. `dsagame-api.jar` is for students who want to code in their own IDE. |
 
 ### 4.1 Compiling untrusted source
 
@@ -399,7 +399,7 @@ that show the idea wins and the naive approach loses or is slower
 | Godot owns every rule, the server none | Content and rules change in one place. The server stays a small, auditable sandbox. | One HTTP round trip per student move (2.1). |
 | TeaVM + node rather than a JVM per battle | It starts fast (~190 ms) and runs in a small process. An earlier WebAssembly attempt failed. | A subset of the Java library. `e2e.sh` is the only judge. |
 | Play first, then replay | Rules are separate from animation. Replays can step, skip and reset. Results are deterministic. | Nothing is shown until the battle ends, so a progress line is needed. |
-| Commands are Maps built with `Command` (`.use().at().crit()`) | Students write one line, and a typo is a compile error, not a parse error. The server passes the Map through as JSON without knowing questions exist. | An unknown key still has to be explained well (`StudentController.parse` names it). |
+| Commands are Maps built by `Player` (`attack(enemies[0]).crit(4)`) | Students write one line, and a typo is a compile error, not a parse error. The server passes the Map through as JSON without knowing questions exist. | An unknown key still has to be explained well (`StudentController.parse` names it). |
 | A wrong answer only misses its reward | Students experiment without being punished. | A wrong answer and no answer look the same. |
 | Progress in the browser, not on the server | No accounts, no personal data, no database. | Clearing browser data loses progress. Export/Import code is the mitigation. |
 | One origin behind Caddy | No CORS. Cross-origin isolation for threads. TLS in one place. | One host. That is enough for one course. |

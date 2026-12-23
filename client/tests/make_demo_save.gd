@@ -33,12 +33,9 @@ func _ready() -> void:
 	get_tree().quit(0)
 
 
-## The code to preload: the demo folder's own file, else the test solution that wins the level.
+## The code to preload: the demo folder's solution to the level.
 func _source(id: String) -> String:
 	if id == LIVE_EDIT:
 		return FileAccess.get_file_as_string(Content.level(id).starter_code)
-	var own := ProjectSettings.globalize_path("res://").path_join("../demo/%s.java" % id).simplify_path()
-	if FileAccess.file_exists(own):
-		return FileAccess.get_file_as_string(own)
-	var fixture := "recruits" if id.begins_with("trial_") else "campaign"
-	return FileAccess.get_file_as_string("res://tests/fixtures/%s.java" % fixture)
+	return FileAccess.get_file_as_string(
+		ProjectSettings.globalize_path("res://").path_join("../demo/%s.java" % id).simplify_path())

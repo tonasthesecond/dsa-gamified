@@ -49,20 +49,11 @@ indent_use_spaces = true
 indent_automatic = true
 auto_brace_completion_enabled = true
 auto_brace_completion_highlight_matching = true
-text = "import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.List;
-import java.util.Map;
+text = "import dsagame.api.*;
 
-/**
- * Return a command: the move, then who it hits.
- *   Command.use(\"attack\").at(\"e1\")   Command.use(\"heal\").at(\"cleric\")   Command.use(\"pass\")
- */
-public class Submission implements Strategy {
-    @SuppressWarnings(\"unchecked\")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get(\"enemies\");
-        return Command.use(\"attack\").at((String) enemies.get(0).get(\"id\"));
+public class Submission extends Player {
+    public Command decide() {
+        return attack(enemies[0]);
     }
 }
 "

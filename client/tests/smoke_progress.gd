@@ -98,7 +98,7 @@ func _campaign() -> void:
 		_check("%s: has starter code" % stage.level, FileAccess.file_exists(spec.starter_code), true)
 		if FileAccess.file_exists(spec.starter_code):
 			_check_contains("%s: the starter is a Submission" % stage.level,
-				FileAccess.get_file_as_string(spec.starter_code), "public class Submission implements Strategy")
+				FileAccess.get_file_as_string(spec.starter_code), "public class Submission extends Player")
 	_check("a level outside the campaign is open", campaign.is_unlocked("demo", is_cleared), true)
 
 

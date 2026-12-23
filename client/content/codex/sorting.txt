@@ -1,39 +1,31 @@
 # Sort a list
 
-This team hits the fastest enemy. It sorts a copy of the list by `speed`.
+This team hits the enemy with the most `magic`.
 
 ```
-import dsagame.api.Command;
-import dsagame.api.Strategy;
+import dsagame.api.*;
 import java.util.*;
 
-public class Submission implements Strategy {
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        List<Map<String, Object>> sorted = new ArrayList<>(enemies);     // a copy
-        sorted.sort((a, b) -> Integer.compare(speed(b), speed(a)));      // b first: high to low
-        return Command.use("attack").at((String) sorted.get(0).get("id"));
-    }
+public class Submission extends Player {
+    public Command decide() {
+        Arrays.sort(enemies, (a, b) -> b.magic - a.magic);
 
-    static int speed(Map<String, Object> unit) {
-        return ((Number) unit.get("speed")).intValue();
+        return attack(enemies[0]);
     }
 }
 ```
 
 ## How it works
 
-- `(a, b) -> ...` answers "which of these two comes first?"
-- `compare(speed(a), speed(b))` sorts low to high. Swapping `a` and `b` sorts high to low.
+- `a.magic - b.magic` sorts low to high.
+- `b.magic - a.magic` sorts high to low.
 
 ## Sorting plain numbers
 
 ```
-List<Integer> copy = new ArrayList<>(numbers);
-Collections.sort(copy);
+Arrays.sort(numbers);
 ```
 
-After that the smallest is at place 0 and the largest is at place `copy.size() - 1`.
+After that the smallest is `numbers[0]` and the largest is `numbers[numbers.length - 1]`.
 
 Dividing two whole numbers in Java drops the rest: `7 / 2` is 3. `7 / 2.0` is 3.5.

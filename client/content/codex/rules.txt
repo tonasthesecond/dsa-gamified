@@ -11,11 +11,11 @@ You send nothing extra. The game looks at which enemy you aimed at. On Pecking O
 You add the answer to your order, with the rule's name:
 
 ```
-return Command.use("attack").at("e1").rule("median", 5.5);
+return attack(enemies[0]).rule("median", 5.5);
 ```
 
 A crit and a rule can go on the same order:
 
 ```
-return Command.use("attack").at("e1").crit(4).rule("median", 5.5);
+return attack(enemies[0]).crit(4).rule("median", 5.5);
 ```

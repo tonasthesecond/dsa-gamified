@@ -48,7 +48,7 @@ const COMMAND_KEYS: Array[String] = ["move", "targets", "crit", "rules", "args"]
 ## under "crit" and each rule under its id, kept as sent, so a wrong one is only wrong, never an error.
 static func parse(command: Variant, who: String) -> Dictionary:
 	if not command is Dictionary:
-		return {"error": "%s returned %s, not a command. Build one with Command.use(\"attack\").at(\"e1\")." % [
+		return {"error": "%s returned %s, not a command. Build one with attack(\"e1\")." % [
 			who, _kind_of(command)]}
 	var map: Dictionary = command
 	for key: Variant in map:
@@ -57,7 +57,7 @@ static func parse(command: Variant, who: String) -> Dictionary:
 				who, key, ", ".join(COMMAND_KEYS)]}
 	var move: Variant = map.get("move")
 	if not move is String or (move as String).strip_edges().is_empty():
-		return {"error": "%s returned a command with no \"move\". Use Command.use(\"pass\") to do nothing." % who}
+		return {"error": "%s returned a command with no \"move\". Use pass() to do nothing." % who}
 	var targets: Variant = map.get("targets", [])
 	if targets == null:
 		targets = []
@@ -99,7 +99,7 @@ static func describe(error: Dictionary, who: String, unit: Combatant = null) -> 
 			var text := "%s threw %s" % [who, exception if not exception.is_empty() else "an error"]
 			return text + (": " + message if not message.is_empty() else ".")
 		"returned_null":
-			return "Your decide() returned null for %s. Return Command.use(\"pass\") to do nothing." % (
+			return "Your decide() returned null for %s. Return pass() to do nothing." % (
 				unit.display_name() if unit != null else "a unit")
 		"crashed":
 			return "%s crashed: %s" % [who, message]

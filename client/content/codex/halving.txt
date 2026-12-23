@@ -3,27 +3,26 @@
 `root` finds the largest whole number whose square is not over `limit`. Each guess throws away half of what is left.
 
 ```
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.*;
+import dsagame.api.*;
 
-public class Submission implements Strategy {
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        System.out.println("root of 200: " + root(200));
-        return Command.use("attack").at((String) enemies.get(0).get("id"));
+public class Submission extends Player {
+    public Command decide() {
+        System.out.println(root(200));
+
+        return attack(enemies[0]);
     }
 
-    static int root(int limit) {
-        int low = 0;                             // never too big
-        int high = limit + 1;                    // always too big
-        while (high - low > 1) {                 // while there is something between them
+    int root(int limit) {
+        int low = 0;
+        int high = limit + 1;
+
+        while (high - low > 1) {
             int guess = (low + high) / 2;
+
             if (guess * guess <= limit) {
-                low = guess;                     // not too big: forget everything below
+                low = guess;
             } else {
-                high = guess;                    // too big: forget everything above
+                high = guess;
             }
         }
         return low;
@@ -33,4 +32,5 @@ public class Submission implements Strategy {
 
 ## How it works
 
-15 possibilities take about 4 guesses. A million take about 20.
+- `low` is never too big. `high` is always too big.
+- 15 possibilities take about 4 guesses. A million take about 20.

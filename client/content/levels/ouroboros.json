@@ -1,6 +1,6 @@
 {
   "title": "2-2 Ouroboros Pit",
-  "briefing": "GOAL\nBeat the ouroboros.\n\nYOUR JOB\nWrite `cycleStart(body)`.\n\nEXAMPLE\nIn a → b → c → d → b, the answer is b.",
+  "briefing": "GOAL\nBeat the ouroboros.\n\nYOUR JOB\nWrite `cycleStart(head)`.\n\nEXAMPLE\nIn a → b → c → d → b, the answer is b.",
   "starter_code": "starters/ouroboros.java",
   "rng_seed": 106,
   "max_turns": 50,

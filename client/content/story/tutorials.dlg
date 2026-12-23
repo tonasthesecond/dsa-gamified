@@ -115,7 +115,7 @@ Ada: Get some paper. Write down the numbers from turn one and work out by hand w
 ? once
 Ada catches up with you on the road.
 Ada: You've got a new recruit! But they only fight if you pick them.
-Ada: Before a fight, the game runs party(). Return the ids of who you want, up to three. For example: List.of("knight", "mira").
-Cleric: And if we leave it at null?
+Ada: Before a fight, the game runs party(). Return who you want, up to three. For example: team("knight", "mira").
+Cleric: And if there is no party()?
 Ada: Then it's you and the Knight, as always.
 Ada: Everyone costs a wage, and some levels have a budget. The briefing shows both.

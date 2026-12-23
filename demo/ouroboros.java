@@ -1,32 +1,24 @@
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import dsagame.api.*;
+import java.util.*;
 
-public class Submission implements Strategy {
-    public List<String> party(Map<String, Object> scouting) {
-        return null;
+public class Submission extends Player {
+    public Command decide() {
+        Unit enemy = enemies[0];
+        Node answer = cycleStart(enemy.head);
+
+        return attack(enemy).crit(answer);
     }
 
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        Map<String, Object> target = enemies.get(0);
-        Map<String, Object> body = (Map<String, Object>) target.get("body");
-        return Command.use("attack").at((String) target.get("id")).crit(cycleStart(body));
-    }
+    Node cycleStart(Node head) {
+        HashSet<Node> seen = new HashSet<>();
+        Node node = head;
 
-    // Walk from the head, remembering every node; the first repeat starts the loop.
-    @SuppressWarnings("unchecked")
-    static String cycleStart(Map<String, Object> body) {
-        Map<String, Object> nodes = (Map<String, Object>) body.get("nodes");
-        Set<String> seen = new HashSet<>();
-        String cur = (String) body.get("head");
-        while (cur != null) {
-            if (!seen.add(cur)) return cur;
-            cur = (String) ((Map<String, Object>) nodes.get(cur)).get("next");
+        while (node != null) {
+            if (seen.contains(node)) {
+                return node;
+            }
+            seen.add(node);
+            node = node.next;
         }
         return null;
     }

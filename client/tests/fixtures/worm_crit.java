@@ -1,33 +1,23 @@
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.List;
-import java.util.Map;
+import dsagame.api.*;
 
-/**
- * Follows the worm's list from head to find its middle value and sends it as
- * the crit answer, so every attack crits. Answers ride after a "|" in the
- * command, which the service passes through untouched.
- */
-public class Submission implements Strategy {
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        Map<String, Object> worm = enemies.get(0);
-        Map<String, Object> body = (Map<String, Object>) worm.get("body");
-        Map<String, Object> nodes = (Map<String, Object>) body.get("nodes");
+/** Attacks the worm with its middle value, so every attack crits. */
+public class Submission extends Player {
+    public Command decide() {
+        Unit worm = enemies[0];
 
-        // Count the nodes, then walk again to the middle one.
+        return attack(worm).crit(middle(worm.head));
+    }
+
+    int middle(Node head) {
         int length = 0;
-        Object at = body.get("head");
-        while (at != null) {
+        for (Node node = head; node != null; node = node.next) {
             length++;
-            at = ((Map<String, Object>) nodes.get(at)).get("next");
         }
-        at = body.get("head");
+
+        Node node = head;
         for (int i = 0; i < length / 2; i++) {
-            at = ((Map<String, Object>) nodes.get(at)).get("next");
+            node = node.next;
         }
-        Object middle = ((Map<String, Object>) nodes.get(at)).get("value");
-        return Command.use("attack").at((String) worm.get("id")).crit(middle);
+        return node.value;
     }
 }

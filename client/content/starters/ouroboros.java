@@ -1,29 +1,16 @@
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.List;
-import java.util.Map;
+import dsagame.api.*;
 
-public class Submission implements Strategy {
-    // Optional: ids from scouting.get("roster") of who fights.
-    public List<String> party(Map<String, Object> scouting) {
-        return null;
+public class Submission extends Player {
+    public Command decide() {
+        Unit enemy = enemies[0];
+        Node answer = cycleStart(enemy.head);
+
+        return attack(enemy).crit(answer);
     }
 
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        Map<String, Object> target = enemies.get(0);
-        Map<String, Object> body = (Map<String, Object>) target.get("body");
-        return Command.use("attack").at((String) target.get("id")).crit(cycleStart(body));
-    }
-
-    // EDIT HERE: write this method. Return the id of the first node you reach twice, or null if the list ends. Ids are Strings: cast `next` with (String).
-    @SuppressWarnings("unchecked")
-    static String cycleStart(Map<String, Object> body) {
-        Map<String, Object> nodes = (Map<String, Object>) body.get("nodes");
-        String head = (String) body.get("head");
-        // String next = (String) ((Map<String, Object>) nodes.get(head)).get("next");
-        // EDIT HERE: replace this return with the id of the loop's first node.
+    // EDIT HERE: return the node where the loop starts, or null.
+    // A node has .value and .next
+    Node cycleStart(Node head) {
         return null;
     }
 }

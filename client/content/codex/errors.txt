@@ -18,7 +18,7 @@ Java could not read your code, so there was no fight. Look at the red line and t
 Print from your code:
 
 ```
-System.out.println("enemies: " + state.get("enemies"));
+System.out.println(me.hp);
 ```
 
 Then press **Output** under the editor during the replay.

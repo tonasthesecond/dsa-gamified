@@ -5,7 +5,7 @@
   each unit's move, Godot plays the battle and replays it.
 - **Client** (`client/`): Godot 4.7, GDScript. Owns every rule.
 - **Server** (`server/`): Java 17 + TeaVM + node. Compiles and runs student
-  code only; knows nothing about the game.
+  code only; knows nothing about the game (only `api/` names state fields).
 - Machine: JDK at `~/.local/jdk-17` (`export JAVA_HOME=~/.local/jdk-17
   PATH=~/.local/jdk-17/bin:$PATH`), Godot at `~/applications/godot/godot`.
 
@@ -73,8 +73,8 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   `render.py` (`python3 art/render.py content/art out.png` previews sprites).
 - `client/tests/content/levels/`: test-only levels; tests call
   `Content.add_root("res://tests/content")`.
-- `server/`: `src/` the service, `runner/` runs inside TeaVM, `api/` the
-  `Strategy` interface, `examples/` one case each for `e2e.sh`.
+- `server/`: `src/` the service, `runner/` runs inside TeaVM, `api/` what
+  students use (`Player`, `Unit`, `Node`, `Knot`; `Strategy` under it), `examples/` one case each for `e2e.sh`.
 - References: `ARCHITECTURE.md` (full product: built vs planned, deployment,
   security), `docs/runner.md` (HTTP + student state), `docs/events.md` (log),
   `DEVELOPMENT.md` (big picture + index of `docs/battle.md`, `client.md`, `content.md`,
@@ -99,8 +99,8 @@ points them (or the game) at another server, e.g. this checkout's on another `PO
   `TacticsController` (`"tactics"`: the first of the UnitDef's `tactics` that holds),
   `StudentController` (reads the command Map). No `if enemy` anywhere. AIs aim
   via `Battle.aim`: a taunter, else first in turn order (the cleric, speed 6, before the knight).
-- **Commands**: students return a Map built with `Command`
-  (`Command.use("attack").at("e1").crit(4).rule("median", 5.5)`); tests may write
+- **Commands**: students `extends Player` and return a Map built by its orders
+  (`attack(enemies[0]).crit(4).rule("median", 5.5)`, `use("cleave", a, b)`); tests may write
   `"attack e1 | crit 4"`, which `ScriptedStudentCode` turns into one. `Battle.use_error` is the one
   legality check, `Battle.turn_order` (speed) the one turn order.
 - Student mistakes are a lost battle with `error` set, never a server error.

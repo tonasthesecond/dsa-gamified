@@ -1,45 +1,15 @@
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import dsagame.api.*;
+import java.util.*;
 
-public class Submission implements Strategy {
-    // Optional: ids from scouting.get("roster") of who fights.
-    public List<String> party(Map<String, Object> scouting) {
-        return null;
+public class Submission extends Player {
+    public Command decide() {
+        double answer = median(allNumbers());
+
+        return attack(enemies[0]).rule("median", answer);
     }
 
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        List<Integer> all = new ArrayList<>();
-        for (Map<String, Object> enemy : enemies) {
-            all.addAll(values((Map<String, Object>) enemy.get("body")));
-        }
-        return Command.use("attack").at((String) enemies.get(0).get("id")).rule("median", median(all));
-    }
-
-    // EDIT HERE: write this method. Return the median of the values (the mean of the middle two if the count is even).
-    static double median(List<Integer> all) {
-        // int v = all.get(i);
-        // EDIT HERE: replace this return with the median.
+    // EDIT HERE: return the median.
+    double median(int[] numbers) {
         return 0;
-    }
-
-    // Done for you: every value in one body, array or linked list.
-    @SuppressWarnings("unchecked")
-    static List<Integer> values(Map<String, Object> body) {
-        List<Integer> found = new ArrayList<>();
-        if (body.get("kind").equals("array")) {
-            for (Object value : (List<Object>) body.get("values")) {
-                found.add(((Number) value).intValue());
-            }
-        } else {
-            for (Object node : ((Map<String, Object>) body.get("nodes")).values()) {
-                found.add(((Number) ((Map<String, Object>) node).get("value")).intValue());
-            }
-        }
-        return found;
     }
 }

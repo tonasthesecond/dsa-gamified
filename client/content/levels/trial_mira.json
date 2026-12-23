@@ -1,6 +1,6 @@
 {
   "title": "Trial: Mira",
-  "briefing": "GOAL\nBeat the golem in 10 turns with Mira alone.\n\nYOUR JOB\nPick her move each turn in `decide()`:\n`Command.use(\"fireball\").at(\"e1\")`\n`Command.use(\"meditate\")`",
+  "briefing": "GOAL\nBeat the golem in 10 turns with Mira alone.\n\nYOUR JOB\nPick her move each turn in `decide()`:\n`use(\"fireball\", enemies[0])`\n`use(\"meditate\")`",
   "starter_code": "starters/trial_mira.java",
   "rng_seed": 201,
   "max_turns": 10,

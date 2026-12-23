@@ -1,6 +1,6 @@
 {
   "title": "2-1 Worm Burrow",
-  "briefing": "GOAL\nBeat the worms.\n\nYOUR JOB\nWrite `middle(body)`.\n\nEXAMPLE\n3 → 8 → 5 gives 8.\n3 → 8 → 5 → 2 gives 5.",
+  "briefing": "GOAL\nBeat the worms.\n\nYOUR JOB\nWrite `middle(head)`.\n\nEXAMPLE\n3 → 8 → 5 gives 8.\n3 → 8 → 5 → 2 gives 5.",
   "starter_code": "starters/burrow.java",
   "rng_seed": 102,
   "max_turns": 50,

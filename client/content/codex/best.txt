@@ -3,33 +3,29 @@
 `biggest` returns the largest number in the row.
 
 ```
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.*;
+import dsagame.api.*;
 
-public class Submission implements Strategy {
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        Map<String, Object> target = enemies.get(0);
-        Map<String, Object> body = (Map<String, Object>) target.get("body");
-        List<Object> values = (List<Object>) body.get("values");
-        return Command.use("attack").at((String) target.get("id")).crit(biggest(values));
+public class Submission extends Player {
+    public Command decide() {
+        Unit enemy = enemies[0];
+        int answer = biggest(enemy.values);
+
+        return attack(enemy).crit(answer);
     }
 
-    static int biggest(List<Object> values) {
-        int best = ((Number) values.get(0)).intValue();       // the first one is the best so far
-        for (int i = 1; i < values.size(); i++) {
-            int v = ((Number) values.get(i)).intValue();
-            if (v > best) {                                   // found a better one
-                best = v;
+    int biggest(int[] values) {
+        int best = values[0];
+
+        for (int value : values) {
+            if (value > best) {
+                best = value;
             }
         }
-        return best;                                          // after the loop, not inside it
+        return best;
     }
 }
 ```
 
 ## How it works
 
-Say the row is 4, 9, 2. `best` starts at 4, becomes 9, and stays 9 because 2 is not bigger.
+With the row 4, 9, 2, `best` starts at 4, becomes 9, and stays 9 because 2 is not bigger.

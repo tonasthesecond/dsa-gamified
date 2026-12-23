@@ -340,7 +340,7 @@ func _student_garbage() -> void:
 		"Your decide() threw an error.")
 	var error_run := _run("smoke", func(_s: Dictionary) -> Dictionary:
 		return {"action": null, "error": {"kind": "returned_null", "message": ""}})
-	_check("returned_null names the unit", error_run.error, "Your decide() returned null for Hero. Return Command.use(\"pass\") to do nothing.")
+	_check("returned_null names the unit", error_run.error, "Your decide() returned null for Hero. Return pass() to do nothing.")
 	var constructor := Battle.new([], 0, 3, RandomNumberGenerator.new())
 	_check("a battle with no sides can't be built into a crash", constructor.sides.size(), 0)
 	var no_student := Content.level("smoke").create_battle({})

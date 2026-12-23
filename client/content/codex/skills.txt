@@ -2,14 +2,31 @@
 
 If Mira, Pip or Wren use a move wrongly, it **fizzles**: nothing happens and the turn is used up.
 
-Mira and Pip also carry a **kit**, something they use up or change as they fight. Mira's is her mana. Pip's is his rope.
+Mira and Pip also carry a **kit**, something they use up or change as they fight.
 
-## Read a kit
+## Mira's mana
+
+- `me.mana` is how much she has.
+- `me.maxMana` is the most she can have.
 
 ```
-Map<String, Object> self = (Map<String, Object>) state.get("self");
-Map<String, Object> kit = (Map<String, Object>) self.get("kit");
-int mana = ((Number) kit.get("mana")).intValue();
+return use("fireball", enemies[0]);
 ```
 
-The kit changes during the fight, so read it again every time `decide()` runs.
+## Pip's rope
+
+- `me.rope` is the first knot, or `null` when the rope is empty.
+- `knot.target` is the id of the enemy it is tied to.
+- `knot.next` is the knot after it, or `null` at the end.
+
+```
+return use("pull").args(0);
+```
+
+## Wren's volley
+
+It takes up to four enemies, in order. An array works too: `use("volley", enemies)`.
+
+```
+return use("volley", "e1", "e2", "e3");
+```

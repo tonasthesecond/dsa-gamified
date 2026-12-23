@@ -7,15 +7,13 @@ Some monsters have a question. Answer it and your attack hits 50% harder. This i
 Put it at the end of the order:
 
 ```
-return Command.use("attack").at("e1").crit(4);
+return attack(enemies[0]).crit(4);
 ```
 
-- **Right**: extra damage, and the monster's body changes. The next answer will be different.
+- **Right**: extra damage, and the monster's numbers change.
 - **Wrong**: a normal attack. You lose nothing.
 
 ## Find the question
 
 - The briefing shows it in red, next to **CRIT**.
 - The monster's own Codex page has an example with the answer.
-
-The answer comes from the numbers in the monster's **body**.

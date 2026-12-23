@@ -38,8 +38,8 @@ func _pages() -> void:
 	_check("the Cleric's moves are under her name", groups["Cleric's moves"], ["move:heal", "move:cleanse"])
 	_check("attack, pass and block are everyone's", groups[CodexPages.SHARED_MOVES], ["move:attack", "move:pass", "move:block"])
 	_check("a monster's own move has no page", "move:cheap_shot" in _ids(nobody), false)
-	_check_contains("a move page: its example call", _page(nobody, "move:cleave").text, "Command.use(\"cleave\").at(\"e1\", \"e2\")")
-	_check_contains("a move page: a self move names no target", _page(nobody, "move:taunt").text, "Command.use(\"taunt\");")
+	_check_contains("a move page: its example call", _page(nobody, "move:cleave").text, "use(\"cleave\", \"e1\", \"e2\")")
+	_check_contains("a move page: a self move names no target", _page(nobody, "move:taunt").text, "use(\"taunt\");")
 	_check_contains("a move page: its cost", _page(nobody, "move:chill").text, "2 mana")
 	var everyone := CodexPages.all(_yes, _yes)
 	var monster_ids: Array = everyone.filter(func(p: Dictionary) -> bool: return p.group == CodexPages.MONSTERS) \
@@ -148,7 +148,7 @@ func _overlay() -> void:
 	_check("the same page again keeps its scroll", bar.value > 0, true)
 	Codex.show_page("turns")
 	_check("a new page opens at its top", bar.value, 0.0)
-	Codex.show_page("state#lines_to_copy")
+	Codex.show_page("state#look_at_everyone")
 	await get_tree().process_frame
 	_check("a link to a heading scrolls to it", [Codex.page_id, bar.value > 0], ["state", true])
 	Codex.show_page("state")

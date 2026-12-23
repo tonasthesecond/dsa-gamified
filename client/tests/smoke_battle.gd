@@ -98,10 +98,10 @@ func _commands() -> void:
 	var bare := _battle("smoke", func(_s: Dictionary) -> Dictionary: return {"action": {"move": "block"}}).run()
 	_check("a command with no targets: none", bare.reason, Battle.OUT_OF_TURNS)
 	var map_errors := {
-		"returned a String (\"attack e1\"), not a command. Build one with Command.use(\"attack\").at(\"e1\").": "attack e1",
+		"returned a String (\"attack e1\"), not a command. Build one with attack(\"e1\").": "attack e1",
 		"returned a command with \"crti\", which a command does not have. It has: move, targets, crit, rules, args.":
 			{"move": "attack", "targets": ["e1"], "crti": 4},
-		"returned a command with no \"move\". Use Command.use(\"pass\") to do nothing.": {"targets": ["e1"]},
+		"returned a command with no \"move\". Use pass() to do nothing.": {"targets": ["e1"]},
 		"returned \"targets\" that are not a list of ids, such as [\"e1\"].": {"move": "attack", "targets": "e1"},
 		"returned \"rules\" that are not a Map of rule id to answer.": {"move": "pass", "rules": [1]},
 		"returned \"args\" that are not a list.": {"move": "pass", "args": 3},
@@ -195,7 +195,7 @@ func _student_errors() -> void:
 	var empty := _battle("smoke", func(_s: Dictionary) -> Dictionary:
 		return {"action": {"move": "  "}}).run()
 	_check("empty move: error", empty.error,
-		"Your decide() for Hero returned a command with no \"move\". Use Command.use(\"pass\") to do nothing.")
+		"Your decide() for Hero returned a command with no \"move\". Use pass() to do nothing.")
 
 	var level: Level = Content.level("smoke")
 	var client := ScriptedStudentCode.new(_first_enemy, {"error": {"kind": "threw",

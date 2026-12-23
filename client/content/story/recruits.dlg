@@ -39,7 +39,7 @@ Mira: I also know Chill. It costs 2 mana, and it makes one enemy hit 40% weaker 
 Mira: See the number under my health? That's my mana. I start with 2, and I get 1 back every turn.
 Mira: Fireball costs 3. Meditate gives me 2 more.
 -> editor
-Mira: Your code already reads my mana. It just doesn't do anything with it. That part's yours.
+Mira: In your code it's me.mana. Nothing looks at it yet. That part's yours.
 === trial_mira.fizzle
 @ replay fizzle
 ? level trial_mira
@@ -189,7 +189,7 @@ Pip: Are they all wrong, or only some? And what do you get for somebody who isn'
 ? losses >= 2
 ? once
 -> editor
-Pip: Print k and the id of the knot you stopped on. Is it tied to the ogre? If you're off by one, check that you start counting at 0.
+Pip: Print k and the knot you stopped on. Is it tied to the ogre? If you're off by one, check that you start counting at 0.
 === trial_pip.lost
 @ lost trial_pip
 ? not outcome error

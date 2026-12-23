@@ -6,7 +6,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
- * What one unit does: a move, who it is aimed at, and any answers. It is a
+ * What one unit does: a move, who it is aimed at, and any answers. A
+ * {@link Player} makes one with {@code attack(enemies[0])} or
+ * {@code use("pull").args(2)}, and adds answers with {@code .crit(4)} and
+ * {@code .rule("median", 21.5)}. It is a
  * plain {@code Map}, so you can also build one by hand or print it:
  *
  * <pre>
@@ -36,9 +39,9 @@ public class Command extends LinkedHashMap<String, Object> {
         return this;
     }
 
-    /** The answer to the target's crit question. */
+    /** The answer to the target's crit question: a number, a Node, or null. */
     public Command crit(Object answer) {
-        put("crit", answer);
+        put("crit", plain(answer));
         return this;
     }
 
@@ -50,13 +53,25 @@ public class Command extends LinkedHashMap<String, Object> {
             rules = new LinkedHashMap<String, Object>();
             put("rules", rules);
         }
-        ((LinkedHashMap<String, Object>) rules).put(id, answer);
+        ((LinkedHashMap<String, Object>) rules).put(id, plain(answer));
         return this;
+    }
+
+    /** A Node or a Unit is sent as its id; anything else as it is. */
+    private static Object plain(Object answer) {
+        if (answer instanceof Node) {
+            return ((Node) answer).id;
+        }
+        return answer instanceof Unit ? ((Unit) answer).id : answer;
     }
 
     /** The move's own input, for a skill: {@code args(0, 3)}. */
     public Command args(Object... values) {
-        put("args", new ArrayList<Object>(Arrays.asList(values)));
+        List<Object> args = new ArrayList<Object>();
+        for (Object value : values) {
+            args.add(plain(value));
+        }
+        put("args", args);
         return this;
     }
 }

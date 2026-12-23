@@ -1,6 +1,6 @@
 {
   "title": "Trial: Wren",
-  "briefing": "GOAL\nBeat the slimes in 5 turns with Wren alone.\n\nYOUR JOB\nWrite `byHp(enemies)`. It returns the enemies sorted by `hp`, lowest first.",
+  "briefing": "GOAL\nBeat the slimes in 5 turns with Wren alone.\n\nYOUR JOB\nWrite `byHp()`. It returns the enemies sorted by `hp`, lowest first.",
   "starter_code": "starters/trial_wren.java",
   "rng_seed": 214,
   "max_turns": 5,

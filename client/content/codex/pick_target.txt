@@ -3,23 +3,18 @@
 This team always hits the enemy with the most `strength`.
 
 ```
-import dsagame.api.Command;
-import dsagame.api.Strategy;
-import java.util.*;
+import dsagame.api.*;
 
-public class Submission implements Strategy {
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> decide(Map<String, Object> state) {
-        List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        return Command.use("attack").at((String) strongest(enemies).get("id"));
+public class Submission extends Player {
+    public Command decide() {
+        return attack(strongest());
     }
 
-    static Map<String, Object> strongest(List<Map<String, Object>> enemies) {
-        Map<String, Object> pick = enemies.get(0);            // start with the first enemy
-        for (Map<String, Object> enemy : enemies) {
-            int strength = ((Number) enemy.get("strength")).intValue();
-            int best = ((Number) pick.get("strength")).intValue();
-            if (strength > best) {                            // this one is stronger
+    Unit strongest() {
+        Unit pick = enemies[0];
+
+        for (Unit enemy : enemies) {
+            if (enemy.strength > pick.strength) {
                 pick = enemy;
             }
         }

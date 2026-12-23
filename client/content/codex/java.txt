@@ -5,3 +5,9 @@ Normal Java works here: loops, methods, your own classes, and everything in `jav
 - **One second.** Each `decide()` must finish within about a second. A loop that never ends loses the fight.
 - **No files, no internet.** Your code runs in a closed box.
 - **One class called `Submission`.** You can add more classes below it. Don't add a `package` line.
+
+`Arrays`, `HashSet` and the rest of `java.util` need this line at the top:
+
+```
+import java.util.*;
+```
