@@ -9,7 +9,7 @@ public class Submission implements Strategy {
     public Map<String, Object> decide(Map<String, Object> state) {
         Map<String, Object> self = (Map<String, Object>) state.get("self");
         List<Map<String, Object>> enemies = (List<Map<String, Object>>) state.get("enemies");
-        // EDIT HERE: this attacks every turn, whatever happens. Make it decide.
+        // EDIT HERE
         return Command.use("attack").at((String) enemies.get(0).get("id"));
     }
 }

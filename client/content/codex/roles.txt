@@ -1,8 +1,6 @@
 # A job for each fighter
 
-**The idea:** ask who is acting, then give each fighter their own order.
-
-In this example the Cleric blocks every turn. Everyone else attacks. It shows how to split the orders, and it is not a good plan.
+Here the Cleric blocks every turn and everyone else attacks.
 
 ```
 import dsagame.api.Command;
@@ -26,10 +24,4 @@ public class Submission implements Strategy {
 
 ## How it works
 
-- `enemies.get(0)` is the first enemy still standing. When one falls, the next one takes its place, so the target is never out of date.
-- The `if` part only runs for the Cleric. `return` stops there.
-- The last `return` is for everyone else.
-
-## Make it yours
-
-What is each fighter good at? Their moves are listed under **Knight's moves** and **Cleric's moves**. An order can also change from turn to turn.
+- `enemies.get(0)` is the first enemy still standing.

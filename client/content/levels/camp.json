@@ -1,6 +1,6 @@
 {
   "title": "1-2 Goblin Camp",
-  "briefing": "Goal: beat two goblins and a slime. You now have two fighters, the Knight and the Cleric.\n\n`decide()` runs once for each of them, every turn. Right now they both attack the first enemy, and that is enough to win.\n\nWhat to do:\n1. Press Submit once and watch how it goes.\n2. Then try to win in fewer turns, or with more health left. The Knight and the Cleric have different moves. Look them up in the Codex and decide who should do what.\n\nUnder Help for this level, A job for each fighter shows how to give them different orders.",
+  "briefing": "GOAL\nBeat the goblins and the slime.\n\nYOUR JOB\nGive the Knight and the Cleric their orders in `decide()`.",
   "starter_code": "starters/camp.java",
   "rng_seed": 101,
   "max_turns": 50,

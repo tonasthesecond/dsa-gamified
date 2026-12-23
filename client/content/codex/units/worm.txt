@@ -2,4 +2,4 @@
 
 "Middle" means the middle link when you walk the chain from `head`. If there are two in the middle, take the second one.
 
-Start with the example program {{walk|Follow a chain}}.
+See {{walk|Follow a chain}}.

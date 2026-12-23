@@ -1,6 +1,6 @@
 # Kits and special moves
 
-Mira, Pip and Wren have moves that only work if you use them correctly. If you don't, the move **fizzles**: nothing happens and the turn is used up. The fight goes on.
+If Mira, Pip or Wren use a move wrongly, it **fizzles**: nothing happens and the turn is used up.
 
 Mira and Pip also carry a **kit**, something they use up or change as they fight. Mira's is her mana. Pip's is his rope.
 
@@ -13,7 +13,3 @@ int mana = ((Number) kit.get("mana")).intValue();
 ```
 
 The kit changes during the fight, so read it again every time `decide()` runs.
-
-## Before you use a special move
-
-Check that it will work. Each move's Codex page says what it needs.

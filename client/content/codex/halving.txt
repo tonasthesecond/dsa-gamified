@@ -1,8 +1,6 @@
 # Search by halving
 
-**The idea:** if things are in order, one look in the middle tells you which half to throw away. Repeat with what is left.
-
-In this example there is no row. `root` finds the largest whole number whose square is not over a limit, by guessing.
+`root` finds the largest whole number whose square is not over `limit`. Each guess throws away half of what is left.
 
 ```
 import dsagame.api.Command;
@@ -35,8 +33,4 @@ public class Submission implements Strategy {
 
 ## How it works
 
-Every guess removes half of what is left. 15 possibilities take about 4 guesses. A million take about 20.
-
-## Make it yours
-
-In a sorted row, what are you guessing: a number, or a place? What does one look tell you, and what can you forget after it? When can you stop?
+15 possibilities take about 4 guesses. A million take about 20.

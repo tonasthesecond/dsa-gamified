@@ -235,5 +235,6 @@ Map<String, Object> self = (Map<String, Object>) state.get("self");
 - A new monster's page opens itself the first time its level opens if the
   stage lists it in `introduces`.
 - An example program shows a technique on a **different** problem from the level that unlocks it, so pasting it
-  or changing one word never solves the level; "Make it yours" asks questions, it doesn't list the changes.
+  or changing one word never solves the level. State facts only: no coaching, no comments on the example or
+  the player's choices.
 - The Codex's search box finds a page by any word in its title or text.

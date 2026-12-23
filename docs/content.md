@@ -118,8 +118,8 @@ never used documentation: one idea a page, plain words, full programs. Groups:
   `content/codex/<id>.txt`. `codex/index.json` gives each its group, its order
   and the levels that `unlock` it (opening any one of them does); a file it
   doesn't list goes under "More", always open. An example program solves a
-  *neighbour* of the level's problem and ends in "Make it yours", so the level's
-  answer is never printed. `smoke_submit` compiles and plays every one.
+  *neighbour* of the level's problem, so the level's
+  answer is never printed. Pages state facts only: no coaching, no comments on the example. `smoke_submit` compiles and plays every one.
 - **Moves everyone has**, **Knight's moves**, **Cleric's moves**...: one page a
   move, grouped by the recruit whose move it is. `index.json`'s `moves` says
   when each unlocks; a move it leaves out comes with its recruit's trial.

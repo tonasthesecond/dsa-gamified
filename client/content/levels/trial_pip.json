@@ -1,6 +1,6 @@
 {
   "title": "Trial: Pip",
-  "briefing": "Goal: beat three slimes and an ogre within 8 turns with Pip alone. The ogre hits for 9, so it should go first.\n\nPip's rope is a chain of knots, and each knot is tied to an enemy. Pulling a knot hits that enemy hard and removes the knot.\n\nWhat to do: write `ropeIndex(rope, target)` so it returns how many knots from the start the one tied to `target` is. The first knot is 0. If there is none, return -1.\n\nThe rest is done: the code already picks the strongest enemy and pulls the knot you return.",
+  "briefing": "GOAL\nBeat the slimes and the ogre in 8 turns with Pip alone.\n\nYOUR JOB\nWrite `ropeIndex(rope, target)`. It returns the position of the knot tied to `target`, or -1 if there is none.",
   "starter_code": "starters/trial_pip.java",
   "rng_seed": 202,
   "max_turns": 8,

@@ -1,6 +1,6 @@
 {
   "title": "2-1 Worm Burrow",
-  "briefing": "Goal: beat two worms. A worm's body is a chain of links, and its weak spot is the middle one.\n\nWhat to do: write `middle(body)` so it returns the number in the middle link. If there are two middle links, use the second one.\n\nYou get `body`. `head` is the id of the first link, and `nodes` holds all the links. Each link has a `value` and a `next`.\n\nThe rest is done: the code already attacks and sends your answer as the crit.",
+  "briefing": "GOAL\nBeat the worms.\n\nYOUR JOB\nWrite `middle(body)`.\n\nEXAMPLE\n3 → 8 → 5 gives 8.\n3 → 8 → 5 → 2 gives 5.",
   "starter_code": "starters/burrow.java",
   "rng_seed": 102,
   "max_turns": 50,

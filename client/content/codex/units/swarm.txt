@@ -1,5 +1,5 @@
 ## Working it out
 
-The answer is the **place** of the smallest number, not the number itself. Places count from 0, so the first number is at place 0.
+The answer is the **place** of the smallest number, not the number itself. Places count from 0.
 
-Start with the example program {{best|Find the biggest}}.
+See {{best|Find the biggest}}.

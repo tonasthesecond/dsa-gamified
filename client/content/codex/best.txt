@@ -1,8 +1,6 @@
 # Find the biggest
 
-**The idea:** go through the row once and remember the best one you have seen so far.
-
-In this example `biggest` returns the largest **number** in the row.
+`biggest` returns the largest number in the row.
 
 ```
 import dsagame.api.Command;
@@ -35,7 +33,3 @@ public class Submission implements Strategy {
 ## How it works
 
 Say the row is 4, 9, 2. `best` starts at 4, becomes 9, and stays 9 because 2 is not bigger.
-
-## Make it yours
-
-Read the monster's question closely. Does it want the biggest or the smallest? Does it want the **number**, or its **place** in the row? Places count from 0.

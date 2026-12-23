@@ -1,6 +1,6 @@
 {
   "title": "3-1 Swarm Nest",
-  "briefing": "Goal: beat three swarms. Each one is a row of numbers, and its weak spot is the smallest.\n\nWhat to do: write `minIndex(values)` so it returns the place of the smallest number. Places count from 0. In the row 7, 2, 9 the smallest is 2, and its place is 1.\n\nThe rest is done: the code already attacks and sends your answer as the crit.\n\nSwarms also poison you. The Cleric's `cleanse` removes it.\n\nThis level has a budget of 6 for wages. The Knight and the Cleric cost 4 together, so `return null;` in `party()` is fine.",
+  "briefing": "GOAL\nBeat the swarms.\n\nYOUR JOB\nWrite `minIndex(values)`.\n\nEXAMPLE\n7, 2, 9 gives 1.",
   "starter_code": "starters/nest.java",
   "rng_seed": 103,
   "max_turns": 50,

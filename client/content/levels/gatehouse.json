@@ -1,6 +1,6 @@
 {
   "title": "3-3 Gatehouse",
-  "briefing": "Goal: get through the gate. Every attack must carry the right number, or it bounces off. That number is the median of all the values in all the enemies.\n\nWhat to do: write `median(all)`. The median is the number in the middle when they are in order. If there are two in the middle, it is halfway between them. For 1, 4, 6, 9 that is 5.0.\n\nThe rest is done: the code already collects every value into `all` and sends your answer with the attack.",
+  "briefing": "GOAL\nGet through the gate.\n\nYOUR JOB\nWrite `median(all)`.\n\nEXAMPLES\n9, 1, 4 gives 4.\n9, 1, 6, 4 gives 5.0.",
   "starter_code": "starters/gatehouse.java",
   "rng_seed": 105,
   "max_turns": 50,
@@ -26,9 +26,9 @@
   "rules": [
     {
       "id": "median",
-      "description": "Send the median of all the numbers in all the enemies, or the attack bounces off.",
+      "description": "Each attack needs the correct median of all the enemies' numbers: the middle one once sorted, or the average of the middle two. If it is wrong, the attack does no damage.",
       "problem": "median_of_all",
-      "when_wrong": [{"type": "bounce", "why": "The median was wrong, so the attack bounced off. It is the middle value once all values are sorted (the mean of the middle two if the count is even)."}]
+      "when_wrong": [{"type": "bounce", "why": "Wrong median, so the attack did no damage. Sort all the numbers and take the middle one (or the average of the middle two)."}]
     }
   ]
 }

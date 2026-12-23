@@ -2,7 +2,7 @@
 
 Before the fight, the game runs `party()` once and asks who is coming.
 
-- `return null;` brings the Knight and the Cleric. That is always fine.
+- `return null;` brings the Knight and the Cleric.
 - To choose, return a list of up to three ids.
 
 ## Example

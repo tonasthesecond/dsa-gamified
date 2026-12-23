@@ -1,8 +1,6 @@
 # Pick a target
 
-**The idea:** compare every enemy and keep the one you want most.
-
-In this example the team always hits the **strongest** enemy.
+This team always hits the enemy with the most `strength`.
 
 ```
 import dsagame.api.Command;
@@ -32,9 +30,4 @@ public class Submission implements Strategy {
 
 ## How it works
 
-- `pick` is the best choice so far. It is a whole enemy, not only its id.
-- After the loop, every enemy has been compared.
-
-## Make it yours
-
-Who do you want to hit? Find the line that decides who gets picked, and work out what it should say instead.
+- `pick` is a whole enemy, not only its id.

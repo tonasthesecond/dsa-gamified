@@ -1,23 +1,23 @@
 {
   "cycle_start": {
     "type": "cycle_start",
-    "description": "The id of the link where the loop starts: the first one you reach a second time. null when there is no loop."
+    "description": "The id of the node where the loop starts (the first node you reach twice). Send null if there is no loop."
   },
-  "lowest_hp_target": {"type": "lowest_hp_target", "description": "Aim at the enemy with the least HP."},
+  "lowest_hp_target": {"type": "lowest_hp_target", "description": "Attack the enemy with the least health."},
   "median_of_all": {
     "type": "median_of_all",
-    "description": "The median of all the numbers in all the enemies: the middle one once they are sorted. With two in the middle, add them and divide by 2."
+    "description": "Sort every number from every enemy and take the middle one. If two are in the middle, take their average."
   },
   "middle": {
     "type": "middle_value",
-    "description": "The number in the middle link of the chain. With two in the middle, the second one."
+    "description": "The number in the middle node. If two are in the middle, use the second."
   },
   "target_index": {
     "type": "target_index",
-    "description": "The place of the target number in the sorted row, counting from 0."
+    "description": "The position of the target in the sorted row. Positions start at 0."
   },
   "min_index": {
     "type": "min_index",
-    "description": "The place of the smallest number in the row, counting from 0."
+    "description": "The position of the smallest number. Positions start at 0."
   }
 }

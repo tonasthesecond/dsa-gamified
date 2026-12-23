@@ -15,18 +15,18 @@
     "unit": "mage",
     "trial": "trial_mira",
     "wage": 2,
-    "skill": "Mana: Fireball costs 3 of it, Meditate gets 2 back, and 1 comes back every turn."
+    "skill": "Mana: Fireball costs 3. Meditate gives 2 back. She also gets 1 back every turn."
   },
   "pip": {
     "unit": "pathfinder",
     "trial": "trial_pip",
     "wage": 2,
-    "skill": "Rope: a linked list of knots on enemies. Pull k hits whoever is tied to the k-th knot from the head."
+    "skill": "Rope: a linked list of knots, each tied to an enemy. Pull k hits whoever is on knot k. The first knot is 0."
   },
   "wren": {
     "unit": "archer",
     "trial": "trial_wren",
     "wage": 3,
-    "skill": "Volley: up to 4 arrows, each target with at least the hp of the one before."
+    "skill": "Volley: up to 4 arrows. Each target needs the same hp as the one before, or more."
   }
 }

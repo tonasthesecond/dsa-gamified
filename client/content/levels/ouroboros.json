@@ -1,6 +1,6 @@
 {
   "title": "2-2 Ouroboros Pit",
-  "briefing": "Goal: beat the ouroboros. Its body is a chain, but the last link may point back to an earlier one and make a loop.\n\nWhat to do: write `cycleStart(body)` so it returns the id of the link where the loop starts. That is the first link you reach a second time. If there is no loop, return `null`.\n\nTake care: on a loop, \"keep going until `null`\" never stops.\n\nThe rest is done: the code already attacks and sends your answer as the crit.",
+  "briefing": "GOAL\nBeat the ouroboros.\n\nYOUR JOB\nWrite `cycleStart(body)`.\n\nEXAMPLE\nIn a → b → c → d → b, the answer is b.",
   "starter_code": "starters/ouroboros.java",
   "rng_seed": 106,
   "max_turns": 50,

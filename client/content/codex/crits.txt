@@ -1,6 +1,6 @@
 # Crits
 
-A **crit** is a hit that does extra damage. Here you earn it: some monsters come with a question, and a right answer makes your attack hit 50% harder.
+Some monsters have a question. Answer it and your attack hits 50% harder. This is a **crit**.
 
 ## Send an answer
 
@@ -18,4 +18,4 @@ return Command.use("attack").at("e1").crit(4);
 - The briefing shows it in red, next to **CRIT**.
 - The monster's own Codex page has an example with the answer.
 
-The answer comes from the monster's **body**: some numbers it carries, which your code reads and works something out from. Your job is to write the method that does it.
+The answer comes from the numbers in the monster's **body**.

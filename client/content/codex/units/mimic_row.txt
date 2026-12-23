@@ -1,5 +1,5 @@
 ## Working it out
 
-The answer is the **place** of `target` in the row, counting from 0. The row is sorted, so you don't have to look at every number.
+The answer is the **place** of `target` in the row, counting from 0.
 
-Start with the example program {{halving|Search by halving}}.
+See {{halving|Search by halving}}.

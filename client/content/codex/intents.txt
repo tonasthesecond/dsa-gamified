@@ -10,5 +10,3 @@ if (plan.contains("cheap_shot")) {
     // a hard hit is coming
 }
 ```
-
-What you do about it is up to you.

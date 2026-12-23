@@ -94,9 +94,8 @@ Cleric: I'm fighting this time too. So your code runs twice every turn, once for
 Knight: How does it know which one of us is asking?
 -> editor
 Ada: From state.get("self"). That's whoever's turn it is.
-Ada: The code you have sends both of them at the first enemy in the list. That's enough to win here, so press Submit and watch.
 -> briefing
-Ada: After that, try giving them different orders. The links here open short pages in the Codex, with full examples.
+Ada: Try giving them different orders. The links here open short pages in the Codex, with full examples.
 
 === camp.first_look
 @ replay intent
@@ -144,7 +143,7 @@ Ada: Watch the replay again and press Step to go slowly. Find out who fell first
 ? losses >= 2
 ? once
 -> editor
-Ada: The code you started with wins this fight. If you're stuck, press Reset to starter and change one small thing at a time.
+Ada: If you're stuck, press Reset to starter and change one small thing at a time.
 
 === camp.lost.third
 @ lost camp
@@ -164,7 +163,7 @@ Ada has followed you down to the river.
 Ada: This is the only place to cross, and there are three wraiths in the water.
 Ada: Every time they hit you, they heal themselves.
 Cleric: That hardly seems fair.
-Ada: It isn't. Just swinging at them won't be enough.
+Ada: It isn't.
 
 === ford.open
 @ open ford
@@ -173,7 +172,7 @@ Ada: It isn't. Just swinging at them won't be enough.
 Ada: Wraiths go for whoever acts first. That's the Cleric.
 Cleric: Of course it is.
 -> editor
-Ada: Your code attacks every time, whatever is going on. This time it needs to look at the fight before it decides.
+Ada: This time your code needs to look at the fight before it decides.
 Knight: Look at what?
 Ada: That's up to the commander. It can see everyone's health, ours and theirs.
 -> briefing

@@ -1,8 +1,6 @@
 # Sort a list
 
-**The idea:** copy the list, then tell Java how to compare two things. Java does the sorting.
-
-In this example the team hits the **fastest** enemy, by sorting them from fastest to slowest.
+This team hits the fastest enemy. It sorts a copy of the list by `speed`.
 
 ```
 import dsagame.api.Command;
@@ -39,7 +37,3 @@ Collections.sort(copy);
 After that the smallest is at place 0 and the largest is at place `copy.size() - 1`.
 
 Dividing two whole numbers in Java drops the rest: `7 / 2` is 3. `7 / 2.0` is 3.5.
-
-## Make it yours
-
-Decide what to compare and which way round. Then use the sorted copy, not the original list.

@@ -436,9 +436,9 @@ static func _party_lines(spec: Level) -> Array[String]:
 	lines.append(_heading("Your party"))
 	if spec.pick_party:
 		var own: Array = spec.sides[spec.player_side].units.map(func(u: LevelUnit) -> String: return u.id)
-		var rule := "party() picks up to %d; null brings %s." % [Battle.PARTY_SLOTS, ", ".join(own)]
+		var rule := "Choose up to %d fighters in party(). Return null for %s." % [Battle.PARTY_SLOTS, " and ".join(own.map(func(id: String) -> String: return id.capitalize()))]
 		if spec.budget >= 0:
-			rule += " Budget [b]%d[/b] in wages." % spec.budget
+			rule += " Their wages can total [b]%d[/b] at most." % spec.budget
 		lines.append("[color=#%s]%s[/color]" % [MUTED.to_html(false), rule])
 	for member in members:
 		var line := "[b]%s[/b] [color=#%s](%s%s)[/color]" % [member.unit.name, MUTED.to_html(false), member.id,

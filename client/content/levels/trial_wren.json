@@ -1,6 +1,6 @@
 {
   "title": "Trial: Wren",
-  "briefing": "Goal: beat four slimes within 5 turns with Wren alone.\n\nHer Volley shoots up to four arrows, in the order you name the targets. Each target must have at least as much HP as the one before it. If not, she stops shooting.\n\nWhat to do: write `byHp(enemies)` so it returns the enemies sorted by HP, lowest first.\n\nThe rest is done: the code already shoots at the first four in your list.",
+  "briefing": "GOAL\nBeat the slimes in 5 turns with Wren alone.\n\nYOUR JOB\nWrite `byHp(enemies)`. It returns the enemies sorted by `hp`, lowest first.",
   "starter_code": "starters/trial_wren.java",
   "rng_seed": 214,
   "max_turns": 5,

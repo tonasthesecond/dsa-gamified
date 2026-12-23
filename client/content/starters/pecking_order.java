@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Submission implements Strategy {
-    // Optional. Return the ids of who fights, taken from scouting.get("roster"). null keeps the level's own team.
+    // Optional: ids from scouting.get("roster") of who fights.
     public List<String> party(Map<String, Object> scouting) {
         return null;
     }

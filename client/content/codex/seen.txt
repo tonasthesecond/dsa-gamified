@@ -1,8 +1,6 @@
 # Spot a repeat
 
-**The idea:** keep a note of everything you have come across. Before you add something, check if it is already there.
-
-In this example `hasTwins` tells you if two enemies have the same amount of health.
+`hasTwins` is true when two enemies have the same `hp`.
 
 ```
 import dsagame.api.Command;
@@ -34,8 +32,4 @@ public class Submission implements Strategy {
 ## How it works
 
 - A `Set` is a collection that never holds the same thing twice. `contains` tells you if something is already in it.
-- The check comes before the `add`. The other way round, everything would look like a repeat.
-
-## Make it yours
-
-A set can hold text too: `Set<String>`. What are you looking for a repeat of? And when you find one, what do you want to know about it?
+- Check before you `add`.
