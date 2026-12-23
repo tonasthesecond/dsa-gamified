@@ -1,8 +1,8 @@
-..yyy...
-.ykkky..
-.yyyyy..
-.ykkky..
-..yyy...
-...g..l.
-...g.lll
-...g.lll
+##....##
+###..###
+.#kkkk#.
+..yyyy..
+..kkkk..
+..yyyy..
+...kk...
+...gg...

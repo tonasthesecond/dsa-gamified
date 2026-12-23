@@ -1,8 +1,8 @@
-c..c..c.
-.c.c.c..
-..ccc...
-ccc#ccc.
-..ccc...
-.c.c.c..
-c..c..c.
-........
+...cc...
+.c.cc.c.
+..cccc..
+ccc##ccc
+ccc##ccc
+..cccc..
+.c.cc.c.
+...cc...

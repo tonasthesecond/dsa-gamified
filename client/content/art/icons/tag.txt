@@ -1,8 +1,8 @@
-.tttt...
-t....t..
-t..yyy..
-.tttyyy.
-...yyyy.
-...yyyy.
-.....y..
-.....yyy
+yyyy....
+yyyyy...
+yy.yyy..
+yyyyyyy.
+.yyyyyyy
+..yyyyy.
+...yyy..
+....y...

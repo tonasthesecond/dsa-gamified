@@ -1,8 +1,8 @@
-...r....
-..rr.r..
-..rorr..
-.rooor..
-.royyor.
-rroyyorr
-.rooyor.
+...rr...
+..rrrr..
+.rroorr.
+.roooor.
+rooyyoor
+rooyyoor
+.roooor.
 ..rrrr..
