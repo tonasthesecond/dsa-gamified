@@ -70,6 +70,13 @@ func start_over() -> void:
 	_data = _fresh()
 
 
+## A fresh game, keeping the current save under a timestamped name so repeated resets lose nothing.
+func wipe() -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.rename_absolute(path, "%s.%d.bak" % [path, int(Time.get_unix_time_from_system() * 1000)])
+	_data = _fresh()
+
+
 ## The level whose map node the player stands on, or "" before they have moved.
 func location() -> String:
 	return _data.at

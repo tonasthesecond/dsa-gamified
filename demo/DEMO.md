@@ -9,6 +9,10 @@ Solutions are in this folder, one per level: `<level>.java`.
 - Click **Continue**. Don't click New game: it would clear the loaded code.
 - If the network or server dies, show a replay you already ran.
 
+## Keys
+- **F10** (on a level): put the winning code in the editor. Ctrl+Z brings yours back.
+- **F12**: wipe the save and go back to the title. A copy of the old save is kept.
+
 ## The pitch (20 s)
 "Students write real Java. Their code picks each unit's move, and the game plays the battle back. The twist: bonus damage (a crit) needs a correct data-structure answer."
 

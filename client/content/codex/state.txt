@@ -32,6 +32,6 @@ Enemies also have `intent`: see {{intents|What enemies plan}}.
 
 ```
 for (Unit enemy : enemies) {
-    System.out.println(enemy);
+	System.out.println(enemy);
 }
 ```

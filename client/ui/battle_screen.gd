@@ -21,6 +21,8 @@ const SKILL_TAG := UnitSprite.FIZZLE_COLOR
 
 ## What a story line can point at with "-> <name>"; a unit id points at its card, "body:<id>" at its body,
 ## and "target" / "body:target" at the unit of the replay event that started the scene.
+const SOLUTION_KEY := KEY_F10
+const FULL_EDITOR_KEY := KEY_F2
 const FOCUS := ["editor", "briefing", "submit", "replay", "stage", "heroes", "enemies", "turn", "map", "banner", "error"]
 
 ## The code is saved this long after the player stops typing.
@@ -36,6 +38,7 @@ var _result_recorded := false  # the loaded battle's win or loss is counted once
 var _context: Dictionary = {}  # what the scene playing was picked with; its event's unit is "target"
 var _replay_once_played := false  # one once-only replay scene per loaded battle, so a first replay flows
 var _draft_timer := Timer.new()
+var _full_button := Button.new()
 
 @onready var replay: ReplaySystem = $ReplaySystem
 @onready var battle_display: BattleDisplay = $BattleDisplay
@@ -50,6 +53,14 @@ func _ready() -> void:
 	$Layout/Stage.add_child(backdrop)
 	$Layout/Stage.move_child(backdrop, 0)
 	battle_display.listen_to(replay)
+
+	_full_button.toggle_mode = true
+	_full_button.text = "⛶ Full editor"
+	_full_button.tooltip_text = "Make the code editor fill the screen (F2)"
+	_full_button.focus_mode = Control.FOCUS_NONE
+	_full_button.toggled.connect(set_full_editor)
+	$Layout/Header/Row/CodexButton.add_sibling(_full_button)
+	replay.battle_loaded.connect(set_full_editor.bind(false))
 
 	code_panel.submit_pressed.connect(func(source: String) -> void:
 		Progress.save_draft(level, source)
@@ -143,9 +154,17 @@ func _ready() -> void:
 	spotlight.clicked.connect(dialogue.advance)
 
 
+## Hides the stage and the briefing so the editor fills the screen (true), or brings them back.
+func set_full_editor(on: bool) -> void:
+	$Layout/Stage.visible = not on
+	$Layout/Bottom/Side.visible = not on
+	_full_button.set_pressed_no_signal(on)
+
+
 ## Shows an empty battle screen for a level, with its briefing and the player's last code for it.
 func open(level_id: String) -> void:
 	level = level_id
+	set_full_editor(false)
 	_autoplay.stop()
 	replay.reset()
 	var spec: Level = Content.level(level_id)
@@ -259,6 +278,23 @@ func _notification(what: int) -> void:
 		save_code()
 
 
+## F2 toggles the full-screen editor. Debug builds: F10 puts this level's winning code (demo/<level>.java) in the editor; Ctrl+Z undoes it.
+func _shortcut_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if not is_visible_in_tree() or key == null or not key.pressed or key.echo:
+		return
+	if key.keycode == FULL_EDITOR_KEY and not dialogue.active:
+		get_viewport().set_input_as_handled()
+		set_full_editor($Layout/Stage.visible)
+		code_panel.focus_editor()
+	if not OS.is_debug_build() or key.keycode != SOLUTION_KEY:
+		return
+	var file := ProjectSettings.globalize_path("res://").path_join("../demo/%s.java" % level).simplify_path()
+	if FileAccess.file_exists(file):
+		get_viewport().set_input_as_handled()
+		code_panel.use_example(FileAccess.get_file_as_string(file))
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if is_visible_in_tree() and event.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled()
@@ -272,6 +308,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _say(scene: StoryScene) -> void:
 	if scene == null or dialogue.active or not is_visible_in_tree():
 		return
+	set_full_editor(false)
 	_autoplay.paused = true
 	get_viewport().gui_release_focus()
 	var context := _context

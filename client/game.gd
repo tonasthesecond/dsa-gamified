@@ -2,6 +2,8 @@ class_name Game
 extends Node
 ## The running game: switches between the title screen, the world map and a battle.
 
+const RESET_KEY := KEY_F12
+
 @onready var title: TitleScreen = $Screens/TitleScreen
 @onready var world: WorldMap = $WorldMap
 @onready var battle: BattleScreen = $Screens/BattleScreen
@@ -20,6 +22,16 @@ func _ready() -> void:
 		battle.show_next(world.objective()))
 	battle.next_requested.connect(play_next)
 	show_title()
+
+
+## Debug builds: F12 wipes the save (a timestamped copy is kept) and restarts at the title.
+func _shortcut_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if not OS.is_debug_build() or key == null or not key.pressed or key.echo or key.keycode != RESET_KEY:
+		return
+	get_viewport().set_input_as_handled()
+	Progress.wipe()
+	get_tree().reload_current_scene()
 
 
 ## Shows the title screen; the world waits, paused, behind it. Esc goes back to the map from there.
